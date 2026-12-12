@@ -1,5 +1,5 @@
-/* Service worker: lưu toàn bộ app để dùng offline. VERSION do update.bat tự tăng mỗi lần cập nhật. */
-const VERSION = 'nihongo-1.0.4';
+/* Service worker: lưu toàn bộ app để dùng offline. VERSION (số bản dựng) do update.bat tự tăng mỗi lần cập nhật. */
+const VERSION = 'nihongo-b6';
 const FILES = [
   './', './index.html', './manifest.json', './version.json', './css/app.css', './css/fonts.css', './icons/logo-128.png', './icons/favicon-64.png', './icons/favicon-32.png', './images/logo-full.jpg', './images/hero-deco.png',
   './fonts/bvp-400-latin.woff2', './fonts/bvp-400-vietnamese.woff2', './fonts/bvp-500-latin.woff2', './fonts/bvp-500-vietnamese.woff2', './fonts/bvp-700-latin.woff2', './fonts/bvp-700-vietnamese.woff2', './fonts/bvp-800-latin.woff2', './fonts/bvp-800-vietnamese.woff2',
@@ -8,7 +8,7 @@ const FILES = [
   './data/content.js', './data/vocab-v6.js', './data/vocab-v6b.js', './data/grammar-v6.js', './data/kaiwa-v6.js', './data/phrases-v6.js',
   './data/vocab-jlpt.js', './data/kaiwa-v61.js', './data/songs.js', './data/kanji-jlpt.js', './data/grammar-v62.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png',
-  './images/it.png', './images/mechanical.png', './images/office.png', './images/daily.png',
+  './images/dlg-it.jpg', './images/dlg-electric.jpg', './images/dlg-mech.jpg', './images/dlg-office.jpg', './images/dlg-daily.jpg',
 ];
 // Bản mới cài xong sẽ CHỜ — app hiện thông báo “Có bản cập nhật”, người dùng bấm “Cập nhật ngay” thì mới chuyển.
 // cache: 'reload' = luôn tải file mới từ máy chủ (bỏ qua bộ nhớ đệm của trình duyệt/GitHub), tránh bản mới mà nội dung cũ.

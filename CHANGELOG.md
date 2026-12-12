@@ -1,16 +1,21 @@
 # Lịch sử cập nhật
 
-## 1.0.4 (2026-12-12)
+Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
+
+## 1.0.0 - ban dung 6 (2026-12-12)
 - Cai thien va sua loi
 
-## 1.0.3 (2026-12-12)
-- app icon, logo update
+## 1.0.0 - bản dựng 5 (2026-12-12)
+- Logo & icon mới, Home gọn hơn, trọng tâm flashcard N3/N2, ảnh hội thoại theo thiết kế, mục quản trị
 
-## 1.0.2 (2026-12-12)
-- Cai thien va sua loi
+## 1.0.0 - bản dựng 4 (2026-12-12)
+- App icon, logo update
 
-## 1.0.1 (2026-12-12)
-- Cai thien va sua loi
+## 1.0.0 - bản dựng 3 (2026-12-12)
+- Kanji N5–N1, từ vựng theo cấp độ, luyện thi JLPT
 
-## 1.0.0 (2026-12-12)
+## 1.0.0 - bản dựng 2 (2026-12-12)
+- Cải thiện và sửa lỗi
+
+## 1.0.0 - bản dựng 1 (2026-12-12)
 - Phiên bản đầu tiên: flashcard SRS, 6.400+ thẻ từ vựng (đủ N5–N2 + chuyên ngành IT/PLC/cơ khí/công trường/văn phòng), 331 mẫu ngữ pháp, 51 bài kaiwa, shadowing có chấm điểm & ghi âm, luyện thi ngữ pháp kiểu JLPT, 50 bài hát, cập nhật dữ liệu bằng gói JSON.

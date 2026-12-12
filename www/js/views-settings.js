@@ -110,13 +110,13 @@ Views.settings = {
         <p><a href="#/welcome">🧭 Chọn lại trình độ & lĩnh vực học</a></p>
       </section>
       <div id="voice"></div>
-      <section class="card"><h3>📲 Cài app lên thiết bị</h3>
+      ${st.admin ? `      <section class="card admin-box"><h3>📲 Cài app lên thiết bị <span class="admin-tag">Quản trị</span></h3>
         ${standalone ? '<p>✅ Bạn đang dùng bản đã cài như app.</p>' : ''}
-        <details ${ios ? 'open' : ''}><summary><b>iPhone / iPad (Safari)</b></summary><ol><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> (Add to Home Screen) → Thêm.</li><li>Mở app từ biểu tượng 日 trên màn hình chính — chạy toàn màn hình và dùng được khi không có mạng.</li></ol></details>
+        <details ${ios ? 'open' : ''}><summary><b>iPhone / iPad (Safari)</b></summary><ol><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> (Add to Home Screen) → Thêm.</li><li>Mở app từ biểu tượng 日語 trên màn hình chính — chạy toàn màn hình và dùng được khi không có mạng.</li></ol></details>
         <details ${!ios ? 'open' : ''}><summary><b>Máy tính (Chrome / Edge)</b></summary><p>Bấm biểu tượng <b>Cài đặt ứng dụng</b> ở cuối thanh địa chỉ (hoặc menu ⋮ → Cài đặt Nihongo Pro). App sẽ có cửa sổ riêng như phần mềm.</p></details>
         <details><summary><b>Android</b></summary><p>Chrome → menu ⋮ → <b>Thêm vào màn hình chính / Cài đặt ứng dụng</b>.</p></details>
         <p class="muted small">Tiến độ học được lưu riêng trên từng thiết bị.</p>
-      </section>
+      </section>` : ''}
 ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu & khôi phục <span class="admin-tag">Quản trị</span></h3>
         <p class="muted small">Đã học ${DB.words.filter(w => Store.card(w.id)).length} thẻ · ${Store.totalXP()} XP · ${Custom.list.length} từ cá nhân.</p>
         <div class="row"><button class="btn" id="exp">Xuất tệp sao lưu</button><label class="btn ghost file">Khôi phục từ tệp<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
@@ -128,7 +128,7 @@ ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu
         <div class="about-head"><img src="icons/logo-128.png" alt="" width="56" height="56"><div><b class="wordmark">Nihongo <i>Pro</i></b><small lang="ja">日本語プロ</small></div></div>
         <p class="about-quote" lang="ja">学ぶ楽しさ、広がる未来。</p>
         <p class="small muted">Niềm vui học tập, mở rộng tương lai — học tiếng Nhật mỗi ngày cho cuộc sống và công việc ở Nhật.</p>
-        <p id="ver" class="small"><b>Phiên bản ${App.VERSION}</b></p>
+        <p id="ver" class="small"><b>Phiên bản ${App.VERSION}</b>${st.admin ? ` <span class="muted">· bản dựng ${App.BUILD}</span>` : ''}</p>
         <details class="credits"><summary class="small muted">Nguồn dữ liệu & giấy phép</summary><p class="small muted">Từ vựng JLPT: Jonathan Waller (<a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">tanos.co.uk</a>, CC BY) qua <a href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a>. Kanji: <a href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a> (MIT), KANJIDIC2 – <a href="https://www.edrdg.org/" target="_blank" rel="noopener">EDRDG</a> (CC BY-SA); âm Hán Việt tham khảo <a href="https://github.com/trungnt2910/KanjiDictVN" target="_blank" rel="noopener">KanjiDictVN</a>. Phông chữ Be Vietnam Pro (OFL). Nghĩa tiếng Việt do app biên soạn; lời bài hát chỉ có ở bài thuộc phạm vi công cộng.</p></details>
       </section>`;
     const on = (id, ev, fn) => main.querySelector('#' + id).addEventListener(ev, fn);

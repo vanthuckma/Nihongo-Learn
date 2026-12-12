@@ -1,7 +1,8 @@
 'use strict';
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
-  const VERSION = '1.0.4'; // update.bat tự tăng số này
+  const VERSION = '1.0.0'; // số phiên bản hiển thị (chỉ đổi khi phát hành chính thức)
+  const BUILD = 6; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Home', ic: 'home' },
@@ -71,7 +72,8 @@ const App = (() => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
       latest = await r.json();
-      if (latest.version && latest.version !== VERSION) {
+      const newer = latest.build != null ? +latest.build > BUILD : (latest.version && latest.version !== VERSION);
+      if (newer) {
         if (reg) {
           await reg.update().catch(() => { });
           // Nếu máy chủ/CDN vẫn trả sw.js cũ thì không có bản chờ → vẫn báo, bấm sẽ làm mới cứng.
@@ -92,7 +94,7 @@ const App = (() => {
     if (document.querySelector('#upd')) return;
     const notes = (latest?.notes || []).slice(0, 3);
     const el = document.createElement('div'); el.id = 'upd'; el.className = 'upd'; el.setAttribute('role', 'status');
-    el.innerHTML = `<div class="upd-txt"><b>🎉 Có bản cập nhật mới${latest?.version ? ' v' + esc(latest.version) : ''}</b>${notes.length ? `<small>${notes.map(n => esc(n)).join(' · ')}</small>` : ''}</div><button class="btn sm" id="updGo">Cập nhật ngay</button><button class="icon-btn sm" id="updX" aria-label="Để sau">${icon('x')}</button>`;
+    el.innerHTML = `<div class="upd-txt"><b>🎉 Có bản cập nhật mới</b>${notes.length ? `<small>${notes.map(n => esc(n)).join(' · ')}</small>` : ''}</div><button class="btn sm" id="updGo">Cập nhật ngay</button><button class="icon-btn sm" id="updX" aria-label="Để sau">${icon('x')}</button>`;
     document.body.append(el);
     el.querySelector('#updX').onclick = () => el.remove();
     el.querySelector('#updGo').onclick = () => {
@@ -103,8 +105,9 @@ const App = (() => {
   }
   function whatsNew() {
     const last = localStorage.getItem('nihongo-app-version');
-    localStorage.setItem('nihongo-app-version', VERSION);
-    if (last && last !== VERSION) fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => UI.toast(`✅ Đã cập nhật lên v${VERSION}${v.notes?.length ? ': ' + v.notes.slice(0, 2).join(' · ') : ''}`, 6000)).catch(() => UI.toast('✅ Đã cập nhật lên v' + VERSION, 4000));
+    const cur = VERSION + '+' + BUILD;
+    localStorage.setItem('nihongo-app-version', cur);
+    if (last && last !== cur) fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => UI.toast(`✅ Đã cập nhật bản mới${v.notes?.length ? ': ' + v.notes.slice(0, 2).join(' · ') : ''}`, 6000)).catch(() => UI.toast('✅ Đã cập nhật bản mới', 4000));
   }
   function boot() {
     Custom.load();
@@ -131,6 +134,6 @@ const App = (() => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
     setInterval(checkVersion, 30 * 60e3);
   }
-  return { VERSION, checkVersion, hardRefresh, go, render, refreshStats, applyTheme, boot, get route() { return route; } };
+  return { VERSION, BUILD, checkVersion, hardRefresh, go, render, refreshStats, applyTheme, boot, get route() { return route; } };
 })();
 document.addEventListener('DOMContentLoaded', App.boot);

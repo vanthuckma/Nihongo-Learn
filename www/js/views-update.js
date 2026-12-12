@@ -121,8 +121,8 @@ Views.update = {
       msg.textContent = 'Đang kiểm tra…';
       try {
         const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const v = await r.json();
-        if (v.version === App.VERSION) { msg.textContent = 'Bạn đang dùng bản mới nhất (v' + v.version + ').'; return; }
-        msg.textContent = 'Có bản mới v' + v.version + ' — đang tải…'; App.hardRefresh();
+        if ((v.build ?? 0) <= App.BUILD && v.version === App.VERSION) { msg.textContent = 'Bạn đang dùng bản mới nhất.'; return; }
+        msg.textContent = 'Có bản mới — đang tải…'; App.hardRefresh();
       }
       catch { msg.textContent = 'Không kết nối được máy chủ — thử lại khi có mạng.'; }
     };

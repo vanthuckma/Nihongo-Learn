@@ -13,11 +13,11 @@ const DLG_ART = {
   'k61-standup': ['🧑‍💻', '⏱️'], 'k61-incident': ['🔥', '🖧'], 'k61-lunch': ['🍱', '😊'], 'k61-supermarket': ['🛒', '🥬'], 'k61-train': ['🚉', '🗺️'],
   'k61-izakaya': ['🍢', '🍶'], 'k61-neighbor': ['👋', '♻️'], 'k61-bank': ['🏦', '💴'], 'k61-salon': ['💇', '✂️'], 'k61-phone-contract': ['📱', '✍️'],
 };
-const CAT_ART = { 'IT & tự động hóa': ['💻', '⚙️'], 'Điện & PLC': ['⚡', '🎛️'], 'Cơ khí & nhà máy': ['⚙️', '🏭'], 'Công trường & xây dựng': ['🏗️', '🦺'], 'Văn phòng & khách hàng': ['🏢', '💼'], 'Đời sống': ['🏠', '🌸'] };
+const CAT_PHOTO = { 'IT & tự động hóa': 'dlg-it', 'Điện & PLC': 'dlg-electric', 'Công trường & xây dựng': 'dlg-electric', 'Cơ khí & nhà máy': 'dlg-mech', 'Văn phòng & khách hàng': 'dlg-office', 'Đời sống': 'dlg-daily' };
+/** Ảnh minh họa theo chủ đề (từ bộ thiết kế của app) + biểu tượng nhỏ riêng cho từng bài. */
 function dialogArt(d, big) {
-  const [a, b] = DLG_ART[d.id] || CAT_ART[d.cat] || ['💬', '🌸'];
-  const c = DB.cat(d.cat).color, h = parseInt(DB.hash(d.id), 36) % 40 - 20;
-  return `<span class="dlg-art ${big ? 'big' : ''}" style="--c:${c};--h:${h}deg" aria-hidden="true"><i>${a}</i><em>${b}</em></span>`;
+  const badge = (DLG_ART[d.id] || [])[0] || DB.cat(d.cat).icon || '💬';
+  return `<span class="dlg-art ${big ? 'big' : ''}" aria-hidden="true"><img src="images/${CAT_PHOTO[d.cat] || 'dlg-daily'}.jpg" alt="" loading="lazy"><em>${badge}</em></span>`;
 }
 
 Views.kaiwa = {

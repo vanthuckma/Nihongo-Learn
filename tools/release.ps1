@@ -1,6 +1,6 @@
 # Nihongo Pro - tang phien ban, kiem tra du lieu, commit va push len GitHub.
 # Duoc goi tu update.bat. Chi dung ky tu ASCII trong tep nay de PowerShell 5 doc dung.
-param([ValidateSet('patch', 'minor', 'major')][string]$Bump = 'patch')
+param([ValidateSet('build', 'patch', 'minor', 'major')][string]$Bump = 'build')
 $ErrorActionPreference = 'Stop'
 try { [Console]::InputEncoding = [System.Text.Encoding]::UTF8; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $Root = Split-Path -Parent $PSScriptRoot
@@ -15,34 +15,36 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
   Write-Host 'Chua cai Git. Tai tai https://git-scm.com/download/win roi chay lai.' -ForegroundColor Red; exit 1
 }
 
-# 1) Phien ban hien tai -> phien ban moi
+# 1) Phien ban hien thi (version) giu nguyen khi chay binh thuong; chi tang so ban dung (build).
+#    build: moi lan cap nhat +1 -> nguoi dung duoc bao "Co ban cap nhat moi".
+#    patch/minor/major: khi phat hanh chinh thuc thi tang ca so phien ban hien thi.
 $vj = ReadText 'www/version.json' | ConvertFrom-Json
+$build = 0; if ($vj.PSObject.Properties.Name -contains 'build') { $build = [int]$vj.build }
 $p = $vj.version.Split('.') | ForEach-Object { [int]$_ }
-switch ($Bump) { 'major' { $p = @(($p[0] + 1), 0, 0) } 'minor' { $p = @($p[0], ($p[1] + 1), 0) } default { $p = @($p[0], $p[1], ($p[2] + 1)) } }
+switch ($Bump) { 'major' { $p = @(($p[0] + 1), 0, 0) } 'minor' { $p = @($p[0], ($p[1] + 1), 0) } 'patch' { $p = @($p[0], $p[1], ($p[2] + 1)) } default { } }
 $new = ($p -join '.')
-# Lan dau dua len (chua co .git): giu nguyen so phien ban hien tai (vd 1.0.0)
-$first = -not (Test-Path (Join-Path $Root '.git'))
-if ($first -and $Bump -eq 'patch') { $new = $vj.version }
+$newBuild = $build + 1
 Write-Host ''
-Write-Host ("Phien ban: {0}  ->  {1}" -f $vj.version, $new) -ForegroundColor Cyan
+Write-Host ("Phien ban: {0}  (ban dung {1} -> {2})" -f $new, $build, $newBuild) -ForegroundColor Cyan
 $notes = Read-Host 'Noi dung cap nhat (cach nhau bang dau ;)'
-if ([string]::IsNullOrWhiteSpace($notes)) { $notes = $(if ($new -eq $vj.version) { ($vj.notes -join ';') } else { 'Cai thien va sua loi' }) }
+if ([string]::IsNullOrWhiteSpace($notes)) { $notes = 'Cai thien va sua loi' }
 $list = @($notes.Split(';') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $date = Get-Date -Format 'yyyy-MM-dd'
 
-# 2) Ghi so phien ban vao cac tep
-$obj = [ordered]@{ version = $new; date = $date; notes = $list }
+# 2) Ghi so phien ban + ban dung vao cac tep
+$obj = [ordered]@{ version = $new; build = $newBuild; date = $date; notes = $list }
 WriteText 'www/version.json' (($obj | ConvertTo-Json -Depth 3) + "`n")
-WriteText 'www/js/main.js' ((ReadText 'www/js/main.js') -replace "const VERSION = '[0-9.]+';", "const VERSION = '$new';")
-WriteText 'www/sw.js' ((ReadText 'www/sw.js') -replace "const VERSION = 'nihongo-[0-9.]+';", "const VERSION = 'nihongo-$new';")
+$mj = ReadText 'www/js/main.js'
+$mj = $mj -replace "const VERSION = '[0-9.]+';", "const VERSION = '$new';"
+$mj = $mj -replace "const BUILD = [0-9]+;", "const BUILD = $newBuild;"
+WriteText 'www/js/main.js' $mj
+WriteText 'www/sw.js' ((ReadText 'www/sw.js') -replace "const VERSION = 'nihongo-[^']+';", "const VERSION = 'nihongo-b$newBuild';")
 WriteText 'package.json' ((ReadText 'package.json') -replace '"version": "[0-9.]+"', ('"version": "' + $new + '"'))
-if ($new -ne $vj.version) {
 $log = if (Test-Path (Join-Path $Root 'CHANGELOG.md')) { ReadText 'CHANGELOG.md' } else { "# Lich su cap nhat`n" }
-$entry = "## $new ($date)`n" + (($list | ForEach-Object { "- $_" }) -join "`n") + "`n`n"
+$entry = "## $new - ban dung $newBuild ($date)`n" + (($list | ForEach-Object { "- $_" }) -join "`n") + "`n`n"
 $i = $log.IndexOf('## ')
 if ($i -ge 0) { $log = $log.Insert($i, $entry) } else { $log = $log + "`n" + $entry }
 WriteText 'CHANGELOG.md' $log
-}
 
 # 3) Kiem tra du lieu (neu may co Node.js)
 if (Get-Command node -ErrorAction SilentlyContinue) {
@@ -64,7 +66,7 @@ if (-not (Test-Path (Join-Path $Root '.git'))) {
 if (-not (git config user.name)) { git config user.name 'vanthuckma' }
 if (-not (git config user.email)) { git config user.email 'vanthuckma@users.noreply.github.com' }
 git add -A
-git commit -q -m ("v{0}: {1}" -f $new, ($list -join '; '))
+git commit -q -m ("v{0} build {1}: {2}" -f $new, $newBuild, ($list -join '; '))
 git push -u origin main
 if ($LASTEXITCODE -ne 0) {
   Write-Host 'Push that bai. Neu GitHub hoi dang nhap, hay dang nhap tai khoan vanthuckma roi chay lai.' -ForegroundColor Red
@@ -72,5 +74,5 @@ if ($LASTEXITCODE -ne 0) {
   exit 1
 }
 Write-Host ''
-Write-Host ("Da dua v{0} len GitHub. Trang app: {1}" -f $new, $Pages) -ForegroundColor Green
+Write-Host ("Da dua v{0} (ban dung {1}) len GitHub. Trang app: {2}" -f $new, $newBuild, $Pages) -ForegroundColor Green
 exit 0

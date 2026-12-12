@@ -170,9 +170,10 @@ Views.quiz = {
   title: 'Kiểm tra',
   back: 'learn',
   cfg: { type: 'meaning', src: 'learned', n: 10 },
-  render(main) {
+  render(main, args = []) {
     const { esc, icon } = UI;
     const C = this.cfg;
+    if (args[0]) C.type = args[0];
     const types = [['meaning', 'Nhật → Nghĩa', 'Chọn nghĩa đúng của từ'], ['reverse', 'Nghĩa → Nhật', 'Chọn từ tiếng Nhật đúng'], ['reading', 'Cách đọc', 'Chọn cách đọc kana của chữ Hán'], ['write', 'Viết Kanji', 'Nhìn cách đọc, chọn chữ Hán đúng'], ['listen', 'Nghe hiểu', 'Nghe và chọn nghĩa'], ['grammar', 'Ngữ pháp', 'Chọn ý nghĩa của mẫu câu'], ['gcloze', '文法 Luyện thi', 'Điền mẫu ngữ pháp vào chỗ trống (kiểu JLPT)']];
     const cats = [...new Set(DB.words.map(w => w.cat))];
     main.innerHTML = `<section class="card">

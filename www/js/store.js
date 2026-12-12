@@ -38,7 +38,7 @@ const Store = (() => {
   let timer = 0;
   function save(now) {
     clearTimeout(timer);
-    const write = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { UI?.toast?.('Không lưu được tiến độ (bộ nhớ đầy?)'); } };
+    const write = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { UI?.toast?.('Chưa lưu được. Vui lòng thử lại.'); } };
     if (now) write(); else timer = setTimeout(write, 250);
   }
   window.addEventListener('pagehide', () => save(true));

@@ -44,8 +44,8 @@ B|吊り荷の下に入らないでください！|Đừng vào dưới hàng đ
 B|ゆっくり下げてください。…はい、着地しました。|Hạ từ từ… Vâng, đã chạm đất.
 A|お疲れ様でした。|Vất vả rồi.
 `},
-{ id: 'k6-machine-stop', title: 'Báo cáo thiết bị dừng', jp: '設備停止の報告', cat: 'Cơ khí & nhà máy', level: 'N3', roles: { A: 'Trưởng ca', B: 'Kỹ thuật viên' }, note: 'Báo cáo theo thứ tự: chuyện gì xảy ra → hiện trạng → đã làm gì → đề xuất.', lines: `
-B|班長、今お時間よろしいでしょうか。|Trưởng ca, bây giờ anh có thời gian không ạ?
+{ id: 'k6-machine-stop', title: 'Báo cáo thiết bị dừng', jp: '設備停止の報告', cat: 'Cơ khí & nhà máy', level: 'N3', roles: { A: 'Tổ trưởng (班長)', B: 'Kỹ thuật viên' }, note: 'Báo cáo theo thứ tự: chuyện gì xảy ra → hiện trạng → đã làm gì → đề xuất.', lines: `
+B|班長、今お時間よろしいでしょうか。|Tổ trưởng (班長), bây giờ anh có thời gian không ạ?
 A|はい、どうしましたか。|Ừ, có chuyện gì vậy?
 B|2号ラインのプレス機が停止しました。|Máy dập dây chuyền số 2 đã dừng.
 A|いつ止まりましたか。|Dừng lúc nào?
@@ -74,8 +74,8 @@ B|…反応しました。PLCの入力も入っています。|…Đã phản �
 A|よかった。緩み止めも付けておいてください。|Tốt rồi. Gắn thêm chống lỏng nữa nhé.
 B|はい。点検表にも記録しておきます。|Vâng. Tôi sẽ ghi vào bảng kiểm tra.
 `},
-{ id: 'k6-progress', title: 'Báo cáo tiến độ cho cấp trên', jp: '進捗報告', cat: 'IT & tự động hóa', level: 'N3–N2', roles: { A: 'Trưởng phòng', B: 'Kỹ sư' }, note: 'Kết luận trước (結論から), rồi lý do, rồi đề xuất. Phân biệt: 予定 = kế hoạch đã định; 見込み = dự kiến/khả năng (chưa chắc chắn); 納期 = hạn giao cho khách. Nói sớm khi chậm tiến độ.', lines: `
-B|部長、検査システムの進捗をご報告してもよろしいでしょうか。|Trưởng phòng, tôi xin báo cáo tiến độ hệ thống kiểm tra được không ạ?
+{ id: 'k6-progress', title: 'Báo cáo tiến độ cho cấp trên', jp: '進捗報告', cat: 'IT & tự động hóa', level: 'N3–N2', roles: { A: 'Trưởng phòng (部長)', B: 'Kỹ sư' }, note: 'Chức danh: 部長 = trưởng phòng/giám đốc bộ phận, 課長 = trưởng ban, 係長/班長 = tổ trưởng. Gọi cấp trên bằng chức danh (部長), không thêm さん. Kết luận trước (結論から), rồi lý do, rồi đề xuất. Phân biệt: 予定 = kế hoạch đã định; 見込み = dự kiến/khả năng (chưa chắc chắn); 納期 = hạn giao cho khách. Nói sớm khi chậm tiến độ.', lines: `
+B|部長、検査システムの進捗をご報告してもよろしいでしょうか。|Trưởng phòng (部長), tôi xin báo cáo tiến độ hệ thống kiểm tra được không ạ?
 A|はい、お願いします。|Ừ, báo cáo đi.
 B|結論から申し上げますと、予定より2日遅れています。|Nói kết luận trước thì đang chậm 2 ngày so với kế hoạch.
 A|理由は何ですか。|Lý do là gì?
@@ -134,7 +134,7 @@ B|失礼いたします。|Xin phép.
 `},
 { id: 'k6-late', title: 'Gọi điện báo đến muộn', jp: '遅刻の連絡', cat: 'Văn phòng & khách hàng', level: 'N4', roles: { A: 'Cấp trên', B: 'Bạn' }, lines: `
 A|はい、製造部です。|Vâng, bộ phận sản xuất đây.
-B|おはようございます。グエンです。課長、申し訳ありません。|Chào buổi sáng. Tôi là Nguyễn. Trưởng nhóm, tôi xin lỗi.
+B|おはようございます。グエンです。課長、申し訳ありません。|Chào buổi sáng. Tôi là Nguyễn. Trưởng ban (課長), tôi xin lỗi.
 B|電車が事故で止まっていて、30分ほど遅れそうです。|Tàu dừng vì tai nạn nên tôi có thể đến muộn khoảng 30 phút.
 A|そうですか。大丈夫ですよ。気をつけて来てください。|Vậy à. Không sao. Đến cẩn thận nhé.
 B|ありがとうございます。9時の朝礼に間に合わないかもしれません。|Cảm ơn anh. Có thể tôi không kịp họp sáng lúc 9 giờ.
@@ -143,8 +143,8 @@ B|遅延証明書をもらってから行きます。|Tôi sẽ lấy giấy ch�
 A|はい、お願いします。|Ừ, nhờ cậu.
 B|ご迷惑をおかけして、すみません。失礼します。|Xin lỗi đã làm phiền. Tôi xin phép.
 `},
-{ id: 'k6-leave', title: 'Xin nghỉ phép', jp: '有給休暇の申請', cat: 'Văn phòng & khách hàng', level: 'N4–N3', roles: { A: 'Trưởng nhóm', B: 'Bạn' }, note: 'Ngày theo lịch (10→14 là 5 ngày) khác số ngày phép có lương (有給休暇) thực dùng: chỉ tính ngày làm việc, không tính ngày nghỉ của công ty.', lines: `
-B|課長、今ちょっとよろしいでしょうか。|Trưởng nhóm, bây giờ anh có rảnh chút không ạ?
+{ id: 'k6-leave', title: 'Xin nghỉ phép', jp: '有給休暇の申請', cat: 'Văn phòng & khách hàng', level: 'N4–N3', roles: { A: 'Trưởng ban (課長)', B: 'Bạn' }, note: 'Ngày theo lịch (10→14 là 5 ngày) khác số ngày phép có lương (有給休暇) thực dùng: chỉ tính ngày làm việc, không tính ngày nghỉ của công ty.', lines: `
+B|課長、今ちょっとよろしいでしょうか。|Trưởng ban (課長), bây giờ anh có rảnh chút không ạ?
 A|はい、何ですか。|Ừ, chuyện gì?
 B|来月の10日から14日まで、お休みをいただきたいのですが。|Tôi muốn xin nghỉ từ ngày 10 đến 14 tháng sau.
 A|10日から14日ですね。有給は何日使いますか。|Từ ngày 10 đến 14 nhỉ. Dùng mấy ngày phép có lương?

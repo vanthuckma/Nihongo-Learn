@@ -1,0 +1,39 @@
+ẢNH HỘI THOẠI CÒN THIẾU (33 bài) — làm giống kaiwa.png
+Cách làm: tạo 2 ảnh lưới giống kaiwa.png (3 cột, ảnh thật, sáng, bối cảnh Nhật, không chữ).
+  Lưới 1 (kaiwa2.png): 3 cột × 6 hàng = 18 ảnh đầu, theo đúng thứ tự dưới đây (trái → phải, trên → dưới).
+  Lưới 2 (kaiwa3.png): 3 cột × 5 hàng = 15 ảnh còn lại.
+Lưu vào img\ rồi nhắn mình, mình cắt và gắn vào từng bài.
+
+ 1. d0                   young Asian software engineer at a laptop explaining a bug on screen to a senior colleague in a bright Japanese office, code on monitors
+ 2. d1                   two Asian factory workers in navy uniforms and caps discussing a metal jig fixture on a machine in a clean Japanese factory
+ 3. d2                   Asian supplier engineer in suit meeting a client at an office table, reviewing an equipment installation plan document
+ 4. d3                   young Asian woman patient at a Japanese clinic reception counter talking with a smiling receptionist about rescheduling an appointment
+ 5. d4                   two Asian office workers looking at a calendar on a tablet to schedule a meeting, bright modern Japanese office
+ 6. d5                   Asian mechanical engineer comparing a machined metal part with a technical drawing using calipers at a workbench
+ 7. d6                   Asian electrical engineer in white helmet measuring signals with a multimeter at an industrial control cabinet
+ 8. d7                   young Asian man buying a shinkansen ticket at a Japanese train station ticket counter
+ 9. d8                   two Asian engineers, team leader and PLC engineer, checking a PLC program on a laptop next to a control panel in a factory
+10. d9                   Asian software tester checking a program on two monitors with a checklist, bright IT office
+11. d10                  two Asian colleagues chatting about tomorrow's meeting time near a whiteboard in a Japanese office
+12. d11                  young Asian woman tourist asking a friendly local for directions on a Japanese street, pointing the way
+13. d12                  Asian quality control inspector measuring a precision part with a micrometer in a factory inspection room
+14. k61-delay            Asian employee reporting to his manager at a desk with a slightly worried face, project schedule on a monitor
+15. k61-ask-again        young Asian employee holding documents asking a senior colleague a question near a copy machine
+16. k61-meeting          young Asian employee raising his hand to give an opinion in a Japanese office meeting with colleagues around a table
+17. k61-overtime         Asian office worker talking with his boss in the evening, city lights through the office window
+18. k61-visitor          Japanese office reception, a young Asian receptionist greeting a business visitor in a suit with a smile
+19. k61-plc-change       Asian engineer with a laptop connected to a PLC changing a program at a client's factory conveyor line
+20. k61-alarm            Asian maintenance engineer on the phone in front of a stopped machine with a red flashing warning lamp
+21. k61-ky               Japanese construction workers in helmets doing a morning hazard prediction meeting with a whiteboard at a scaffolding site
+22. k61-hiyari           construction worker in helmet reporting a near-miss to a site manager, pointing at scaffolding
+23. k61-defect           Asian line worker showing a defective part to a team leader on a factory production line
+24. k61-standup          Asian IT team having a quick standing morning meeting in front of a kanban board with sticky notes
+25. k61-incident         Asian IT engineer with a headset explaining a system incident to a client on a video call, server dashboard on screen
+26. k61-lunch            two Asian coworkers chatting and laughing over bento lunch boxes in a bright office break room
+27. k61-supermarket      young Asian woman shopping in a Japanese supermarket, asking a staff member where the tofu is
+28. k61-train            young Asian man asking a Japanese station staff for directions at the ticket gates, train map behind
+29. k61-izakaya          friends ordering food from a smiling staff at a cozy Japanese izakaya with yakitori and paper lanterns
+30. k61-neighbor         young Asian man greeting a friendly Japanese neighbor at an apartment door, with garbage sorting bins nearby
+31. k61-bank             young Asian man at a Japanese bank counter sending money overseas, talking with a bank teller
+32. k61-salon            young Asian man in a Japanese hair salon chair talking with a hairstylist, mirror reflection
+33. k61-phone-contract   young Asian woman at a mobile phone shop counter signing a smartphone contract with a staff member

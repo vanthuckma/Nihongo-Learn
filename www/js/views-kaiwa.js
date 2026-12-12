@@ -15,7 +15,7 @@ const DLG_ART = {
 };
 const CAT_PHOTO = { 'IT & tự động hóa': 'dlg-it', 'Điện & PLC': 'dlg-electric', 'Công trường & xây dựng': 'dlg-electric', 'Cơ khí & nhà máy': 'dlg-mech', 'Văn phòng & khách hàng': 'dlg-office', 'Đời sống': 'dlg-daily' };
 /** Ảnh riêng từng bài: images/kaiwa/<id>.webp (hoặc d.image); thiếu ảnh thì dùng ảnh theo chủ đề. */
-const DLG_PHOTO = new Set(['k6-first-day', 'k6-chorei', 'k6-crane', 'k6-machine-stop', 'k6-sensor', 'k6-progress', 'k6-spec', 'k6-review', 'k6-phone', 'k6-late', 'k6-leave', 'k6-teach', 'k6-apology', 'k6-nomikai', 'k6-clinic', 'k6-apartment', 'k6-cityhall', 'k6-delivery']);
+const DLG_PHOTO = new Set(['d0', 'd1', 'd10', 'd11', 'd12', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9', 'k6-apartment', 'k6-apology', 'k6-chorei', 'k6-cityhall', 'k6-clinic', 'k6-crane', 'k6-delivery', 'k6-first-day', 'k6-late', 'k6-leave', 'k6-machine-stop', 'k6-nomikai', 'k6-phone', 'k6-progress', 'k6-review', 'k6-sensor', 'k6-spec', 'k6-teach', 'k61-alarm', 'k61-ask-again', 'k61-bank', 'k61-defect', 'k61-delay', 'k61-hiyari', 'k61-incident', 'k61-izakaya', 'k61-ky', 'k61-lunch', 'k61-meeting', 'k61-neighbor', 'k61-overtime', 'k61-phone-contract', 'k61-plc-change', 'k61-salon', 'k61-standup', 'k61-supermarket', 'k61-train', 'k61-visitor', 'k7-bug', 'k7-nursery', 'k7-spec']);
 const catImage = c => `images/${CAT_PHOTO[c] || 'dlg-daily'}.jpg`;
 const dialogImage = d => d.image || (DLG_PHOTO.has(d.id) ? `images/kaiwa/${d.id}.webp` : catImage(d.cat));
 function dialogArt(d, big) {
@@ -26,7 +26,14 @@ const KaiwaFuri = (() => {
   let re = null, map = null;
   const build = () => {
     map = new Map();
-    for (const w of DB.words) if (!w.kanji && w.kana && /^[\u4e00-\u9faf々]{2,}$/.test(w.jp) && !map.has(w.jp)) map.set(w.jp, w.kana.replace(/[（(].*?[)）]/g, '').split(/[・、,;/\s]/)[0].trim());
+    const amb = new Set();
+    for (const w of DB.words) {
+      if (w.kanji || !w.kana || !/^[\u4e00-\u9faf々]{2,}$/.test(w.jp)) continue;
+      const k = w.kana.replace(/[（(].*?[)）]/g, '').trim();
+      if (/[・、,;/\s]/.test(k)) { amb.add(w.jp); continue; } // nhiều cách đọc: không tự chọn
+      if (map.has(w.jp) && map.get(w.jp) !== k) amb.add(w.jp); else map.set(w.jp, k);
+    }
+    amb.forEach(j => map.delete(j));
     re = map.size ? new RegExp([...map.keys()].sort((a, b) => b.length - a.length).join('|'), 'g') : null;
   };
   return {
@@ -34,7 +41,11 @@ const KaiwaFuri = (() => {
     words(text) { if (!re) build(); const f = new Set(); (text.match(re) || []).forEach(m => f.add(m)); return [...f]; },
   };
 })();
-const SAFETY_CATS = ['Công trường & xây dựng'];
+const SAFETY = {
+  'Công trường & xây dựng': 'Hội thoại chỉ để học tiếng Nhật, không thay thế quy trình an toàn và đào tạo tại công trường.',
+  'Điện & PLC': 'Hội thoại chỉ để học tiếng Nhật. Thao tác sửa PLC, reset lỗi, đóng/cắt điện và các thông số trong bài là ví dụ minh họa, không phải tiêu chuẩn chung. Luôn làm theo quy trình an toàn (khóa nguồn, LOTO) và hướng dẫn của nơi làm việc.',
+  'Cơ khí & nhà máy': 'Hội thoại chỉ để học tiếng Nhật. Thao tác vận hành, dừng/khởi động lại máy và các thông số trong bài là ví dụ minh họa, không phải tiêu chuẩn chung. Luôn làm theo quy trình an toàn và hướng dẫn của nơi làm việc.',
+};
 
 Views.kaiwa = {
   title: args => args[0] ? (DB.dialogs.find(d => d.id === args[0])?.title || 'Hội thoại') : 'Hội thoại',
@@ -45,17 +56,19 @@ Views.kaiwa = {
   list(main) {
     const { esc, icon } = UI;
     const cats = [...new Set(DB.dialogs.map(d => d.cat))];
-    const f = this.filter;
+    const f = this.filter, lf = this.lvF || '';
     const doneN = DB.dialogs.filter(d => Store.s.done[d.id]).length;
     main.innerHTML = `<p class="muted">${doneN}/${DB.dialogs.length} bài đã học · Nghe cả bài, nhập vai một nhân vật, hoặc shadowing từng câu.</p>
-      <a class="card link-card" href="#/shadow">${icon('mic')}<span><b>🔁 Shadowing — luyện nói như người bản xứ</b><small>Nghe → nói đuổi theo → ghi âm so sánh → đo độ khớp, có mẹo phát âm từng câu</small></span>${icon('next')}</a>
+      <a class="card link-card" href="#/shadow">${icon('mic')}<span><b>Shadowing — luyện nói như người bản xứ</b><small>Nghe → nói đuổi theo → ghi âm so sánh → đo độ khớp, có mẹo phát âm từng câu</small></span>${icon('next')}</a>
       <div class="chips scroll"><button class="chip-btn ${!f ? 'on' : ''}" data-f="">Tất cả</button>${cats.map(c => `<button class="chip-btn ${f === c ? 'on' : ''}" data-f="${esc(c)}">${esc(DB.cat(c).icon)} ${esc(DB.cat(c).short)}</button>`).join('')}</div>
-      <div class="dlg-grid">${DB.dialogs.filter(d => !f || d.cat === f).map(d => `<a class="dlg-card ${Store.s.done[d.id] ? 'done' : ''}" href="#/kaiwa/${d.id}" style="--c:${DB.cat(d.cat).color}">
+      <div class="chips scroll lv-chips"><button class="chip-btn ${!lf ? 'on' : ''}" data-lv="">Mọi cấp độ</button>${['N5', 'N4', 'N3', 'N2', 'N1'].map(L => `<button class="chip-btn ${lf === L ? 'on' : ''}" data-lv="${L}">${L}</button>`).join('')}</div>
+      <div class="dlg-grid">${DB.dialogs.filter(d => (!f || d.cat === f) && (!lf || (d.level || '').includes(lf))).map(d => `<a class="dlg-card ${Store.s.done[d.id] ? 'done' : ''}" href="#/kaiwa/${d.id}" style="--c:${DB.cat(d.cat).color}">
         ${dialogArt(d)}
         <div class="dlg-txt"><span class="dlg-meta">${esc(DB.cat(d.cat).short)} · ${esc(d.level)} · ${d.lines.length} câu</span><b>${esc(d.title)}</b>${d.jp ? `<small lang="ja">${esc(d.jp)}</small>` : ''}</div>
         ${Store.s.done[d.id] ? `<span class="done-badge">${icon('check')}</span>` : ''}</a>`).join('')}</div>
       <a class="card link-card" href="#/phrases">${icon('phrase')}<span><b>Kho mẫu câu theo tình huống</b><small>Chào hỏi, 報連相, điện thoại, họp, an toàn 現場, bệnh viện…</small></span>${icon('next')}</a>`;
     main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { this.filter = b.dataset.f; this.list(main); });
+    main.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { this.lvF = b.dataset.lv; this.list(main); });
   },
 
   detail(main, id) {
@@ -65,7 +78,7 @@ Views.kaiwa = {
     const st = { mode: 'listen', vi: true, rate: Store.settings.rate };
     const roleName = r => d.roles?.[r] || r;
     const allTxt = d.lines.map(l => l.jp).join('');
-    const keyW = KaiwaFuri.words(allTxt).map(jp => DB.words.find(w => w.jp === jp && !w.kanji)).filter(Boolean).slice(0, 12);
+    const keyW = d.keys ? d.keys.map(([jp, kana, vi]) => ({ jp, kana, vi })) : KaiwaFuri.words(allTxt).map(jp => DB.words.find(w => w.jp === jp && !w.kanji)).filter(Boolean).slice(0, 12);
     st.furi = Store.settings.kaiwaFuri !== false;
     main.innerHTML = `
       <section class="dlg-head card" style="--c:${DB.cat(d.cat).color}">
@@ -74,10 +87,11 @@ Views.kaiwa = {
         <p class="small">👤 A: ${esc(roleName('A'))} · 👤 B: ${esc(roleName('B'))} · ${d.lines.length} lượt thoại</p></div>
       </section>
       <section class="card dlg-ctx"><h3>Bối cảnh & ghi chú</h3>
-        <p class="small">${esc(roleName('A'))} và ${esc(roleName('B'))} — ${esc(d.title.toLowerCase())}${d.jp ? ` (<span lang="ja">${esc(d.jp)}</span>)` : ''}.</p>
+        <p class="small">${d.ctx ? esc(d.ctx) : `${esc(roleName('A'))} và ${esc(roleName('B'))} — ${esc(d.title.toLowerCase())}${d.jp ? ` (<span lang="ja">${esc(d.jp)}</span>)` : ''}.`}</p>
         ${d.note ? `<p class="small">💡 ${esc(d.note)}</p>` : ''}
-        ${SAFETY_CATS.includes(d.cat) ? '<p class="small warn-note">⚠️ Hội thoại chỉ để học tiếng Nhật, không thay thế quy trình an toàn và đào tạo tại công trường.</p>' : ''}
+        ${SAFETY[d.cat] ? `<p class="small warn-note">⚠️ ${SAFETY[d.cat]}</p>` : ''}
         ${keyW.length ? `<details class="dlg-keys"><summary class="small"><b>Từ trọng tâm (${keyW.length})</b></summary><div class="key-list">${keyW.map(w => `<span class="key-w"><b lang="ja">${esc(w.jp)}</b><small lang="ja">${esc(w.kana)}</small><small>${esc(w.vi)}</small></span>`).join('')}</div></details>` : ''}
+        ${d.pats ? `<details class="dlg-keys"><summary class="small"><b>Mẫu câu ứng dụng (${d.pats.length})</b></summary><ul class="pat-list">${d.pats.map(([j, v]) => `<li><b lang="ja">${esc(j)}</b> ${UI.sayBtn(j.replace(/〜/g, ''), '', 'icon-btn sm')}<small>${esc(v)}</small></li>`).join('')}</ul></details>` : ''}
       </section>
       <div class="dlg-tools">
         <div class="seg" id="modes">${[['listen', '🎧 Nghe'], ['A', '🎭 Vai A'], ['B', '🎭 Vai B'], ['shadow', '🔁 Shadowing']].map(([v, l]) => `<button data-mode="${v}" class="${v === 'listen' ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -93,7 +107,8 @@ Views.kaiwa = {
       </div>`).join('')}</div>
       <div id="turn"></div>
       <a class="card link-card" href="#/shadow/${encodeURIComponent(d.id)}">${icon('mic')}<span><b>Luyện shadowing từng câu</b><small>Lặp câu, nói chậm, ghi âm giọng bạn để so với giọng mẫu, đo độ khớp</small></span>${icon('next')}</a>
-      <section class="card dlg-check"><h3>Kiểm tra hiểu bài</h3><div id="chk"></div></section>
+      <section class="card dlg-check"><h3>Kiểm tra hiểu bài</h3><div id="chk"></div>
+        ${d.check ? `<details class="dlg-keys"><summary class="small"><b>Tự kiểm tra (${d.check.length} câu hỏi)</b></summary>${d.check.map(([q, a]) => `<p class="small"><b lang="ja">Q. ${esc(q)}</b><br><details class="ans"><summary>Xem đáp án</summary>${esc(a)}</details></p>`).join('')}</details>` : ''}</section>
       <button class="btn wide ${Store.s.done[d.id] ? 'ghost' : ''}" id="finish">${Store.s.done[d.id] ? '✓ Đã học bài này' : 'Hoàn thành bài học (+10 XP)'}</button>`;
 
     const chat = main.querySelector('#chat'), bubbles = [...chat.children], turn = main.querySelector('#turn');
@@ -164,12 +179,15 @@ Views.kaiwa = {
       const qs = UI.sample(pool, Math.min(3, pool.length)); let qi = 0, ok = 0;
       const ask = () => {
         if (qi >= qs.length) { box.innerHTML = `<p><b>${ok}/${qs.length} câu đúng.</b> ${ok === qs.length ? 'Tuyệt vời! Bạn đã hiểu bài.' : 'Nghe lại bài rồi thử lại nhé!'}</p><button class="btn sm ghost" id="again">Làm lại</button>`; box.querySelector('#again').onclick = () => { qi = 0; ok = 0; ask(); }; return; }
-        const q = qs[qi], opts = UI.shuffle([q, ...UI.sample(d.lines.filter(l => l !== q && l.vi !== q.vi), 2)]);
-        box.innerHTML = `<p class="small muted">Câu ${qi + 1}/${qs.length} · Câu này nghĩa là gì?</p><p class="jp" lang="ja">${esc(q.jp)} ${UI.sayBtn(q.jp, '', 'icon-btn sm')}</p>
-          <div class="opts">${opts.map((o, i) => `<button class="opt" data-o="${i}">${esc(o.vi)}</button>`).join('')}</div>`;
+        const q = qs[qi], who = qi === 1 && roleName('A') !== roleName('B');
+        const opts = who ? ['A', 'B'] : UI.shuffle([q, ...UI.sample(d.lines.filter(l => l !== q && l.vi !== q.vi), 2)]);
+        const isRight = o => who ? o === q.r : o === q;
+        box.innerHTML = `<p class="small muted">Câu ${qi + 1}/${qs.length} · ${who ? 'Trong tình huống này, ai nói câu sau?' : 'Câu này nghĩa là gì?'}</p><p class="jp" lang="ja">${esc(q.jp)} ${UI.sayBtn(q.jp, '', 'icon-btn sm')}</p>
+          ${who ? `<p class="small">“${esc(q.vi)}”</p>` : ''}
+          <div class="opts">${opts.map((o, i) => `<button class="opt" data-o="${i}">${esc(who ? roleName(o) : o.vi)}</button>`).join('')}</div>`;
         box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
-          const right = opts[+b.dataset.o] === q; if (right) ok++;
-          box.querySelectorAll('[data-o]').forEach(x => { x.disabled = true; if (opts[+x.dataset.o] === q) x.classList.add('right'); });
+          const right = isRight(opts[+b.dataset.o]); if (right) ok++;
+          box.querySelectorAll('[data-o]').forEach(x => { x.disabled = true; if (isRight(opts[+x.dataset.o])) x.classList.add('right'); });
           if (!right) b.classList.add('wrong');
           setTimeout(() => { qi++; ask(); }, right ? 700 : 1500);
         });

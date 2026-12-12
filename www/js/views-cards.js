@@ -205,7 +205,7 @@ Views.study = {
       UI.confetti();
       main.innerHTML = `<div class="finish card">
         <div class="big-emoji">${pct >= 80 ? '🏆' : pct >= 50 ? '🌸' : '💪'}</div>
-        <h2 lang="ja">${UI.cheer()}</h2><p><b>Tuyệt vời! Bạn đã hoàn thành bài học.</b></p><p>Hoàn thành <b>${vals.length}</b> thẻ · nhớ <b>${pct}%</b> · <b>+${gained} XP</b></p>
+        <h2 lang="ja">${UI.cheer()}</h2><p><b>Bạn đã hoàn thành bài học!</b></p><p>Hoàn thành <b>${vals.length}</b> thẻ · nhớ <b>${pct}%</b> · <b>+${gained} XP</b></p>
         <div class="kpis"><div class="kpi"><b>${Store.streak()}</b><span>ngày liên tiếp</span></div><div class="kpi"><b>${Store.today().xp}/${st.goal}</b><span>XP hôm nay</span></div></div>
         ${again.length ? `<h3>Từ cần chú ý</h3><ul class="mini-list">${again.map(w => `<li><span lang="ja">${ruby(w.jp, w.kana)}</span><span>${esc(w.vi)}</span>${sayBtn(w.jp, '', 'icon-btn sm')}</li>`).join('')}</ul>` : ''}
         <div class="row center"><a class="btn" href="#/study/${encodeURIComponent(key)}/more/${Date.now()}">Học tiếp</a><a class="btn ghost" href="#/quiz">Kiểm tra nhanh</a><a class="btn ghost" href="#/home">Về trang chủ</a></div></div>`;
@@ -256,7 +256,7 @@ Views.words = {
           <span class="w-jp" lang="ja">${ruby(w.jp, w.kana)}</span><span class="w-vi">${esc(w.vi)}</span>${state}
           ${sayBtn(w.jp, '', 'icon-btn sm')}<button class="icon-btn sm star ${Store.s.stars[w.id] ? 'on' : ''}" data-star="${esc(w.id)}" aria-label="Đánh dấu">${icon('star')}</button></summary>
           <div class="w-more">${w.kana && w.kana !== w.jp ? `<p lang="ja" class="muted">${esc(w.kana)}</p>` : ''}${w.ex ? `<p lang="ja">${esc(w.ex)} ${w.phrase ? '' : sayBtn(w.ex, '', 'icon-btn sm')}</p>` : ''}${w.tr ? `<p class="muted">${esc(w.tr)}</p>` : ''}<p>${UI.chip(w.cat)}</p></div></details>`;
-      }).join('') + (rows.length > S.limit ? `<button class="btn ghost wide" id="moreW">Xem thêm (${rows.length - S.limit})</button>` : '') || `<p class="empty-txt">${S.lv === 'star' ? 'Lưu những từ bạn muốn ghi nhớ — chạm ⭐ ở từ bất kỳ.' : 'Chưa có nội dung ở đây.'}</p>`;
+      }).join('') + (rows.length > S.limit ? `<button class="btn ghost wide" id="moreW">Xem thêm (${rows.length - S.limit})</button>` : '') || `<p class="empty-txt">${S.lv === 'star' ? 'Chưa có từ đã lưu. Hãy thêm từ bạn muốn ghi nhớ (chạm ⭐).' : 'Chưa có nội dung ở đây.'}</p>`;
       list.querySelector('#moreW')?.addEventListener('click', () => { S.limit += 60; draw(); });
     };
     list.addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; e.preventDefault(); b.classList.toggle('on', Store.toggleStar(b.dataset.star)); });

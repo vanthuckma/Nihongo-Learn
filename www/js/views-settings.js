@@ -90,10 +90,11 @@ function download(name, data, type) {
 }
 
 Views.settings = {
-  title: 'Cá nhân',
+  title: 'Cài đặt',
   render(main) {
     const { esc, icon } = UI;
     const st = Store.settings;
+    let autobak = null; try { autobak = JSON.parse(localStorage.getItem('nihongo-autobak')); } catch { /* */ }
     const sel = (id, vals, cur, fmt = v => v) => `<select id="${id}">${vals.map(v => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${fmt(v)}</option>`).join('')}</select>`;
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     main.innerHTML = `
@@ -120,6 +121,7 @@ Views.settings = {
 ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu & khôi phục <span class="admin-tag">Quản trị</span></h3>
         <p class="muted small">Đã học ${DB.words.filter(w => Store.card(w.id)).length} thẻ · ${Store.totalXP()} XP · ${Custom.list.length} từ cá nhân.</p>
         <div class="row"><button class="btn" id="exp">Xuất tệp sao lưu</button><label class="btn ghost file">Khôi phục từ tệp<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+        ${autobak ? `<p class="small">🛟 Bản tự lưu trước lần cập nhật gần nhất: ${new Date(autobak.at).toLocaleString('vi-VN')} <button class="btn ghost sm" id="autores">Khôi phục bản tự lưu</button></p>` : ''}
         <p><a href="#/data">${icon('data')} Quản lý “Từ của tôi” (thêm từ, nhập CSV)</a></p>
         <p><a href="#/update">${icon('refresh')} Cập nhật dữ liệu (gói từ vựng, ngữ pháp, kaiwa) · kiểm tra bản mới</a></p>
         <div class="row"><button class="btn danger sm" id="reset">Xóa toàn bộ tiến độ</button><button class="btn ghost sm" id="adminOff">🔒 Tắt chế độ quản trị</button></div>
@@ -149,6 +151,8 @@ ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu
     });
     if (!st.admin) return VoiceSettings.mount(main.querySelector('#voice'));
     on('adminOff', 'click', () => { st.admin = false; Store.save(); UI.toast('🔒 Đã ẩn mục quản trị'); App.render(); });
+    let ab = null; try { ab = JSON.parse(localStorage.getItem('nihongo-autobak')); } catch { /* */ }
+    main.querySelector('#autores')?.addEventListener('click', () => { if (!ab || !confirm('Khôi phục tiến độ từ bản tự lưu trước lần cập nhật?')) return; try { Store.importAll(ab.data); Custom.load(); UI.toast('Đã khôi phục tiến độ'); App.render(); } catch { UI.toast('Chưa lưu được. Vui lòng thử lại.'); } });
     on('exp', 'click', () => { download(`nihongo-pro-backup-${Store.dayKey()}.json`, Store.exportAll(), 'application/json'); Store.s.lastBackup = Date.now(); Store.save(); });
     on('imp', 'change', async e => {
       const f = e.target.files[0]; if (!f) return;

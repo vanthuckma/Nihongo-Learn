@@ -34,30 +34,33 @@ Views.home = {
     const days = [...Array(7)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() - 6 + i); const k = Store.dayKey(x); return { k, xp: Store.s.days[k]?.xp || 0, lbl: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] }; });
     const maxXp = Math.max(st.goal, ...days.map(x => x.xp));
 
+    const pct = Math.min(100, Math.round(d.xp / st.goal * 100));
+    const w1 = wodList[0];
+    const menu = [['words', 'book', '単語', 'Từ vựng'], ['kanji', null, '漢字', 'Kanji'], ['cards', 'cards', 'フラッシュカード', 'Flashcard'], ['kaiwa', 'chat', '実践会話', 'Hội thoại thực tế'],
+      ['grammar', 'grammar', '文法', 'Ngữ pháp'], ['quiz/listen', 'vol', 'リスニング', 'Luyện nghe'], ['music', 'music', '日本の歌', 'Học qua bài hát'], ['exam', 'trophy', '試験対策', 'Luyện thi JLPT']];
     main.innerHTML = `
     <section class="hero">
       <div class="hero-text">
-        <p class="eyebrow">${esc(new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
         <h2 lang="ja">${greet[0]}${st.name ? '、' + esc(st.name) + 'さん' : ''}！</h2>
-        <p class="hero-q"><b>Hôm nay học gì nhỉ?</b></p>
-        <p>${d.xp >= st.goal ? 'Tuyệt vời! Bạn đã đạt mục tiêu hôm nay 🎉' : `Mục tiêu hôm nay: còn <b>${st.goal - d.xp} XP</b>. Mỗi ngày một chút, tự tin hơn mỗi ngày.`}</p>
-
+        <p class="hero-sub" lang="ja">今日も一緒に日本語を学びましょう！</p>
+        <p class="small">Hôm nay học gì nhỉ? Mỗi ngày một chút, tự tin hơn mỗi ngày.</p>
       </div>
-      <div class="hero-ring">${ring(d.xp / st.goal, 120, 12)}<div class="ring-label"><b>${d.xp}</b><small>/${st.goal} XP</small></div></div>
     </section>
+    <a class="card today-prog" href="#/progress"><span class="tp-head">${icon('target')}<b lang="ja">今日の学習進捗</b><small>Tiến độ hôm nay</small><em>${d.xp}<small> / ${st.goal} XP</small></em></span><i class="tp-bar"><u style="width:${pct}%"></u></i></a>
     <div class="stat-chips">
-      <div class="schip ${streak ? 'hot' : ''}"><span>🔥</span><b>${streak} ngày</b><small>Liên tục học</small></div>
-      <div class="schip"><span>📖</span><b>${fmt(learned)}</b><small>Từ đã học</small></div>
-      <a class="schip" href="#/exam"><span>🎯</span><b>JLPT ${esc(st.examLv || 'N3')}</b><small>Mục tiêu · Cấp ${lv.lv}</small></a>
+      <div class="schip ${streak ? 'hot' : ''}">${icon('flame')}<b>${streak} ngày</b><small>Chuỗi ngày học</small></div>
+      <div class="schip">${icon('book')}<b>${fmt(learned)} từ</b><small>Đã học</small></div>
+      <a class="schip" href="#/exam">${icon('trophy')}<b>JLPT ${esc(st.examLv || 'N3')}</b><small>Mục tiêu</small></a>
     </div>
-
-    ${due ? `<a class="cta" href="#/study/due">${icon('refresh')}<span><b>Tiếp tục học · ôn ${due} thẻ</b><small>Ôn đúng lúc giúp nhớ lâu — khoảng ${Math.max(1, Math.round(due * 8 / 60))} phút</small></span>${icon('next')}</a>`
-      : newLeft && newAvail ? `<a class="cta" href="#/study/today">${icon('sparkle')}<span><b>Tiếp tục học · ${newLeft} từ mới</b><small>Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}</small></span>${icon('next')}</a>`
-      : `<a class="cta alt" href="#/exam">${icon('trophy')}<span><b>Bạn đã ôn xong hôm nay!</b><small>Làm một đề luyện thi JLPT ${esc(st.examLv || 'N3')} nhé?</small></span>${icon('next')}</a>`}
-
-    <nav class="quick" aria-label="Lối tắt">${[['cards', 'cards', 'フラッシュカード', 'Flashcard'], ['words', 'book', '単語', 'Từ vựng'], ['kanji', null, '漢字', 'Kanji'], ['grammar', 'grammar', '文法', 'Ngữ pháp'], ['exam', 'trophy', '試験対策', 'Luyện thi'], ['music', 'music', '日本の歌', 'Bài hát']]
-      .map(([h, ic, j, t], i) => `<a href="#/${h}" class="${i % 2 ? 'y' : 'g'}"><span class="q-ic">${ic ? icon(ic) : '<b lang="ja">漢</b>'}</span><b lang="ja">${j}</b><small>${t}</small></a>`).join('')}</nav>
-
+    <div class="cta-row">
+      <a class="btn lg" href="#/study/${newLeft && newAvail ? 'today' : due ? 'due' : 'today'}">${icon('play')} Tiếp tục học</a>
+      <a class="btn lg ghost" href="#/study/due">${icon('refresh')} Ôn tập ngay${due ? ` <span class="badge">${due}</span>` : ''}</a>
+    </div>
+    <h3 class="section-title row-between"><span>${icon('cards')} <span lang="ja">学習メニュー</span></span><a class="small" href="#/learn">Xem tất cả ›</a></h3>
+    <nav class="quick menu8" aria-label="Học tập">${menu.map(([h, ic, j, t], i) => `<a href="#/${h}" class="${[1, 2, 6, 7].includes(i) ? 'y' : 'g'}"><span class="q-ic">${ic ? icon(ic) : '<b lang="ja">漢</b>'}</span><b lang="ja">${j}</b><small>${t}</small></a>`).join('')}</nav>
+    ${w1 ? `<section class="card wod1"><p class="eyebrow">${icon('sparkle')} <span lang="ja">今日の単語</span> · Từ vựng hôm nay</p>
+      <div class="wod1-row"><div><b lang="ja" class="wod1-jp">${esc(w1.jp)}</b><span lang="ja" class="wod1-kana">${esc(w1.kana || '')}</span><p>${esc(w1.vi)}</p></div>${sayBtn(w1.kana || w1.jp, '', 'icon-btn play-round')}</div>
+      ${w1.ex ? `<p class="small muted" lang="ja">${esc(w1.ex)}</p>` : ''}</section>` : ''}
     <h3 class="section-title">${icon('target')} Nhiệm vụ hôm nay <small class="muted">${[due === 0 && d.rev > 0, newLeft === 0, gDone, Store.s.done[dlg.id], shDone].filter(Boolean).length}/5</small></h3>
     <div class="tasks card">
       ${task(due === 0 && d.rev > 0, 'refresh', `Ôn ${due} thẻ đến hạn`, due ? 'Lặp lại ngắt quãng giúp nhớ lâu' : d.rev ? 'Đã ôn xong, tuyệt vời!' : 'Chưa có thẻ cần ôn', due ? `<a class="btn sm" href="#/study/due">Ôn ngay</a>` : '')}
@@ -67,9 +70,6 @@ Views.home = {
       ${task(shDone, 'mic', 'Shadowing 5 phút', 'Nói đuổi theo bài hội thoại hôm nay', `<a class="btn sm ghost" href="#/shadow/${encodeURIComponent(dlg.id)}">Luyện</a>`)}
     </div>
 
-    <h3 class="section-title">${icon('book')} Từ vựng hôm nay</h3>
-    <div class="card wod">${wodList.map(w => `<div class="wod-row"><div><b lang="ja" class="wod-jp">${esc(w.jp)}</b><small lang="ja">${esc(w.kana || '')}</small></div><span class="wod-vi">${esc(w.vi)}</span>${sayBtn(w.kana || w.jp, '', 'icon-btn sm')}</div>`).join('')}
-      <a class="btn sm ghost wide" href="#/words/${esc(lvF[0] || 'N3')}">Xem thêm từ ${esc(lvF[0] || 'N3')}</a></div>
     <a class="card link-card" href="#/progress">${icon('chart')}<span><b>Tiến độ của bạn</b><small>JLPT N5→N1, thống kê, kết quả luyện thi</small></span>${icon('next')}</a>`;
 
   },
@@ -123,7 +123,7 @@ Views.progress = {
     <h3 class="section-title">${icon('trophy')} Luyện thi JLPT</h3>
     <div class="card">${Object.values(ex).some(r => r.n) ? Object.entries(ex).filter(([, r]) => r.n).map(([L, r]) => `<p class="row between"><b>${esc(L)}</b><span class="small">${r.n} lần · cao nhất ${r.best}% · gần nhất ${r.last}%</span></p>`).join('') : '<p class="muted small">Chưa có nội dung ở đây. Làm một đề thi thử để xem kết quả.</p>'}
       <a class="btn sm" href="#/exam">Luyện thi JLPT ${esc(st.examLv || 'N3')}</a></div>
-    <p class="small muted center">Phân cấp JLPT trong app là danh sách tham khảo, không phải danh sách chính thức của kỳ thi.</p>`;
+    <p class="small muted center">Phân cấp JLPT trong app là danh sách tham khảo, không phải danh sách chính thức của kỳ thi. Từ vựng N1 hiện còn chọn lọc và sẽ được bổ sung.</p>`;
   },
 };
 

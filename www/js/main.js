@@ -2,19 +2,19 @@
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
   const VERSION = '1.0.0'; // số phiên bản hiển thị (chỉ đổi khi phát hành chính thức)
-  const BUILD = 10; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
+  const BUILD = 11; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Home', ic: 'home' },
     { id: 'learn', label: 'Học tập', ic: 'book', sub: ['cards', 'study', 'words', 'kanji', 'exam', 'grammar', 'phrases', 'pron', 'quiz', 'data', 'music', 'update'] },
     { id: 'kaiwa', label: 'Hội thoại', ic: 'chat', sub: ['shadow'] },
     { id: 'progress', label: 'Tiến độ', ic: 'chart' },
-    { id: 'settings', label: 'Cá nhân', ic: 'user' },
+    { id: 'settings', label: 'Cài đặt', ic: 'gear' },
   ];
   const SIDE = [
     ['home', 'Home', 'home'], ['cards', 'Flashcard', 'cards'], ['kaiwa', 'Hội thoại', 'chat'], ['shadow', 'Shadowing', 'mic'], ['phrases', 'Mẫu câu', 'phrase'],
     ['words', 'Từ vựng', 'book'], ['kanji', 'Kanji', 'grammar'], ['grammar', 'Ngữ pháp', 'grammar'], ['exam', 'Luyện thi JLPT', 'trophy'], ['pron', 'Phát âm', 'ear'], ['music', 'Học qua bài hát', 'music'], ['quiz', 'Kiểm tra', 'quiz'],
-    ['data', 'Kho học liệu của tôi', 'data'], ['update', 'Thêm nội dung học', 'refresh'], ['progress', 'Tiến độ', 'chart'], ['settings', 'Cá nhân', 'user'],
+    ['data', 'Kho học liệu của tôi', 'data'], ['update', 'Thêm nội dung học', 'refresh'], ['progress', 'Tiến độ', 'chart'], ['settings', 'Cài đặt', 'gear'],
   ];
   let route = { name: 'home', args: [] };
 
@@ -106,6 +106,7 @@ const App = (() => {
   function whatsNew() {
     const last = localStorage.getItem('nihongo-app-version');
     const cur = VERSION + '+' + BUILD;
+    if (last && last !== cur) { try { localStorage.setItem('nihongo-autobak', JSON.stringify({ at: Date.now(), from: last, data: Store.exportAll() })); } catch { /* bộ nhớ đầy: bỏ qua */ } }
     localStorage.setItem('nihongo-app-version', cur);
     if (last && last !== cur) fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => UI.toast(`✅ Đã cập nhật bản mới${v.notes?.length ? ': ' + v.notes.slice(0, 2).join(' · ') : ''}`, 6000)).catch(() => UI.toast('✅ Đã cập nhật bản mới', 4000));
   }

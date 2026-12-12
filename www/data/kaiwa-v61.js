@@ -1,8 +1,8 @@
 /* Hội thoại kaiwa bổ sung v6.1 — tình huống công việc & đời sống hay gặp nhất. Mỗi dòng: vai (A/B) | tiếng Nhật | tiếng Việt */
 var V6_DIALOGS = window.V6_DIALOGS || [];
 V6_DIALOGS.push(
-{ id: 'k61-delay', title: 'Báo cáo chậm tiến độ (報連相)', jp: '進捗遅れの報告', cat: 'Văn phòng & khách hàng', level: 'N4–N3', roles: { A: 'Cấp trên', B: 'Bạn' }, note: 'Báo xấu càng sớm càng tốt: kết luận trước → lý do → phương án → xin chỉ thị.', lines: `
-B|課長、今お時間よろしいでしょうか。|Trưởng phòng, bây giờ anh có chút thời gian không ạ?
+{ id: 'k61-delay', title: 'Báo cáo chậm tiến độ (報連相)', jp: '進捗遅れの報告', cat: 'Văn phòng & khách hàng', level: 'N4–N3', roles: { A: 'Trưởng ban (課長)', B: 'Bạn' }, note: 'Báo xấu càng sớm càng tốt: kết luận trước → lý do → phương án → xin chỉ thị.', lines: `
+B|課長、今お時間よろしいでしょうか。|Trưởng ban (課長), bây giờ anh có chút thời gian không ạ?
 A|うん、どうした？|Ừ, có chuyện gì thế?
 B|申し訳ありません。A社の図面の件ですが、予定より2日ほど遅れそうです。|Em xin lỗi. Về bản vẽ của công ty A, có lẽ sẽ chậm khoảng 2 ngày so với kế hoạch.
 A|そうか。原因は何？|Vậy à. Nguyên nhân là gì?
@@ -108,7 +108,7 @@ A|いい提案だ。明日の朝礼で全員に共有しよう。報告書も書
 B|はい、今日中に提出します。|Vâng, em sẽ nộp trong hôm nay.
 ` },
 { id: 'k61-defect', title: 'Phát hiện hàng lỗi trên dây chuyền', jp: '不良品の発見と報告', cat: 'Cơ khí & nhà máy', level: 'N4–N3', roles: { A: 'Tổ trưởng', B: 'Bạn' }, note: 'Nguyên tắc 止める・呼ぶ・待つ: dừng máy, gọi người phụ trách, chờ chỉ thị.', lines: `
-B|班長、すみません。ちょっと見ていただけますか。|Tổ trưởng, xin lỗi. Anh xem giúp em một chút được không?
+B|班長、すみません。ちょっと見ていただけますか。|Tổ trưởng (班長), xin lỗi. Anh xem giúp em một chút được không?
 A|どうした？|Sao thế?
 B|この部品、穴の位置がずれているようです。ラインは止めました。|Linh kiện này hình như vị trí lỗ bị lệch. Em đã dừng dây chuyền rồi.
 A|本当だ。何個ぐらいある？|Đúng thật. Có khoảng bao nhiêu cái?

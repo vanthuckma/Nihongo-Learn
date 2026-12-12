@@ -2,6 +2,12 @@
 
 Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
 
+## 1.0.0 - ban dung 12 (2026-12-12)
+- 8 bài hội thoại mới: review thiết kế, lỗi đa luồng C#, Git, API, kiểm thử, phát hành, giao hàng lại, bệnh viện
+- Dữ liệu: migration có phiên bản, tự sao lưu trước khi đổi cấu trúc, giữ dữ liệu hỏng, hoàn tác khôi phục
+- iPhone: ẩn thanh tab khi mở bàn phím, safe area khi xoay ngang, dừng đọc khi chuyển app
+- Kiểm tra tự động: cache offline, ảnh hội thoại, CHANGELOG, README cùng một bản dựng
+
 ## 1.0.0 - ban dung 11 (2026-12-12)
 - Cai thien va sua loi
 

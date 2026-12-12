@@ -1,8 +1,11 @@
 {
     "version":  "1.0.0",
-    "build":  11,
+    "build":  12,
     "date":  "2026-12-12",
     "notes":  [
-                  "Cai thien va sua loi"
+                  "8 bài hội thoại mới: review thiết kế, lỗi đa luồng C#, Git, API, kiểm thử, phát hành, giao hàng lại, bệnh viện",
+                  "Dữ liệu: migration có phiên bản, tự sao lưu trước khi đổi cấu trúc, giữ dữ liệu hỏng, hoàn tác khôi phục",
+                  "iPhone: ẩn thanh tab khi mở bàn phím, safe area khi xoay ngang, dừng đọc khi chuyển app",
+                  "Kiểm tra tự động: cache offline, ảnh hội thoại, CHANGELOG, README cùng một bản dựng"
               ]
 }

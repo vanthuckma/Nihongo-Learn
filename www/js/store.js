@@ -9,7 +9,7 @@ const Store = (() => {
   const dayKey = (d = new Date()) => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
   const startOfDay = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
-  function blank() { return { v: 6, created: Date.now(), srs: {}, days: {}, done: {}, stars: {}, settings: { ...DEFAULTS }, quiz: { total: 0, ok: 0 }, shadow: {} }; }
+  function blank() { return { v: 6, schema: SCHEMA, created: Date.now(), srs: {}, days: {}, done: {}, stars: {}, settings: { ...DEFAULTS }, quiz: { total: 0, ok: 0 }, shadow: {} }; }
 
   function migrateV1(o) {
     const iv = [0, 1, 3, 7, 14, 30];
@@ -23,13 +23,30 @@ const Store = (() => {
     s.migratedFrom = 'v1';
   }
 
+  /* Migration có phiên bản: mỗi bước nâng schema lên 1. Trước khi chạy, lưu bản gốc vào 'nihongo-premigrate-<schema cũ>'.
+     Không xóa hay đổi ID thẻ trong migration — tiến độ SRS gắn với ID. */
+  const SCHEMA = 7;
+  const MIGRATIONS = {
+    7: o => { o.srs = o.srs || {}; o.stars = o.stars || {}; o.done = o.done || {}; }, // 6 → 7: chuẩn hóa các nhánh dữ liệu, thêm số schema
+  };
+  function migrate(raw) {
+    let from = Number(s.schema || s.v || 6);
+    if (from >= SCHEMA) return;
+    try { localStorage.setItem('nihongo-premigrate-' + from, raw); } catch { return; } // không sao lưu được thì không đổi cấu trúc
+    upgrade(s); save(true);
+  }
+  function upgrade(o) { let from = Number(o.schema || o.v || 6); while (from < SCHEMA) { from++; MIGRATIONS[from]?.(o); o.schema = from; } }
+
   function load() {
-    try { s = JSON.parse(localStorage.getItem(KEY)); } catch { s = null; }
+    const raw = localStorage.getItem(KEY);
+    try { s = JSON.parse(raw); } catch { s = null; }
+    if (raw && (!s || typeof s !== 'object')) { try { localStorage.setItem('nihongo-corrupt-' + Date.now(), raw); } catch { /* */ } } // giữ lại dữ liệu hỏng để khôi phục tay
     if (!s || typeof s !== 'object') {
       s = blank();
       try { const o = JSON.parse(localStorage.getItem(OLD)); if (o && typeof o === 'object') migrateV1(o); } catch { /* bỏ qua */ }
+      s.schema = SCHEMA;
       save(true);
-    }
+    } else migrate(raw);
     const b = blank();
     for (const k of Object.keys(b)) if (s[k] == null) s[k] = b[k];
     s.settings = { ...DEFAULTS, ...s.settings };
@@ -103,7 +120,8 @@ const Store = (() => {
   function importAll(text) {
     const o = JSON.parse(text);
     if (!o || o.app !== 'nihongo-pro' || !o.state || typeof o.state !== 'object') throw Error('Tệp sao lưu không hợp lệ');
-    s = o.state; load2();
+    try { localStorage.setItem('nihongo-preimport', JSON.stringify({ at: Date.now(), data: exportAll() })); } catch { /* */ } // giữ tiến độ hiện tại phòng khi khôi phục nhầm tệp
+    s = o.state; upgrade(s); load2();
     if (Array.isArray(o.custom)) localStorage.setItem(CUSTOM, JSON.stringify(o.custom));
     if (Array.isArray(o.packs)) localStorage.setItem(PACKS, JSON.stringify(o.packs));
     save(true);

@@ -26,8 +26,14 @@ $new = ($p -join '.')
 $newBuild = $build + 1
 Write-Host ''
 Write-Host ("Phien ban: {0}  (ban dung {1} -> {2})" -f $new, $build, $newBuild) -ForegroundColor Cyan
-$notes = Read-Host 'Noi dung cap nhat (cach nhau bang dau ;)'
+# Neu co tools/next-notes.txt (moi dong mot y), dung lam noi dung mac dinh roi xoa trang tep.
+$nn = Join-Path $Root 'tools/next-notes.txt'; $pre = ''
+if (Test-Path $nn) { $pre = ((ReadText 'tools/next-notes.txt') -split "`r?`n" | Where-Object { $_.Trim() }) -join '; ' }
+if ($pre) { Write-Host ('Noi dung soan san: ' + $pre) -ForegroundColor DarkGray }
+$notes = Read-Host 'Noi dung cap nhat (cach nhau bang dau ;  - Enter de dung noi dung soan san)'
+if ([string]::IsNullOrWhiteSpace($notes)) { $notes = $pre }
 if ([string]::IsNullOrWhiteSpace($notes)) { $notes = 'Cai thien va sua loi' }
+if ($pre -and (Test-Path $nn)) { WriteText 'tools/next-notes.txt' '' }
 $list = @($notes.Split(';') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $date = Get-Date -Format 'yyyy-MM-dd'
 

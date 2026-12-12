@@ -2,13 +2,17 @@
 
 Ứng dụng web cài được (PWA) chạy trên **máy tính, iPhone, iPad, Android**, dùng được khi không có mạng. Không cần máy chủ hay tài khoản; tiến độ lưu trên từng thiết bị.
 
+<!-- stats:start -->
+> **Bản dựng 11** (1.0.0) · 8.618 thẻ (gồm 2.215 kanji) · 331 mẫu ngữ pháp · 62 bài hội thoại (56 có ảnh riêng) · 222 mẫu câu · 50 bài hát
+<!-- stats:end -->
+
 ## Tính năng (v1.0.0)
-- **Hôm nay**: mục tiêu XP, chuỗi ngày học 🔥, nhiệm vụ trong ngày (ôn thẻ, từ mới, ngữ pháp, hội thoại, shadowing), **tiến độ JLPT N5→N1** (từ vựng & ngữ pháp), biểu đồ 7 ngày.
+- **Home**: mục tiêu XP, chuỗi ngày học 🔥, nhiệm vụ trong ngày (ôn thẻ, từ mới, ngữ pháp, hội thoại, shadowing), **tiến độ JLPT N5→N1** (từ vựng & ngữ pháp), biểu đồ 7 ngày.
 - **Lần đầu mở app**: chọn trình độ, thời gian học mỗi ngày, lĩnh vực công việc → app tự chọn bộ thẻ trọng tâm.
 - **Flashcard lặp lại ngắt quãng** (kiểu Anki): 4 mức Quên/Khó/Nhớ/Dễ, vuốt trái/phải, **hoàn tác thẻ vừa chấm** (nút ↶ hoặc phím Z), bộ **“Từ hay quên”** tự gom thẻ khó, 3 chiều thẻ, furigana, ⭐.
-- **6.439 thẻ**: từ vựng JLPT N5→N2 đầy đủ (+ N1 chọn lọc), IT & tự động hóa, Điện & PLC, Cơ khí, Công trường (現場), Văn phòng, Đời sống, katakana, 222 mẫu câu kaiwa, kana, kanji, từ qua bài hát.
-- **Ngữ pháp 331 mẫu** (N3 116 · N2 108) có giải thích, cấu trúc, 2 ví dụ có giọng đọc; **luyện thi kiểu JLPT** (điền vào chỗ trống).
-- **Hội thoại 51 bài** (công việc & đời sống): nghe, nhập vai A/B có chấm điểm, shadowing.
+- **Thẻ học**: từ vựng JLPT N5→N2 đầy đủ (+ N1 chọn lọc), IT & tự động hóa, Điện & PLC, Cơ khí, Công trường (現場), Văn phòng, Đời sống, katakana, 222 mẫu câu kaiwa, kana, kanji, từ qua bài hát.
+- **Ngữ pháp** có giải thích, cấu trúc, 2 ví dụ có giọng đọc; **luyện thi kiểu JLPT** (điền vào chỗ trống).
+- **Hội thoại** (công việc & đời sống): ảnh riêng, bối cảnh, từ trọng tâm, mẫu câu, câu hỏi hiểu bài, furigana, lọc theo cấp độ; nghe, nhập vai A/B, shadowing.
 - **Shadowing**: từng câu — nghe, lặp ×3, chậm 0.6×, ẩn chữ, **ghi âm giọng mình để so sánh**, **chấm điểm phát âm**, tự chạy cả bài, **mẹo phát âm tự động** từng câu.
 - **Phát âm**: bảng kana có tiếng, quy tắc, trọng âm cao độ, luyện nói.
 - **Nhạc tiếng Nhật 50 bài**: 16 đồng dao có lời; bài phổ biến có từ vựng + YouTube; **tự thêm mp3 và lời bài hát của bạn** (lưu trên máy).

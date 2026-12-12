@@ -2,7 +2,7 @@
 const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
 ctx.localStorage = { getItem: () => null };
-for (const f of ['content', 'vocab-v6', 'vocab-v6b', 'vocab-jlpt', 'grammar-v6', 'grammar-v62', 'kaiwa-v6', 'kaiwa-v61', 'kaiwa-v7', 'phrases-v6', 'songs', 'kanji-jlpt']) vm.runInContext(fs.readFileSync('www/data/' + f + '.js', 'utf8'), ctx, { filename: f });
+for (const f of ['content', 'vocab-v6', 'vocab-v6b', 'vocab-jlpt', 'grammar-v6', 'grammar-v62', 'kaiwa-v6', 'kaiwa-v61', 'kaiwa-v7', 'kaiwa-v8', 'phrases-v6', 'songs', 'kanji-jlpt']) vm.runInContext(fs.readFileSync('www/data/' + f + '.js', 'utf8'), ctx, { filename: f });
 vm.runInContext(fs.readFileSync('www/js/data.js', 'utf8') + ';globalThis.DB=DB', ctx);
 const DB = ctx.DB;
 assert.equal(new Set(DB.words.map(w => w.id)).size, DB.words.length, 'ID từ bị trùng');
@@ -22,3 +22,22 @@ assert.ok(fs.readFileSync('www/sw.js', 'utf8').includes(`'nihongo-b${vj.build}'`
 const K = l => DB.words.filter(w => w.cat === 'Kanji ' + l).length; for (const [l, n] of [['N5', 79], ['N4', 166], ['N3', 367], ['N2', 367], ['N1', 1200]]) assert.ok(K(l) >= n, 'Thiếu kanji ' + l + ': ' + K(l)); console.log({ kanji: ['N5', 'N4', 'N3', 'N2', 'N1'].map(K) });
 console.log({ songs: DB.songs.length, N5: DB.words.filter(w => w.cat === 'N5').length, N4: DB.words.filter(w => w.cat === 'N4').length, N3: DB.words.filter(w => w.cat === 'N3').length, N2: DB.words.filter(w => w.cat === 'N2').length });
 console.log({ words: DB.words.length, grammar: DB.grammar.length, dialogs: DB.dialogs.length, phrases: DB.phrases.reduce((a, s) => a + s.items.length, 0) });
+
+// ---- Đồng bộ bản dựng: CHANGELOG, cache offline, ảnh hội thoại ----
+const log = fs.readFileSync('CHANGELOG.md', 'utf8'), top = log.match(/^## ([0-9.]+) - (?:bản dựng|ban dung) (\d+)/m);
+assert.ok(top && +top[2] === vj.build, 'CHANGELOG chưa có mục cho bản dựng ' + vj.build);
+const sw = fs.readFileSync('www/sw.js', 'utf8'), files = [...sw.match(/const FILES = \[([\s\S]*?)\];/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1]);
+for (const f of files) if (f) assert.ok(fs.existsSync('www/' + f), 'sw.js liệt kê tệp không tồn tại: ' + f);
+for (const f of fs.readdirSync('www/data')) assert.ok(files.includes('data/' + f), 'sw.js thiếu dữ liệu offline: data/' + f);
+for (const f of fs.readdirSync('www/js')) assert.ok(files.includes('js/' + f), 'sw.js thiếu: js/' + f);
+const html = fs.readFileSync('www/index.html', 'utf8'); for (const f of fs.readdirSync('www/data')) assert.ok(html.includes('data/' + f), 'index.html chưa nạp data/' + f);
+const photo = new Set(fs.readFileSync('www/js/views-kaiwa.js', 'utf8').match(/const DLG_PHOTO = new Set\(\[([^\]]*)\]/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1)));
+for (const id of photo) { assert.ok(fs.existsSync(`www/images/kaiwa/${id}.webp`), 'Thiếu ảnh hội thoại: ' + id); assert.ok(files.includes(`images/kaiwa/${id}.webp`), 'sw.js thiếu ảnh: ' + id); assert.ok(DB.dialogs.some(d => d.id === id), 'Ảnh không có bài: ' + id); }
+const noPhoto = DB.dialogs.filter(d => !photo.has(d.id) && !d.image).map(d => d.id);
+// ---- README: số liệu tự cập nhật theo dữ liệu thật (update.bat chạy tệp này trước khi đẩy lên GitHub) ----
+const n = x => x.toLocaleString('de-DE');
+const kanjiN = DB.words.filter(w => /^Kanji /.test(w.cat)).length;
+const stats = `<!-- stats:start -->\n> **Bản dựng ${vj.build}** (${vj.version}) · ${n(DB.words.length)} thẻ (gồm ${n(kanjiN)} kanji) · ${n(DB.grammar.length)} mẫu ngữ pháp · ${DB.dialogs.length} bài hội thoại (${DB.dialogs.length - noPhoto.length} có ảnh riêng) · ${n(DB.phrases.reduce((a, s) => a + s.items.length, 0))} mẫu câu · ${DB.songs.length} bài hát\n<!-- stats:end -->`;
+const readme = fs.readFileSync('README.md', 'utf8'), rd2 = readme.replace(/<!-- stats:start -->[\s\S]*?<!-- stats:end -->/, stats);
+if (rd2 !== readme) { fs.writeFileSync('README.md', rd2); console.log('README: đã cập nhật số liệu'); }
+console.log({ build: vj.build, offlineFiles: files.length, dialogsWithoutOwnImage: noPhoto });

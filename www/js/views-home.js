@@ -1,0 +1,111 @@
+'use strict';
+const Views = {};
+/* Trang "Hôm nay": mục tiêu ngày, nhiệm vụ, chuỗi ngày học, tiến độ. */
+Views.home = {
+  title: 'Hôm nay',
+  render(main) {
+    const { icon, esc, ring, ruby, sayBtn, fmt } = UI;
+    const st = Store.settings, d = Store.today(), now = Date.now();
+    const dk = Store.dayKey(), seed = parseInt(DB.hash(dk), 36);
+    const ofDay = (arr, salt = 0) => arr[(seed + salt) % arr.length];
+    const focus = Cards.focus();
+    const due = DB.words.filter(w => Store.isDue(w.id, now)).length;
+    const newLeft = Math.max(0, st.newPerDay - Store.newToday());
+    const newAvail = DB.words.filter(w => focus.includes(w.cat) && Store.isNew(w.id)).length;
+    const lv = Store.level(), streak = Store.streak();
+    const h = new Date().getHours();
+    const greet = h < 11 ? ['おはようございます', 'Chào buổi sáng'] : h < 18 ? ['こんにちは', 'Chào buổi chiều'] : ['こんばんは', 'Chào buổi tối'];
+    const gAll = DB.grammar.filter(x => /^N[1-5]$/.test(x.lv) && x.ex.length).sort((a, b) => b.lv.localeCompare(a.lv));
+    const g = Store.s.done['day:' + dk + ':g'] && Store.s.done['day:' + dk + ':gid'] ? (gAll.find(x => x.id === Store.s.dailyG) || gAll[0]) : (gAll.find(x => !Store.s.done[x.id]) || ofDay(gAll));
+    const dlg = ofDay(DB.dialogs, 3);
+    const phr = ofDay(DB.words.filter(w => w.phrase), 7);
+    const gDone = Store.s.done['day:' + dk + ':g'], pDone = Store.s.done['day:' + dk + ':p'];
+    const learned = DB.words.filter(w => Store.card(w.id)).length, mastered = DB.words.filter(w => Store.mastered(w.id)).length;
+    const qz = Store.s.quiz, acc = qz.total ? Math.round(qz.ok / qz.total * 100) : 0;
+
+    const task = (done, ic, title, sub, action) => `<div class="task ${done ? 'done' : ''}"><span class="task-ic">${done ? icon('check') : icon(ic)}</span><div class="task-body"><b>${title}</b><small>${sub}</small></div>${action}</div>`;
+
+    const days = [...Array(7)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() - 6 + i); const k = Store.dayKey(x); return { k, xp: Store.s.days[k]?.xp || 0, lbl: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] }; });
+    const maxXp = Math.max(st.goal, ...days.map(x => x.xp));
+
+    main.innerHTML = `
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">${esc(new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+        <h2 lang="ja">${greet[0]}${st.name ? '、' + esc(st.name) + 'さん' : ''}！</h2>
+        <p>${greet[1]}. ${d.xp >= st.goal ? 'Bạn đã hoàn thành mục tiêu hôm nay 🎉 Học thêm chút nữa nhé!' : `Còn <b>${st.goal - d.xp} XP</b> nữa là đạt mục tiêu ngày.`}</p>
+        <div class="hero-badges"><span class="badge flame ${streak ? 'on' : ''}">${icon('flame')} ${streak} ngày liên tiếp</span><span class="badge">${icon('trophy')} Cấp ${lv.lv} · ${lv.cur}/${lv.need}</span></div>
+      </div>
+      <div class="hero-ring">${ring(d.xp / st.goal, 120, 12)}<div class="ring-label"><b>${d.xp}</b><small>/${st.goal} XP</small></div></div>
+    </section>
+
+    <h3 class="section-title">${icon('target')} Nhiệm vụ hôm nay</h3>
+    <div class="tasks card">
+      ${task(due === 0 && d.rev > 0, 'refresh', `Ôn ${due} thẻ đến hạn`, due ? 'Lặp lại ngắt quãng giúp nhớ lâu' : d.rev ? 'Đã ôn xong, tuyệt vời!' : 'Chưa có thẻ cần ôn', due ? `<a class="btn sm" href="#/study/due">Ôn ngay</a>` : '')}
+      ${task(newLeft === 0, 'sparkle', `Học ${newLeft} từ mới`, `Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}`, newLeft && newAvail ? `<a class="btn sm" href="#/study/today">Học</a>` : '')}
+      ${task(gDone, 'grammar', `Ngữ pháp: <span lang="ja">${esc(g.p)}</span>`, esc(g.m), `<a class="btn sm ghost" href="#/grammar/${g.lv}/${g.id}">Xem</a>`)}
+      ${task(Store.s.done[dlg.id], 'chat', `Hội thoại: ${esc(dlg.title)}`, `${esc(DB.cat(dlg.cat).short)} · ${dlg.lines.length} câu`, `<a class="btn sm ghost" href="#/kaiwa/${dlg.id}">Mở</a>`)}
+    </div>
+
+    <div class="grid2">
+      <section class="card phrase-day">
+        <p class="eyebrow">${icon('phrase')} Câu nói hôm nay</p>
+        <p class="jp-big" lang="ja">${esc(phr.jp)}</p>
+        <p class="vi">${esc(phr.vi)}</p>${phr.ex ? `<p class="muted small">💡 ${esc(phr.ex)}</p>` : ''}
+        <div class="row">${sayBtn(phr.jp, 'Nghe', 'btn ghost')}<button class="btn ${pDone ? 'ghost' : ''}" id="pDone" ${pDone ? 'disabled' : ''}>${pDone ? '✓ Đã thuộc' : 'Đã nói theo (+5 XP)'}</button></div>
+      </section>
+      <section class="card grammar-day">
+        <p class="eyebrow">${icon('grammar')} Ngữ pháp ${esc(g.lv)}</p>
+        <p class="jp-big" lang="ja">${esc(g.p)}</p>
+        <p class="vi">${esc(g.m)}</p>
+        <p class="example" lang="ja">${esc(g.ex[0][0])} ${sayBtn(g.ex[0][0])}</p><p class="muted small">${esc(g.ex[0][1])}</p>
+        <button class="btn ${gDone ? 'ghost' : ''}" id="gDone" ${gDone ? 'disabled' : ''}>${gDone ? '✓ Đã hiểu' : 'Đã hiểu (+5 XP)'}</button>
+      </section>
+    </div>
+
+    <h3 class="section-title">${icon('trophy')} Thành tích</h3>
+    <div class="kpis">
+      <div class="kpi"><b>${fmt(learned)}</b><span>thẻ đã học</span></div>
+      <div class="kpi"><b>${fmt(mastered)}</b><span>thẻ thuộc lâu</span></div>
+      <div class="kpi"><b>${Store.bestStreak()}</b><span>chuỗi dài nhất</span></div>
+      <div class="kpi"><b>${acc}%</b><span>đúng khi kiểm tra</span></div>
+    </div>
+    <div class="card week">
+      <p class="eyebrow">XP 7 ngày qua</p>
+      <div class="bars">${days.map(x => `<div class="barcol ${x.k === dk ? 'today' : ''}" title="${x.xp} XP"><i style="height:${Math.max(3, x.xp / maxXp * 100)}%" class="${x.xp >= st.goal ? 'hit' : ''}"></i><span>${x.lbl}</span></div>`).join('')}<div class="goal-line" style="bottom:calc(${st.goal / maxXp * 100}% * .82 + 22px)"></div></div>
+    </div>
+
+    <h3 class="section-title">${icon('book')} Tiến độ theo bộ thẻ</h3>
+    <div class="card progress-list">
+      ${DB.CATS.filter(c => c.group !== 'kana').map(c => {
+        const ws = DB.words.filter(w => w.cat === c.key); if (!ws.length) return '';
+        const l = ws.filter(w => Store.card(w.id)).length;
+        return `<a class="prog" href="#/study/cat:${encodeURIComponent(c.key)}"><span class="prog-ic" style="--c:${c.color}">${esc(c.icon)}</span><span class="prog-name">${esc(c.label)}</span><span class="prog-bar"><i style="width:${l / ws.length * 100}%;background:${c.color}"></i></span><span class="prog-num">${l}/${ws.length}</span></a>`;
+      }).join('')}
+    </div>`;
+
+    main.querySelector('#gDone')?.addEventListener('click', () => { Store.markDone('day:' + dk + ':g'); Store.markDone('day:' + dk + ':gid'); Store.s.dailyG = g.id; Store.markDone(g.id); Store.addXP(5); UI.toast('+5 XP · ' + UI.cheer()); App.render(); });
+    main.querySelector('#pDone')?.addEventListener('click', () => { Store.markDone('day:' + dk + ':p'); Store.addXP(5); UI.toast('+5 XP · ' + UI.cheer()); App.render(); });
+  },
+};
+
+/* Trang "Học": lối vào các phần học trên điện thoại. */
+Views.learn = {
+  title: 'Học',
+  render(main) {
+    const { icon } = UI;
+    const tiles = [
+      ['words', 'book', 'Từ vựng', `${UI.fmt(DB.words.length)} từ · tra cứu, lọc theo cấp độ`, '#2f6fd6'],
+      ['grammar', 'grammar', 'Ngữ pháp N5→N1', `${DB.grammar.length} mẫu · giải thích + ví dụ có giọng đọc`, '#7a5cd6'],
+      ['phrases', 'phrase', 'Mẫu câu kaiwa', `${DB.phrases.reduce((a, s) => a + s.items.length, 0)} câu theo tình huống`, '#e04f7a'],
+      ['kaiwa', 'chat', 'Hội thoại', `${DB.dialogs.length} bài · nghe, nhập vai, shadowing`, '#1f9d6b'],
+      ['shadow', 'mic', 'Shadowing', 'Nói đuổi theo giọng mẫu, ghi âm so sánh, chấm điểm', '#2f8a5c'],
+      ['pron', 'ear', 'Phát âm chuẩn', 'Kana, trường âm, âm ngắt, trọng âm, luyện nói', '#e0a21b'],
+      ['quiz', 'quiz', 'Kiểm tra', 'Trắc nghiệm nghĩa, cách đọc, nghe hiểu, ngữ pháp', '#d4552f'],
+      ['music', 'music', 'Nhạc tiếng Nhật', `${DB.songs.length} bài dễ nghe, dễ hát · từ vựng theo bài`, '#e8833a'],
+      ['data', 'data', 'Từ của tôi', 'Thêm từ riêng, nhập CSV/JSON', '#6b7080'],
+      ['update', 'refresh', 'Cập nhật dữ liệu', 'Cài gói từ vựng, ngữ pháp, kaiwa mới', '#3c8d5a'],
+    ];
+    main.innerHTML = `<div class="tiles">${tiles.map(([id, ic, t, s, c]) => `<a class="tile" href="#/${id}" style="--c:${c}"><span class="tile-ic">${icon(ic)}</span><b>${t}</b><small>${s}</small></a>`).join('')}</div>`;
+  },
+};

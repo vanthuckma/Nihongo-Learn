@@ -1,0 +1,23 @@
+/* Service worker: lưu toàn bộ app để dùng offline. Đổi VERSION mỗi khi cập nhật nội dung. */
+const VERSION = 'nihongo-v6.2.0';
+const FILES = [
+  './', './index.html', './manifest.json', './css/app.css',
+  './js/data.js', './js/store.js', './js/speech.js', './js/ui.js', './js/views-home.js', './js/views-cards.js',
+  './js/views-learn.js', './js/views-kaiwa.js', './js/views-settings.js', './js/views-music.js', './js/views-shadow.js', './js/views-update.js', './js/main.js',
+  './data/content.js', './data/vocab-v6.js', './data/vocab-v6b.js', './data/grammar-v6.js', './data/kaiwa-v6.js', './data/phrases-v6.js',
+  './data/vocab-jlpt.js', './data/kaiwa-v61.js', './data/songs.js', './data/grammar-v62.js',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png',
+  './images/it.png', './images/mechanical.png', './images/office.png', './images/daily.png',
+];
+self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('nihongo-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // Mạng trước cho HTML (để nhận bản mới), cache trước cho phần còn lại.
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; }).catch(() => caches.match('./index.html')));
+    return;
+  }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; })));
+});

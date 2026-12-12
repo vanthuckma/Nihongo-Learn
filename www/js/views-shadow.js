@@ -95,6 +95,10 @@ Views.shadow = {
           </div>
           <div id="res">${sc != null ? `<p class="score-inline ${sc >= 85 ? 'great' : sc >= 60 ? 'ok' : 'bad'}">${sc}% khớp</p>` : ''}</div>
           <div id="cmp"></div>
+          <div class="row center self-rate" role="group" aria-label="Tự đánh giá câu này"><span class="small muted">Tự đánh giá:</span>
+            <button class="btn ghost sm ${st.self?.[st.i] === 0 ? 'on' : ''}" data-self="0" aria-pressed="${st.self?.[st.i] === 0}">😅 Chưa được</button>
+            <button class="btn ghost sm ${st.self?.[st.i] === 1 ? 'on' : ''}" data-self="1" aria-pressed="${st.self?.[st.i] === 1}">😊 Ổn rồi</button></div>
+          ${Rec.supported ? '<p class="small muted center">Bản ghi âm chỉ nằm tạm trên máy này, không gửi đi đâu và mất khi rời trang.</p>' : ''}
         </section>
         ${tips.length ? `<section class="card tips"><h3>🎯 Mẹo phát âm câu này</h3>${tips.map(([k, v]) => `<p class="tip"><span class="tip-k" lang="ja">${esc(k)}</span>${esc(v)}</p>`).join('')}</section>` : ''}
         <div class="row sh-nav"><button class="btn ghost" id="prev" ${st.i ? '' : 'disabled'}>${icon('back')} Câu trước</button>
@@ -112,7 +116,7 @@ Views.shadow = {
     const listenScore = async () => {
       const mic = main.querySelector('#mic'); if (!mic) return; mic.classList.add('listening'); mic.disabled = true;
       try { const heard = await Speech.listen(); showScore(heard.length ? Speech.similarity(heard, [L[st.i].jp]) : 0, heard[0]); }
-      catch (e) { UI.toast('Không dùng được micro: ' + e.message); }
+      catch (e) { UI.toast(Speech.errMsg(e), 5000); }
       finally { mic.classList.remove('listening'); mic.disabled = false; }
     };
     function bind() {
@@ -123,6 +127,7 @@ Views.shadow = {
       $('#slow').onclick = () => sayLine(0.6);
       $('#loop').onclick = async () => { for (let k = 0; k < 3; k++) { const ok = await Speech.say(L[st.i].jp, { role: role(L[st.i]), rate: st.rate, el: $('.sh-jp'), keep: k > 0 }); if (!ok) return; await new Promise(r => setTimeout(r, 1200 + [...L[st.i].jp].length * 160 / st.rate)); } };
       $('#mic')?.addEventListener('click', listenScore);
+      main.querySelectorAll('[data-self]').forEach(b => b.onclick = () => { st.self = st.self || {}; const first = st.self[st.i] == null; st.self[st.i] = +b.dataset.self; main.querySelectorAll('[data-self]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); if (first && +b.dataset.self) { Store.addXP(1); App.refreshStats(); } });
       $('#rec')?.addEventListener('click', async e => {
         const b = e.currentTarget;
         if (st.stopRec) { st.stopRec(); return; }

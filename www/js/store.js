@@ -30,10 +30,25 @@ const Store = (() => {
     7: o => { o.srs = o.srs || {}; o.stars = o.stars || {}; o.done = o.done || {}; }, // 6 → 7: chuẩn hóa các nhánh dữ liệu, thêm số schema
   };
   function migrate(raw) {
-    let from = Number(s.schema || s.v || 6);
-    if (from >= SCHEMA) return;
+    const from = Number(s.schema || s.v || 6);
+    if (from >= SCHEMA) return; // dữ liệu từ bản mới hơn (vd. sau khi quay lại bản cũ): không hạ schema
     try { localStorage.setItem('nihongo-premigrate-' + from, raw); } catch { return; } // không sao lưu được thì không đổi cấu trúc
-    upgrade(s); save(true);
+    const nSrs = Object.keys(s.srs || {}).length;
+    try { upgrade(s); } catch (e) { console.error('migration', e); s = JSON.parse(raw); s.migrateError = String(e?.message || e); return; } // lỗi giữa chừng: dùng tiếp dữ liệu cũ, lần mở sau thử lại
+    save(true);
+    // Xác thực sau khi ghi: đọc lại, nếu mất thẻ SRS thì trả lại dữ liệu gốc.
+    let back = null; try { back = JSON.parse(localStorage.getItem(KEY)); } catch { /* */ }
+    if (!back || back.schema !== SCHEMA || Object.keys(back.srs || {}).length < nSrs) { try { localStorage.setItem(KEY, raw); } catch { /* */ } s = JSON.parse(raw); }
+  }
+  /* Bảng ID cũ → mới (data/id-alias.js): khi sửa chữ/cách đọc của từ đã có, tiến độ chuyển sang ID mới. Chạy lại nhiều lần vẫn an toàn. */
+  function applyAliases(o) {
+    const A = window.ID_ALIAS || {}; let n = 0;
+    for (const [from, to] of Object.entries(A)) for (const k of ['srs', 'stars']) {
+      if (!o[k] || o[k][from] == null) continue;
+      if (o[k][to] == null) o[k][to] = o[k][from];
+      delete o[k][from]; n++;
+    }
+    return n;
   }
   function upgrade(o) { let from = Number(o.schema || o.v || 6); while (from < SCHEMA) { from++; MIGRATIONS[from]?.(o); o.schema = from; } }
 
@@ -50,12 +65,19 @@ const Store = (() => {
     const b = blank();
     for (const k of Object.keys(b)) if (s[k] == null) s[k] = b[k];
     s.settings = { ...DEFAULTS, ...s.settings };
+    if (applyAliases(s)) save(true);
   }
 
   let timer = 0;
   function save(now) {
     clearTimeout(timer);
-    const write = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { UI?.toast?.('Chưa lưu được. Vui lòng thử lại.'); } };
+    const write = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(s)); }
+      catch (e) {
+        const full = e?.name === 'QuotaExceededError' || e?.code === 22;
+        if (Date.now() - (save.warned || 0) > 30e3) { save.warned = Date.now(); window.UI?.toast?.(full ? 'Bộ nhớ trình duyệt đã đầy nên chưa lưu được. Hãy xuất bản sao lưu và gỡ bớt gói dữ liệu.' : 'Chưa lưu được. Vui lòng thử lại.', 6000); }
+      }
+    };
     if (now) write(); else timer = setTimeout(write, 250);
   }
   window.addEventListener('pagehide', () => save(true));
@@ -113,15 +135,28 @@ const Store = (() => {
   const toggleStar = id => { if (s.stars[id]) delete s.stars[id]; else s.stars[id] = Date.now(); save(); return !!s.stars[id]; };
   const markDone = (id, v = true) => { if (v) s.done[id] = Date.now(); else delete s.done[id]; save(); };
 
+  const fnv = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+  const body = (state, custom, packs) => JSON.stringify({ state, custom, packs });
   function exportAll() {
     let custom = [], packs = []; try { custom = JSON.parse(localStorage.getItem(CUSTOM) || '[]'); packs = JSON.parse(localStorage.getItem(PACKS) || '[]'); } catch { /* */ }
-    return JSON.stringify({ app: 'nihongo-pro', v: 6, exported: new Date().toISOString(), state: s, custom, packs }, null, 1);
+    const appVersion = window.App ? App.VERSION + '+' + App.BUILD : '';
+    return JSON.stringify({ app: 'nihongo-pro', v: 6, schema: s.schema || SCHEMA, appVersion, exported: new Date().toISOString(), checksum: fnv(body(s, custom, packs)), state: s, custom, packs }, null, 1);
+  }
+  /* Kiểm tra tệp sao lưu TRƯỚC khi ghi bất cứ thứ gì: sai thì báo lỗi, dữ liệu hiện tại giữ nguyên. */
+  function checkBackup(o) {
+    if (!o || o.app !== 'nihongo-pro' || !o.state || typeof o.state !== 'object' || Array.isArray(o.state)) throw Error('Tệp sao lưu không hợp lệ');
+    if (o.checksum && o.checksum !== fnv(body(o.state, o.custom, o.packs))) throw Error('Tệp sao lưu bị hỏng hoặc đã bị sửa (sai mã kiểm tra)');
+    if (Number(o.state.schema || 0) > SCHEMA) throw Error('Tệp sao lưu từ bản app mới hơn. Hãy cập nhật app rồi khôi phục lại.');
+    for (const k of ['srs', 'days', 'stars', 'done']) if (o.state[k] != null && (typeof o.state[k] !== 'object' || Array.isArray(o.state[k]))) throw Error('Tệp sao lưu sai cấu trúc: ' + k);
+    for (const c of Object.values(o.state.srs || {})) if (!c || typeof c !== 'object' || !Number.isFinite(+c.due)) throw Error('Tệp sao lưu có thẻ SRS lỗi');
+    if (o.custom != null && !Array.isArray(o.custom)) throw Error('Tệp sao lưu sai cấu trúc: custom');
+    if (o.packs != null && !Array.isArray(o.packs)) throw Error('Tệp sao lưu sai cấu trúc: packs');
   }
   function importAll(text) {
-    const o = JSON.parse(text);
-    if (!o || o.app !== 'nihongo-pro' || !o.state || typeof o.state !== 'object') throw Error('Tệp sao lưu không hợp lệ');
+    let o; try { o = JSON.parse(text); } catch { throw Error('Tệp không phải JSON hợp lệ'); }
+    checkBackup(o);
     try { localStorage.setItem('nihongo-preimport', JSON.stringify({ at: Date.now(), data: exportAll() })); } catch { /* */ } // giữ tiến độ hiện tại phòng khi khôi phục nhầm tệp
-    s = o.state; upgrade(s); load2();
+    s = o.state; upgrade(s); load2(); applyAliases(s);
     if (Array.isArray(o.custom)) localStorage.setItem(CUSTOM, JSON.stringify(o.custom));
     if (Array.isArray(o.packs)) localStorage.setItem(PACKS, JSON.stringify(o.packs));
     save(true);

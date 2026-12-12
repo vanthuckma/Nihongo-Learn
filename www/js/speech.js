@@ -84,5 +84,14 @@ const Speech = (() => {
     return best;
   }
 
-  return { say, stop, sequence, listen, canListen, similarity, get voices() { return voices; }, get supported() { return !!synth; }, refresh };
+  /* Thông báo lỗi micro/nhận diện dễ hiểu. Không có nhận diện thì vẫn luyện bằng ghi âm + tự đánh giá (không đưa điểm giả). */
+  function errMsg(e) {
+    const c = String(e?.message || e || '');
+    if (/not-allowed|denied|permission/i.test(c)) return 'Chưa cho phép dùng micro. iPhone: Cài đặt → Safari → Micro → Cho phép (hoặc chạm “aA” trên thanh địa chỉ).';
+    if (/network/i.test(c) || !navigator.onLine) return 'Nhận diện giọng nói cần mạng trên thiết bị này. Khi offline, hãy ghi âm, nghe lại và tự đánh giá.';
+    if (/no-speech|aborted/i.test(c)) return 'Chưa nghe thấy giọng nói. Hãy nói to, rõ hơn và thử lại.';
+    if (/audio-capture/i.test(c)) return 'Không tìm thấy micro trên thiết bị.';
+    return 'Không dùng được nhận diện giọng nói (' + c + '). Hãy dùng ghi âm và tự đánh giá.';
+  }
+  return { say, stop, sequence, listen, canListen, errMsg, similarity, get voices() { return voices; }, get supported() { return !!synth; }, refresh };
 })();

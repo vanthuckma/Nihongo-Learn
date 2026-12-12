@@ -2,6 +2,18 @@
 
 Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
 
+## 1.0.0 - ban dung 13 (2026-12-12)
+- ID ổn định: bảng ID cũ → mới (data/id-alias.js), kiểm tra chặn phát hành nếu ID biến mất
+- Sao lưu có mã kiểm tra
+- tệp hỏng/sửa/từ bản mới hơn bị từ chối, dữ liệu giữ nguyên
+- migration lỗi giữa chừng không mất dữ liệu
+- Gói dữ liệu: minAppVersion, dependencies, checksum, xem trước thêm/sửa/bỏ, quay lại bản trước
+- Cập nhật hỏng giữa chừng: xóa cache dở, bản cũ vẫn chạy offline
+- Luyện nói: tự đánh giá, thông báo lỗi micro rõ ràng
+- cỡ chữ Cực lớn
+- viền focus
+- CREDITS.md
+
 ## 1.0.0 - ban dung 12 (2026-12-12)
 - 8 bài hội thoại mới: review thiết kế, lỗi đa luồng C#, Git, API, kiểm thử, phát hành, giao hàng lại, bệnh viện
 - Dữ liệu: migration có phiên bản, tự sao lưu trước khi đổi cấu trúc, giữ dữ liệu hỏng, hoàn tác khôi phục

@@ -11,6 +11,12 @@ const Packs = (() => {
   function validate(raw, fallbackName = 'Gói dữ liệu') {
     if (Array.isArray(raw)) raw = { name: fallbackName, words: raw };
     if (!raw || typeof raw !== 'object') throw Error('Tệp phải là JSON dạng { "name": …, "words": [ … ] }');
+    // Tương thích: minAppVersion, dependencies, checksum (xem tools/pack-checksum.cjs). Sai thì từ chối, không đổi dữ liệu.
+    const ver = v => String(v || '0').split('.').map(x => parseInt(x, 10) || 0), newer = (a, b) => { const x = ver(a), y = ver(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+    if (raw.minAppVersion && newer(raw.minAppVersion, App.VERSION)) throw Error(`Gói cần app bản ${str(raw.minAppVersion, 20)} trở lên (đang dùng ${App.VERSION})`);
+    if (raw.minBuild && +raw.minBuild > App.BUILD) throw Error(`Gói cần bản dựng ${+raw.minBuild} trở lên (đang dùng ${App.BUILD})`);
+    if (raw.dependencies != null) { if (!Array.isArray(raw.dependencies)) throw Error('"dependencies" phải là mảng'); const have = new Set(read().map(p => p.id)); const miss = raw.dependencies.map(d => str(d, 80)).filter(d => !have.has(d)); if (miss.length) throw Error('Cần cài gói trước: ' + miss.join(', ')); }
+    if (raw.checksum != null && String(raw.checksum) !== checksum(raw)) throw Error('Sai mã kiểm tra (checksum): tệp có thể bị hỏng hoặc đã bị sửa');
     const errors = [];
     const pack = { id: str(raw.id, 80) || 'pack-' + DB.hash(str(raw.name, 80) + Date.now()), name: str(raw.name, 80) || fallbackName, version: str(raw.version, 20), author: str(raw.author, 80), note: str(raw.note, 300), installed: Date.now(), enabled: true, words: [], grammar: [], dialogs: [], phrases: [] };
     const take = (k, fn) => { const arr = raw[k]; if (arr == null) return; if (!Array.isArray(arr)) { errors.push(`"${k}" phải là mảng`); return; } if (arr.length > LIMIT[k]) throw Error(`"${k}" tối đa ${LIMIT[k]} mục`); arr.forEach((x, i) => { try { const r = fn(x); if (r) pack[k].push(r); } catch (e) { errors.push(`${k}[${i}]: ${e.message}`); } }); };
@@ -22,11 +28,28 @@ const Packs = (() => {
     if (!total) throw Error('Gói không có mục hợp lệ nào' + (errors.length ? ': ' + errors.slice(0, 3).join('; ') : ''));
     return { pack, errors };
   }
-  function install(pack) { const all = read().filter(p => p.id !== pack.id); all.push(pack); return write(all); }
+  // checksum = FNV-1a (hex) của JSON {words, grammar, dialogs, phrases} — cùng thuật toán với tools/pack-checksum.cjs
+  function checksum(raw) { const t = JSON.stringify({ words: raw.words || [], grammar: raw.grammar || [], dialogs: raw.dialogs || [], phrases: raw.phrases || [] }); let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
+  const PREV = 'nihongo-packs-prev';
+  const readPrev = () => { try { return JSON.parse(localStorage.getItem(PREV) || '{}') || {}; } catch { return {}; } };
+  /* Cài/thay gói. Bản cũ (nếu có) được giữ lại để “Quay lại bản trước”. */
+  function install(pack) {
+    const all = read(), old = all.find(p => p.id === pack.id);
+    if (old) { const pv = readPrev(); pv[old.id] = old; try { localStorage.setItem(PREV, JSON.stringify(pv)); } catch { /* bộ nhớ đầy: vẫn cài, không giữ được bản cũ */ } }
+    return write([...all.filter(p => p.id !== pack.id), pack]);
+  }
+  function rollback(id) { const pv = readPrev(); if (!pv[id]) return false; const cur = read().find(p => p.id === id); const ok = write([...read().filter(p => p.id !== id), pv[id]]); if (ok) { if (cur) pv[id] = cur; else delete pv[id]; try { localStorage.setItem(PREV, JSON.stringify(pv)); } catch { /* */ } } return ok; }
+  /* So sánh với bản đã cài: số mục thêm / sửa / bỏ (để xem trước khi cài). */
+  function diff(pack, old) {
+    const key = { words: w => w.cat + '|' + w.jp + '|' + w.kana, grammar: g => g.lv + '|' + g.p, dialogs: d => d.title, phrases: s => s.name };
+    const r = { add: 0, upd: 0, del: 0 };
+    for (const k of Object.keys(key)) { const o = new Map((old?.[k] || []).map(x => [key[k](x), JSON.stringify(x)])), seen = new Set(); for (const x of pack[k]) { const kk = key[k](x); seen.add(kk); if (!o.has(kk)) r.add++; else if (o.get(kk) !== JSON.stringify(x)) r.upd++; } for (const kk of o.keys()) if (!seen.has(kk)) r.del++; }
+    return r;
+  }
   function remove(id) { return write(read().filter(p => p.id !== id)); }
   function toggle(id, on) { return write(read().map(p => p.id === id ? { ...p, enabled: on } : p)); }
   const count = p => ({ words: p.words?.length || 0, grammar: p.grammar?.length || 0, dialogs: p.dialogs?.length || 0, phrases: p.phrases?.length || 0 });
-  return { read, validate, install, remove, toggle, count };
+  return { read, validate, install, remove, toggle, count, rollback, diff, checksum, hasPrev: id => !!readPrev()[id] };
 })();
 
 const TEMPLATE_PACK = {
@@ -70,7 +93,8 @@ Views.update = {
         <div class="pack-list">${packs.map(p => { const c = Packs.count(p); return `<div class="pack ${p.enabled === false ? 'off' : ''}">
           <div><b>${esc(p.name)}</b> ${p.version ? `<small class="muted">v${esc(p.version)}</small>` : ''}<br><small class="muted">${c.words} từ · ${c.grammar} ngữ pháp · ${c.dialogs} hội thoại · ${c.phrases} nhóm câu${p.author ? ' · ' + esc(p.author) : ''} · cài ${new Date(p.installed).toLocaleDateString('vi-VN')}</small></div>
           <label class="switch"><input type="checkbox" data-tog="${esc(p.id)}" ${p.enabled === false ? '' : 'checked'}> Bật</label>
-          <button class="icon-btn sm" data-rm="${esc(p.id)}" aria-label="Gỡ gói">${icon('x')}</button></div>`; }).join('') || '<p class="empty-txt">Chưa cài gói nào.</p>'}</div>
+          ${Packs.hasPrev(p.id) ? `<button class="btn ghost sm" data-rb="${esc(p.id)}">Quay lại bản trước</button>` : ''}
+          <button class="icon-btn sm" data-rm="${esc(p.id)}" aria-label="Gỡ gói ${esc(p.name)}">${icon('x')}</button></div>`; }).join('') || '<p class="empty-txt">Chưa cài gói nào.</p>'}</div>
       </section>
       <section class="card">
         <h3>Sao lưu dữ liệu</h3>
@@ -79,7 +103,7 @@ Views.update = {
       </section>
       <details class="card"><summary><b>Định dạng gói dữ liệu</b></summary>
         <pre class="code">${esc(JSON.stringify(TEMPLATE_PACK, null, 2))}</pre>
-        <p class="small">• <b>words</b>: cat, jp, kana, vi, ex, tr — hoặc chuỗi “jp|kana|vi|ex|tr”.<br>• <b>grammar</b>: lv (N5…N1), p (mẫu), m (nghĩa), f (cấu trúc), n (ghi chú), ex [[câu, dịch]].<br>• <b>dialogs</b>: title, cat, level, roles {A,B}, lines [[A|B, tiếng Nhật, tiếng Việt]].<br>• <b>phrases</b>: name, icon, items [[tiếng Nhật, nghĩa, ghi chú]].<br>Cài lại gói cùng <b>name</b> (hoặc <b>id</b>) sẽ thay bản cũ.</p>
+        <p class="small">• <b>words</b>: cat, jp, kana, vi, ex, tr — hoặc chuỗi “jp|kana|vi|ex|tr”.<br>• <b>grammar</b>: lv (N5…N1), p (mẫu), m (nghĩa), f (cấu trúc), n (ghi chú), ex [[câu, dịch]].<br>• <b>dialogs</b>: title, cat, level, roles {A,B}, lines [[A|B, tiếng Nhật, tiếng Việt]].<br>• <b>phrases</b>: name, icon, items [[tiếng Nhật, nghĩa, ghi chú]].<br>Cài lại gói cùng <b>name</b> (hoặc <b>id</b>) sẽ thay bản cũ, không tạo trùng; bản cũ được giữ để quay lại.<br>• Tùy chọn: <b>minAppVersion</b> (vd. "1.0.0"), <b>minBuild</b>, <b>dependencies</b> [id gói cần cài trước], <b>checksum</b> (tạo bằng <code>node tools/pack-checksum.cjs goi.json</code>). Gói không hợp lệ bị từ chối và dữ liệu hiện tại giữ nguyên. Gói chỉ là dữ liệu: app không chạy mã từ gói.</p>
       </details>`;
 
     const prev = main.querySelector('#preview');
@@ -87,8 +111,9 @@ Views.update = {
       try {
         const { pack, errors } = Packs.validate(raw, name);
         const old = Packs.read().find(p => p.name === pack.name && !raw.id); if (old) pack.id = old.id;
-        const c = Packs.count(pack);
-        prev.innerHTML = `<div class="card note-card"><p><b>${esc(pack.name)}</b>: ${c.words} từ · ${c.grammar} ngữ pháp · ${c.dialogs} hội thoại · ${c.phrases} nhóm câu${old ? ' <span class="chip">thay bản cũ</span>' : ''}</p>
+        const c = Packs.count(pack), oldFull = Packs.read().find(p => p.id === pack.id), df = Packs.diff(pack, oldFull);
+        prev.innerHTML = `<div class="card note-card"><p><b>${esc(pack.name)}</b>: ${c.words} từ · ${c.grammar} ngữ pháp · ${c.dialogs} hội thoại · ${c.phrases} nhóm câu${oldFull ? ' <span class="chip">thay bản cũ</span>' : ''}</p>
+          <p class="small">Thêm <b>${df.add}</b> · sửa <b>${df.upd}</b> · bỏ <b>${df.del}</b> mục${oldFull ? ' (so với bản đang cài; có thể quay lại bản cũ)' : ''}.</p>
           ${errors.length ? `<p class="small" style="color:var(--bad)">Bỏ qua ${errors.length} mục lỗi: ${esc(errors.slice(0, 4).join(' · '))}${errors.length > 4 ? '…' : ''}</p>` : ''}
           <button class="btn" id="ok">Cài gói này</button> <button class="btn ghost" id="cancel">Hủy</button></div>`;
         prev.querySelector('#ok').onclick = () => { if (Packs.install(pack)) { UI.toast('Đã cài gói — đang tải lại…'); setTimeout(() => location.reload(), 600); } };
@@ -113,6 +138,7 @@ Views.update = {
       download('nihongo-tu-vung.csv', '﻿' + rows.map(r => r.map(x => q(String(x || ''))).join(',')).join('\n'), 'text/csv');
     };
     main.querySelectorAll('[data-tog]').forEach(c => c.onchange = () => { if (Packs.toggle(c.dataset.tog, c.checked)) { UI.toast('Đang tải lại…'); setTimeout(() => location.reload(), 400); } });
+    main.querySelectorAll('[data-rb]').forEach(b => b.onclick = () => { if (confirm('Quay lại bản trước của gói này?') && Packs.rollback(b.dataset.rb)) { UI.toast('Đã quay lại — đang tải lại…'); setTimeout(() => location.reload(), 500); } });
     main.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (confirm('Gỡ gói này? (Tiến độ học các thẻ vẫn được giữ nếu cài lại.)') && Packs.remove(b.dataset.rm)) location.reload(); });
     main.querySelector('#hard').onclick = () => { UI.toast('Đang tải lại bản mới nhất…'); App.hardRefresh(); };
     main.querySelector('#chk').onclick = async () => {

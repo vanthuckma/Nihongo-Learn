@@ -157,7 +157,7 @@ Views.kaiwa = {
           if (mic) mic.onclick = async () => {
             mic.classList.add('listening'); mic.disabled = true;
             try { const heard = await Speech.listen(); reveal(heard.length ? Speech.similarity(heard, [l.jp]) : 0); }
-            catch (e) { UI.toast('Không dùng được micro: ' + e.message); reveal(null); }
+            catch (e) { UI.toast(Speech.errMsg(e), 5000); reveal(null); }
             finally { mic.classList.remove('listening'); mic.disabled = false; }
           };
         });

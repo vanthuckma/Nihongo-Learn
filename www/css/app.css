@@ -653,3 +653,8 @@ main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16
 #tabbar { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
 .card, .dlg-title, .bubble, .opt, .btn { overflow-wrap: anywhere; }
 input, select, textarea { font-size: max(16px, 1em); } /* < 16px làm Safari tự phóng to khi nhập */
+
+/* Build 12: trợ năng — viền focus rõ khi dùng bàn phím / Switch Control; tôn trọng giảm chuyển động */
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 70%, #f5df96); outline-offset: 2px; border-radius: 8px; }
+.self-rate { margin-top: 8px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

@@ -34,6 +34,15 @@ const html = fs.readFileSync('www/index.html', 'utf8'); for (const f of fs.readd
 const photo = new Set(fs.readFileSync('www/js/views-kaiwa.js', 'utf8').match(/const DLG_PHOTO = new Set\(\[([^\]]*)\]/)[1].match(/'[^']+'/g).map(x => x.slice(1, -1)));
 for (const id of photo) { assert.ok(fs.existsSync(`www/images/kaiwa/${id}.webp`), 'Thiếu ảnh hội thoại: ' + id); assert.ok(files.includes(`images/kaiwa/${id}.webp`), 'sw.js thiếu ảnh: ' + id); assert.ok(DB.dialogs.some(d => d.id === id), 'Ảnh không có bài: ' + id); }
 const noPhoto = DB.dialogs.filter(d => !photo.has(d.id) && !d.image).map(d => d.id);
+// ---- ID ổn định: không ID nào được biến mất nếu chưa có dòng trong data/id-alias.js (giữ SRS khi sửa từ) ----
+vm.runInContext(fs.readFileSync('www/data/id-alias.js', 'utf8') + ';globalThis.ID_ALIAS=ID_ALIAS', ctx);
+const ALIAS = ctx.ID_ALIAS, cur = new Set([...DB.words.map(w => w.id), ...DB.grammar.map(g => g.id), ...DB.dialogs.map(d => d.id)]);
+const snapPath = 'tests/ids-snapshot.txt', snap = fs.existsSync(snapPath) ? fs.readFileSync(snapPath, 'utf8').split('\n').filter(Boolean) : [];
+const removed = fs.existsSync('tests/ids-removed.txt') ? new Set(fs.readFileSync('tests/ids-removed.txt', 'utf8').split(/\s+/).filter(Boolean)) : new Set();
+const lost = snap.filter(id => !cur.has(id) && !ALIAS[id] && !removed.has(id));
+assert.equal(lost.length, 0, `${lost.length} ID đã biến mất (sẽ mất tiến độ của người học). Thêm vào www/data/id-alias.js: ` + lost.slice(0, 8).join(', '));
+for (const [a, b] of Object.entries(ALIAS)) assert.ok(cur.has(b), 'id-alias trỏ tới ID không tồn tại: ' + a + ' → ' + b);
+const snapNew = [...new Set([...snap, ...cur])].sort(); if (snapNew.length !== snap.length) { fs.writeFileSync(snapPath, snapNew.join('\n') + '\n'); console.log('ids-snapshot: thêm ' + (snapNew.length - snap.length) + ' ID'); }
 // ---- README: số liệu tự cập nhật theo dữ liệu thật (update.bat chạy tệp này trước khi đẩy lên GitHub) ----
 const n = x => x.toLocaleString('de-DE');
 const kanjiN = DB.words.filter(w => /^Kanji /.test(w.cat)).length;
@@ -41,3 +50,4 @@ const stats = `<!-- stats:start -->\n> **Bản dựng ${vj.build}** (${vj.versio
 const readme = fs.readFileSync('README.md', 'utf8'), rd2 = readme.replace(/<!-- stats:start -->[\s\S]*?<!-- stats:end -->/, stats);
 if (rd2 !== readme) { fs.writeFileSync('README.md', rd2); console.log('README: đã cập nhật số liệu'); }
 console.log({ build: vj.build, offlineFiles: files.length, dialogsWithoutOwnImage: noPhoto });
+require('./store.cjs');

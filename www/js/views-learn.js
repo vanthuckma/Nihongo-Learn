@@ -159,7 +159,7 @@ const Speak = {
         res.innerHTML = heard.length ? `<div class="score ${lvl[0]}"><b>${sc}</b><span>% khớp</span></div><p>${lvl[1]}</p><p class="muted small">Độ khớp giữa câu mẫu và chữ máy nhận diện được (Web Speech), chỉ để tham khảo, chưa phải điểm phát âm chuẩn. Máy nghe được: <span lang="ja">${UI.esc(heard[0])}</span></p>` : '<p>Không nghe thấy gì. Kiểm tra quyền micro rồi thử lại.</p>';
         if (sc >= 85) UI.confetti(60);
       } catch (err) {
-        res.innerHTML = `<p>Không dùng được micro (${UI.esc(err.message)}). Hãy cho phép quyền micro cho trang này.</p>`;
+        res.innerHTML = `<p>${UI.esc(Speech.errMsg(err))}</p>`;
       } finally { rec.classList.remove('listening'); rec.disabled = false; }
     };
   },

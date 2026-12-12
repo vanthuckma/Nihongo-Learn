@@ -1,5 +1,18 @@
 'use strict';
 /* Nhạc tiếng Nhật: 50 bài dễ nghe, dễ hát. Đồng dao có lời (phạm vi công cộng); nhạc phổ biến chỉ có từ vựng + liên kết YouTube. */
+/* Nhạc & lời bài hát do người dùng tự thêm: lưu trong IndexedDB của thiết bị (không đưa lên mạng). */
+const Media = (() => {
+  let dbp = null, keys = new Set();
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('nihongo-media', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('songs', mode), st = t.objectStore('songs'); const q = fn(st); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); }); };
+  const get = id => tx('readonly', st => st.get(id));
+  async function put(id, patch) { const cur = (await get(id)) || {}; const v = { ...cur, ...patch, updated: Date.now() }; await tx('readwrite', st => st.put(v, id)); keys.add(id); return v; }
+  async function del(id, field) { const cur = await get(id); if (!cur) return; delete cur[field]; if (!cur.audio && !cur.lyrics) { await tx('readwrite', st => st.delete(id)); keys.delete(id); } else await tx('readwrite', st => st.put(cur, id)); }
+  async function load() { try { const k = await tx('readonly', st => st.getAllKeys()); keys = new Set(k || []); } catch { keys = new Set(); } return keys; }
+  return { get, put, del, load, has: id => keys.has(id), supported: !!window.indexedDB };
+})();
+Media.load().then(k => { if (k.size && App.route?.name === 'music') App.render(); });
+
 Views.music = {
   title: args => args[0] ? (DB.songs.find(s => s.id === args[0])?.t || 'Bài hát') : 'Nhạc tiếng Nhật',
   back: args => args[0] ? 'music' : 'learn',
@@ -24,7 +37,7 @@ Views.music = {
       <div class="song-list">${songs.map(s => `<a class="song ${Store.s.done[s.id] ? 'done' : ''}" href="#/music/${s.id}">
           <span class="song-no">${s.kind === 'doyo' ? '🎐' : '🎤'}</span>
           <span class="song-txt"><b lang="ja">${esc(s.t)}</b><small><span lang="ja">${esc(s.a)}</span> · ${esc(String(s.y))}</small></span>
-          <span class="lv lv-${esc(s.lv)}">${esc(s.lv)}</span>${Store.s.done[s.id] ? `<span class="done-badge">${icon('check')}</span>` : ''}</a>`).join('') || '<p class="empty-txt">Không có bài nào.</p>'}</div>
+          ${Media.has(s.id) ? '<span class="mine" title="Có nhạc/lời của bạn">🎧</span>' : ''}<span class="lv lv-${esc(s.lv)}">${esc(s.lv)}</span>${Store.s.done[s.id] ? `<span class="done-badge">${icon('check')}</span>` : ''}</a>`).join('') || '<p class="empty-txt">Không có bài nào.</p>'}</div>
       <p class="muted small">Lời bài hát phổ biến thuộc bản quyền của tác giả nên app không chép lại — hãy nghe trên YouTube hoặc các trang lời bài hát chính thức.</p>`;
     main.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { this.kind = b.dataset.k; this.list(main); });
     main.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { this.lv = b.dataset.lv; this.list(main); });
@@ -45,6 +58,7 @@ Views.music = {
       <label class="switch"><input type="checkbox" id="vi" checked> Hiện nghĩa</label>
       <div class="lyrics" id="lyr">${lyr.map(l => `<div class="lyr"><p lang="ja">${esc(l.jp)} ${sayBtn(l.jp, '', 'icon-btn sm')}</p><small class="tr">${esc(l.vi)}</small></div>`).join('')}</div>`
       : `<div class="card note-card"><p class="small">🎧 Cách học: nghe 2–3 lần để quen giai điệu → học các từ dưới đây → nghe lại và cố bắt được các từ đó → hát theo (karaoke) từng đoạn.</p></div>`}
+      <div id="mine"></div>
       <h3 class="section-title">Từ vựng trong bài (${voc.length})</h3>
       <div class="word-list">${voc.map(w => `<div class="word song-word"><span class="w-jp" lang="ja">${UI.ruby(w.jp, w.kana)}</span><span class="w-vi">${esc(w.vi)}</span>${sayBtn(w.jp, '', 'icon-btn sm')}</div>`).join('')}</div>
       <div class="row"><a class="btn ghost" href="#/study/cat:${encodeURIComponent('Bài hát')}">${icon('cards')} Ôn bằng flashcard</a>
@@ -53,6 +67,39 @@ Views.music = {
     const rows = [...main.querySelectorAll('.lyr')];
     main.querySelector('#readAll')?.addEventListener('click', () => Speech.sequence(lyr.map((l, i) => ({ text: l.jp, el: rows[i] })), { gap: 500, onLine: i => rows.forEach((r, j) => r.classList.toggle('now', i === j)) }));
     main.querySelector('#stop')?.addEventListener('click', () => { Speech.stop(); rows.forEach(r => r.classList.remove('now')); });
+    this.mine(main.querySelector('#mine'), s);
     main.querySelector('#done').onclick = () => { if (!Store.s.done[s.id]) { Store.markDone(s.id); Store.addXP(5); App.refreshStats(); UI.toast('+5 XP 🎵'); } this.detail(main, id); };
+  },
+
+  /** Khu “Nhạc & lời của bạn”: chọn tệp mp3 và dán lời — chỉ lưu trên thiết bị này. */
+  async mine(box, s) {
+    if (!box || !Media.supported) return;
+    const { esc, icon, sayBtn } = UI;
+    const m = (await Media.get(s.id).catch(() => null)) || {};
+    if (!document.body.contains(box)) return;
+    const url = m.audio ? URL.createObjectURL(m.audio) : (s.audio || '');
+    const lines = String(m.lyrics || '').split('\n').map(x => x.trim()).filter(Boolean);
+    box.innerHTML = `<section class="card my-media">
+      <h3>🎧 Nhạc & lời của bạn <small class="muted">(chỉ lưu trên máy này)</small></h3>
+      ${url ? `<audio id="au" controls preload="metadata" src="${esc(url)}"></audio>
+        <div class="row"><label class="switch"><input type="checkbox" id="loop"> Lặp lại</label>
+        <select id="spd" aria-label="Tốc độ phát">${[0.75, 0.9, 1].map(r => `<option value="${r}" ${r === 1 ? 'selected' : ''}>${r}×</option>`).join('')}</select>
+        ${m.audio ? `<button class="btn ghost sm" id="rmA">${icon('x')} Xóa nhạc</button>` : ''}</div>` : `<p class="small muted">Chọn tệp nhạc (mp3, m4a…) có trên điện thoại/máy tính để nghe ngay trong app, kể cả khi không có mạng.</p>`}
+      <label class="btn ghost sm">${icon('music')} ${m.audio ? 'Đổi tệp nhạc' : 'Chọn tệp nhạc'}<input type="file" id="af" accept="audio/*" hidden></label>
+      ${lines.length ? `<h3 class="section-title">Lời bài hát</h3><div class="lyrics">${lines.map(l => { const [jp, vi = ''] = l.split('|'); return `<div class="lyr"><p lang="ja">${esc(jp)} ${sayBtn(jp, '', 'icon-btn sm')}</p>${vi ? `<small class="tr">${esc(vi)}</small>` : ''}</div>`; }).join('')}</div>` : ''}
+      <details ${lines.length ? '' : 'open'}><summary class="small"><b>${lines.length ? 'Sửa lời' : 'Dán lời bài hát'}</b></summary>
+        <p class="small muted">Mỗi dòng một câu. Muốn thêm nghĩa thì viết: <code>câu tiếng Nhật | nghĩa tiếng Việt</code></p>
+        <textarea id="ly" lang="ja" placeholder="上を向いて歩こう | Hãy ngẩng mặt lên mà bước đi">${esc(m.lyrics || '')}</textarea>
+        <button class="btn sm" id="saveLy">Lưu lời</button></details>
+    </section>`;
+    const au = box.querySelector('#au');
+    if (au) { box.querySelector('#loop').onchange = e => { au.loop = e.target.checked; }; box.querySelector('#spd').onchange = e => { au.playbackRate = +e.target.value; }; }
+    box.querySelector('#af').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 40e6) { UI.toast('Tệp tối đa 40 MB'); return; }
+      try { await Media.put(s.id, { audio: f, audioName: f.name }); UI.toast('Đã lưu nhạc trên máy này 🎵'); this.mine(box, s); } catch (err) { UI.toast('Không lưu được: ' + err.message); }
+    };
+    box.querySelector('#rmA')?.addEventListener('click', async () => { if (confirm('Xóa tệp nhạc của bài này khỏi máy?')) { await Media.del(s.id, 'audio'); this.mine(box, s); } });
+    box.querySelector('#saveLy').onclick = async () => { const t = box.querySelector('#ly').value.slice(0, 20000); try { if (t.trim()) await Media.put(s.id, { lyrics: t }); else await Media.del(s.id, 'lyrics'); UI.toast('Đã lưu lời'); this.mine(box, s); } catch (err) { UI.toast('Không lưu được: ' + err.message); } };
   },
 };

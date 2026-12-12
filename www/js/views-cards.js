@@ -6,6 +6,7 @@ const Cards = (() => {
   const inDeck = (key) => {
     if (key === 'today' || key === 'due') return () => true;
     if (key === 'stars') return w => !!Store.s.stars[w.id];
+    if (key === 'hard') return w => (Store.card(w.id)?.lapses || 0) >= 2 || (Store.card(w.id) && Store.card(w.id).ef < 1.9);
     if (key.startsWith('cat:')) { const c = key.slice(4); return w => w.cat === c; }
     if (key.startsWith('sit:')) { const id = key.slice(4); return w => w.sit === id; }
     if (key.startsWith('free:')) { const c = key.slice(5); return c === 'all' ? () => true : w => w.cat === c; }
@@ -15,6 +16,7 @@ const Cards = (() => {
     if (key === 'today') return 'Ôn tập hôm nay';
     if (key === 'due') return 'Thẻ đến hạn';
     if (key === 'stars') return 'Thẻ đã đánh dấu ⭐';
+    if (key === 'hard') return 'Từ hay quên 🧠';
     if (key.startsWith('cat:')) return DB.cat(key.slice(4)).label;
     if (key.startsWith('sit:')) return 'Mẫu câu · ' + (DB.phrases.find(p => p.id === key.slice(4))?.name || '');
     if (key.startsWith('free:')) return 'Luyện tự do · ' + (key.slice(5) === 'all' ? 'Tất cả' : DB.cat(key.slice(5)).label);
@@ -23,7 +25,7 @@ const Cards = (() => {
   function build(key, more) {
     const now = Date.now(), f = inDeck(key);
     const pool = DB.words.filter(f);
-    if (key === 'stars') return UI.shuffle(pool).slice(0, 50);
+    if (key === 'stars' || key === 'hard') return UI.shuffle(pool).slice(0, 50);
     if (key.startsWith('free:')) return UI.sample(pool, 20);
     const due = pool.filter(w => Store.isDue(w.id, now)).sort((a, b) => Store.card(a.id).due - Store.card(b.id).due).slice(0, 120);
     if (key === 'due') return due;
@@ -49,6 +51,7 @@ Views.cards = {
     const st = Store.settings, all = Cards.counts(), focus = Cards.focus();
     const newLeft = Math.max(0, st.newPerDay - Store.newToday());
     const starN = Object.keys(Store.s.stars).length;
+    const hardN = DB.words.filter(w => { const c = Store.card(w.id); return c && (c.lapses >= 2 || c.ef < 1.9); }).length;
     const groups = [['level', 'Từ vựng JLPT N5 → N1'], ['topic', 'Chuyên ngành & giao tiếp'], ['kanji', 'Kanji'], ['kana', 'Bảng chữ cái'], ['custom', 'Từ của tôi']];
     const deck = c => {
       const n = Cards.counts(c.key); if (!n.total) return '';
@@ -68,7 +71,7 @@ Views.cards = {
         <div><p class="eyebrow">Phiên học hôm nay</p>
           <h2>${all.due} thẻ cần ôn · ${newLeft} từ mới</h2>
           <p class="muted">Thuật toán lặp lại ngắt quãng: thẻ khó gặp lại sớm, thẻ dễ giãn dần 1 → 3 → 7 → 20 ngày…</p></div>
-        <div class="row"><a class="btn lg" href="#/study/today">${icon('play')} Bắt đầu</a>${starN ? `<a class="btn ghost" href="#/study/stars">${icon('star')} Đã đánh dấu (${starN})</a>` : ''}<a class="btn ghost" href="#/study/free:all">${icon('shuffle')} Ngẫu nhiên</a></div>
+        <div class="row"><a class="btn lg" href="#/study/today">${icon('play')} Bắt đầu</a>${starN ? `<a class="btn ghost" href="#/study/stars">${icon('star')} Đã đánh dấu (${starN})</a>` : ''}${hardN ? `<a class="btn ghost" href="#/study/hard">🧠 Từ hay quên (${hardN})</a>` : ''}<a class="btn ghost" href="#/study/free:all">${icon('shuffle')} Ngẫu nhiên</a></div>
       </section>
       <div class="seg" role="radiogroup" aria-label="Kiểu thẻ">${[['jp', '日 → Việt'], ['vi', 'Việt → 日'], ['listen', '🔊 Nghe → Nghĩa']].map(([v, l]) => `<button role="radio" aria-checked="${st.direction === v}" class="${st.direction === v ? 'on' : ''}" data-dir="${v}">${l}</button>`).join('')}</div>
       <p class="muted small">Đánh dấu “Trọng tâm” cho bộ thẻ bạn muốn lấy từ mới mỗi ngày.</p>
@@ -91,7 +94,8 @@ Views.study = {
     let queue = Cards.build(key, more);
     const total = queue.length, results = new Map();
     let flipped = false, xp0 = Store.today().xp, cur = null, busy = false;
-    const free = key.startsWith('free:') || key === 'stars';
+    const free = key.startsWith('free:') || key === 'stars' || key === 'hard';
+    const history = [];
 
     if (!queue.length) {
       const n = key.startsWith('cat:') ? Cards.counts(key.slice(4)) : Cards.counts();
@@ -136,8 +140,9 @@ Views.study = {
         <div class="fc-meta">${UI.chip(cur.cat)}${isNew ? '<span class="chip new">Mới</span>' : ''}<button class="icon-btn star ${starred ? 'on' : ''}" id="star" aria-label="Đánh dấu">${icon('star')}</button></div>
         <div class="swipe-tag left">Quên</div><div class="swipe-tag right">Nhớ</div>
       </div>`;
-      controls.innerHTML = `<div class="row center"><button class="btn ghost" id="replay">${icon('vol')} Nghe</button><button class="btn lg" id="flip">Lật thẻ</button></div>`;
+      controls.innerHTML = `<div class="row center">${history.length ? `<button class="btn ghost" id="undo" title="Hoàn tác thẻ vừa chấm (Z)">↶ Hoàn tác</button>` : ''}<button class="btn ghost" id="replay">${icon('vol')} Nghe</button><button class="btn lg" id="flip">Lật thẻ</button></div>`;
       controls.querySelector('#flip').onclick = flip;
+      controls.querySelector('#undo')?.addEventListener('click', undo);
       controls.querySelector('#replay').onclick = () => play();
       stage.querySelector('#star').onclick = e => { e.stopPropagation(); const on = Store.toggleStar(cur.id); e.currentTarget.classList.toggle('on', on); UI.toast(on ? 'Đã đánh dấu ⭐' : 'Bỏ đánh dấu'); };
       const fc = stage.querySelector('#fc'); fc.onclick = e => { if (!e.target.closest('button')) flip(); };
@@ -161,6 +166,9 @@ Views.study = {
     function rate(g, swipeDir) {
       if (busy) return; busy = true;
       Speech.stop();
+      const dk = Store.dayKey();
+      history.push({ id: cur.id, card: Store.s.srs[cur.id] ? { ...Store.s.srs[cur.id] } : null, day: { ...Store.today() }, dk, queue: queue.slice(), had: results.has(cur.id) });
+      if (history.length > 20) history.shift();
       Store.grade(cur.id, g);
       if (!results.has(cur.id)) results.set(cur.id, g);
       App.refreshStats();
@@ -169,6 +177,12 @@ Views.study = {
       const w = queue.shift();
       if (g === 0) queue.splice(Math.min(queue.length, 3 + Math.floor(Math.random() * 3)), 0, w); // gặp lại sau vài thẻ
       setTimeout(() => queue.length ? show() : finish(), 230);
+    }
+    function undo() {
+      const h = history.pop(); if (!h) return;
+      if (h.card) Store.s.srs[h.id] = h.card; else delete Store.s.srs[h.id];
+      Store.s.days[h.dk] = h.day; if (!h.had) results.delete(h.id);
+      queue = h.queue; Store.save(); App.refreshStats(); UI.toast('Đã hoàn tác'); show();
     }
     function attachSwipe(fc) {
       let x0 = null, y0 = 0, dx = 0, moved = false;
@@ -201,6 +215,7 @@ Views.study = {
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
       else if (flipped && /^[1-4]$/.test(e.key)) rate(+e.key - 1);
       else if (e.key === 'r' || e.key === 'R') play();
+      else if ((e.key === 'z' || e.key === 'Z') && history.length) undo();
     }
     document.addEventListener('keydown', onKey);
     show();

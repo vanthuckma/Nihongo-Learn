@@ -1,33 +1,34 @@
-# Nihongo Pro 6.2 — Học tiếng Nhật mỗi ngày
+# Nihongo Pro 1.0 — Học tiếng Nhật mỗi ngày
 
 Ứng dụng web cài được (PWA) chạy trên **máy tính, iPhone, iPad, Android**, dùng được khi không có mạng. Không cần máy chủ hay tài khoản; tiến độ lưu trên từng thiết bị.
 
-## Mới trong bản 6.2
-- **Ngữ pháp luyện thi N3–N2**: N3 tăng từ 35 lên 116 mẫu, N2 từ 32 lên 108 mẫu (tổng 331 mẫu N5→N1). Mỗi mẫu có nghĩa, cấu trúc, ghi chú cách dùng và 2 ví dụ có giọng đọc (`www/data/grammar-v62.js`).
-- **Luyện thi ngữ pháp kiểu JLPT** (Kiểm tra → “文法 Luyện thi”): câu ví dụ bị khuyết mẫu ngữ pháp, chọn 1 trong 4 đáp án; lọc theo cấp N5…N1; sau mỗi câu có giải thích.
-- **Shadowing** (Hội thoại → Shadowing, hoặc nút trong mỗi bài hội thoại): luyện từng câu của 51 bài hội thoại và 16 nhóm mẫu câu: nghe, lặp ×3, đọc chậm 0.6×, ẩn chữ/ẩn nghĩa, **ghi âm giọng mình để nghe so sánh với giọng mẫu**, **chấm điểm phát âm**, chế độ tự chạy cả bài, lưu điểm cao nhất từng bài.
-- **Mẹo phát âm tự động cho từng câu**: trường âm, âm ngắt っ, ん, nguyên âm câm (です/ます, した), âm ghép, âm ら行, ngữ điệu câu hỏi, trợ từ は/へ/を.
+## Tính năng (v1.0.0)
+- **Hôm nay**: mục tiêu XP, chuỗi ngày học 🔥, nhiệm vụ trong ngày (ôn thẻ, từ mới, ngữ pháp, hội thoại, shadowing), **tiến độ JLPT N5→N1** (từ vựng & ngữ pháp), biểu đồ 7 ngày.
+- **Lần đầu mở app**: chọn trình độ, thời gian học mỗi ngày, lĩnh vực công việc → app tự chọn bộ thẻ trọng tâm.
+- **Flashcard lặp lại ngắt quãng** (kiểu Anki): 4 mức Quên/Khó/Nhớ/Dễ, vuốt trái/phải, **hoàn tác thẻ vừa chấm** (nút ↶ hoặc phím Z), bộ **“Từ hay quên”** tự gom thẻ khó, 3 chiều thẻ, furigana, ⭐.
+- **6.439 thẻ**: từ vựng JLPT N5→N2 đầy đủ (+ N1 chọn lọc), IT & tự động hóa, Điện & PLC, Cơ khí, Công trường (現場), Văn phòng, Đời sống, katakana, 222 mẫu câu kaiwa, kana, kanji, từ qua bài hát.
+- **Ngữ pháp 331 mẫu** (N3 116 · N2 108) có giải thích, cấu trúc, 2 ví dụ có giọng đọc; **luyện thi kiểu JLPT** (điền vào chỗ trống).
+- **Hội thoại 51 bài** (công việc & đời sống): nghe, nhập vai A/B có chấm điểm, shadowing.
+- **Shadowing**: từng câu — nghe, lặp ×3, chậm 0.6×, ẩn chữ, **ghi âm giọng mình để so sánh**, **chấm điểm phát âm**, tự chạy cả bài, **mẹo phát âm tự động** từng câu.
+- **Phát âm**: bảng kana có tiếng, quy tắc, trọng âm cao độ, luyện nói.
+- **Nhạc tiếng Nhật 50 bài**: 16 đồng dao có lời; bài phổ biến có từ vựng + YouTube; **tự thêm mp3 và lời bài hát của bạn** (lưu trên máy).
+- **Kiểm tra**: nghĩa, chiều ngược, cách đọc, nghe hiểu, ngữ pháp, luyện thi ngữ pháp.
+- **Cập nhật dữ liệu**: gói JSON (từ vựng, ngữ pháp, kaiwa, mẫu câu), Từ của tôi (CSV/JSON), xuất CSV, sao lưu/khôi phục.
+- **Tự báo bản mới**: khi có cập nhật, app hiện “🎉 Có bản cập nhật mới” với nút *Cập nhật ngay*.
+- Giao diện xanh lá + cam nhẹ, sáng/tối, **chỉnh cỡ chữ**, nút tra từ nhanh 🔍, chạy offline.
 
-## Mới trong bản 6.1
-- **Từ vựng JLPT N5→N2 đầy đủ**: thêm 4.753 từ có nghĩa tiếng Việt (N5 704 · N4 666 · N3 2.028 · N2 1.830 thẻ). Tổng cộng 6.439 thẻ.
-- **20 bài kaiwa mới** (tổng 51): báo cáo chậm tiến độ, hỏi lại chỉ thị, phát biểu trong họp, tăng ca, tiếp khách, sửa chương trình PLC, xử lý alarm, họp KY, báo cáo ヒヤリハット, hàng lỗi, họp sáng đội IT, báo sự cố hệ thống, nói chuyện giờ nghỉ, siêu thị, đi tàu, quán ăn, hàng xóm & rác, ngân hàng, cắt tóc, hợp đồng điện thoại.
-- **Nhạc tiếng Nhật – 50 bài**: 16 đồng dao/ca khúc xưa có lời đầy đủ (phạm vi công cộng) + giọng đọc từng câu; 34 bài phổ biến (上を向いて歩こう, 糸, Lemon, 夜に駆ける…) có giới thiệu, từ vựng và nút nghe trên YouTube. Bộ flashcard “Từ vựng qua bài hát”.
-- **Cập nhật dữ liệu** (Học → Cập nhật dữ liệu): cài *gói nội dung* JSON gồm từ vựng, ngữ pháp, hội thoại, mẫu câu từ tệp hoặc link; bật/tắt/gỡ; xuất toàn bộ từ vựng ra CSV; nút kiểm tra bản cập nhật. App đã cài sẽ tự tải lại khi có phiên bản mới.
-- **Tông màu mới**: xanh lá trà (抹茶) + cam nhẹ, icon mới.
+## Cập nhật app lên GitHub (dành cho bạn — người phát triển)
+1. Cài **Git for Windows** (https://git-scm.com/download/win) — một lần. Nên cài **Node.js** để tự kiểm tra dữ liệu trước khi đưa lên (không bắt buộc).
+2. Sửa nội dung/code trong thư mục này.
+3. Nhấp đúp **`update.bat`** → gõ nội dung cập nhật (nhiều ý cách nhau bằng `;`) → Enter. Script sẽ:
+   - tăng số phiên bản (1.0.0 → 1.0.1; `update.bat minor` → 1.1.0; `update.bat major` → 2.0.0) trong `www/version.json`, `www/js/main.js`, `www/sw.js`, `package.json`, ghi `CHANGELOG.md`;
+   - kiểm tra dữ liệu (nếu có Node.js);
+   - commit và push lên https://github.com/vanthuckma/Nihongo-Learn (lần đầu Git sẽ mở trình duyệt để đăng nhập GitHub).
+4. Sau 1–2 phút GitHub Pages cập nhật; người dùng mở app sẽ thấy thông báo **Có bản cập nhật mới** → bấm *Cập nhật ngay*.
 
-## Có gì trong bản 6.0
-- **Hôm nay**: mục tiêu XP mỗi ngày, chuỗi ngày học 🔥, nhiệm vụ trong ngày (ôn thẻ, từ mới, ngữ pháp, hội thoại), câu nói hôm nay, biểu đồ 7 ngày, tiến độ từng bộ thẻ.
-- **Flashcard lặp lại ngắt quãng** (kiểu Anki/SM‑2): 4 nút Quên/Khó/Nhớ/Dễ có hiện ngày ôn tiếp theo, lật thẻ 3D, vuốt phải = nhớ / vuốt trái = quên, 3 kiểu thẻ (日→Việt, Việt→日, Nghe→Nghĩa), furigana, đánh dấu ⭐, pháo hoa khi xong bài, phím tắt trên PC (Space, 1–4, R).
-- **1.438 thẻ**: từ vựng N5→N1, IT & tự động hóa, Điện & PLC, Cơ khí & nhà máy, **Công trường (現場)**, Văn phòng, Đời sống, từ katakana, 222 mẫu câu kaiwa, Hiragana/Katakana, Kanji.
-- **Ngữ pháp 174 mẫu** N5→N1 + kính ngữ: cấu trúc, ghi chú, ví dụ có giọng đọc, đánh dấu đã hiểu.
-- **Hội thoại 31 bài**: nghe cả bài, **nhập vai A/B** (câu của bạn bị ẩn, nói rồi máy chấm điểm), **shadowing**, chỉnh tốc độ, ẩn/hiện bản dịch.
-- **Mẫu câu theo 16 tình huống**: chào hỏi, 報連相, điện thoại, họp, email, an toàn 現場, nhà máy, IT, nhờ vả/từ chối, xin lỗi, mua sắm, bệnh viện, thủ tục, nhậu, khẩn cấp.
-- **Phát âm**: bảng kana có tiếng, quy tắc (trường âm, っ, ん, âm ghép, nguyên âm câm, ngữ điệu), **trọng âm cao độ** có sơ đồ, **luyện nói có chấm điểm** bằng nhận diện giọng nói.
-- **Kiểm tra**: nghĩa, chiều ngược, cách đọc, nghe hiểu, ngữ pháp; đưa câu sai vào ôn tập.
-- **Từ của tôi**: thêm từ riêng, nhập CSV/JSON (cột `cat,jp,kana,vi,ex,tr`), sao lưu/khôi phục để chuyển tiến độ giữa PC và iPhone.
-- Giao diện sáng/tối, thanh bên trên PC, thanh tab dưới trên điện thoại.
+Các thư mục `資料/`, `_backup_v5.2/`, tệp nhạc `*.mp3` và tệp bản cũ không được đưa lên GitHub (xem `.gitignore`).
 
-Tiến độ của bản 5.x (localStorage `nihongo-v1`) được tự động chuyển sang bản 6.
+Tiến độ của bản cũ (localStorage `nihongo-v1`) được tự động chuyển sang.
 
 ## Chạy thử trên máy tính (Windows)
 Cần Python 3 (hoặc Node.js). Mở terminal trong thư mục này:
@@ -40,7 +41,7 @@ Mở http://localhost:8080 bằng Chrome hoặc Edge → bấm biểu tượng *
 1. Đưa toàn bộ thư mục này lên GitHub (repo công khai).
 2. Trên GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
 3. Sau 1–2 phút, mở `https://<tên-tài-khoản>.github.io/<tên-repo>/` bằng **Safari** → nút Chia sẻ → **Thêm vào MH chính**.
-4. Mỗi lần cập nhật code: đổi `VERSION` trong `www/sw.js` rồi push — app trên iPhone tự nhận bản mới khi mở.
+4. Mỗi lần cập nhật: chạy `update.bat` (xem bên dưới).
 
 ## Dùng trên iPhone (hosting khác)
 PWA trên iPhone cần địa chỉ **HTTPS**. Cách đơn giản nhất (miễn phí):
@@ -62,14 +63,14 @@ Cài lại gói cùng tên sẽ thay bản cũ. Gói được lưu trên từng 
 **Cách 2 — sửa dữ liệu gốc (cho người phát triển):**
 - Dữ liệu nằm trong `www/data/`: `vocab-v6*.js`, `vocab-jlpt.js` (từ vựng), `grammar-v6.js`, `kaiwa-v6*.js`, `phrases-v6.js`, `songs.js`. Mỗi dòng phân cách bằng `|`.
 - `www/data/content.js` là dữ liệu bản 5.x — giữ nguyên để không đổi ID (tiến độ cũ). Không đổi chữ `jp`/`kana` của từ đã có, vì ID thẻ tính từ đó.
-- Sau khi sửa: `npm run check`, **đổi `VERSION` trong `www/sw.js`** (và `VERSION` trong `www/js/main.js`), rồi đưa thư mục `www` lên lại hosting. App trên điện thoại/PC sẽ tự nhận bản mới khi mở.
+- Sau khi sửa: chạy `update.bat` — tự tăng phiên bản, kiểm tra và đưa lên GitHub.
 
 ## Android / iOS native (tùy chọn)
 Project vẫn có cấu hình Capacitor 7 (`npx cap add android|ios`, `npx cap sync`). Bản PWA là cách khuyên dùng vì không cần Xcode/tài khoản Apple Developer.
 
 ## Ghi chú
 - Từ vựng JLPT N5–N2 bổ sung (`www/data/vocab-jlpt.js`) dựa trên *JLPT vocabulary lists* của Jonathan Waller — https://www.tanos.co.uk/jlpt/ (CC BY) qua dự án https://github.com/jamsinclair/open-anki-jlpt-decks; nghĩa tiếng Việt do app biên soạn, có thể còn chỗ chưa sát — sửa được bằng gói cập nhật.
-- Lời bài hát: chỉ chép các bài đồng dao/唱歌 có tác giả mất trước 1968 (đã hết bảo hộ tại Nhật). Các bài phổ biến có bản quyền nên app chỉ dẫn link YouTube, không chép lời.
+- Lời bài hát: chỉ chép các bài đồng dao/唱歌 có tác giả mất trước 1968 (đã hết bảo hộ tại Nhật). Bài phổ biến có bản quyền: app chỉ dẫn link YouTube; mp3/lời bạn tự thêm chỉ lưu trên thiết bị của bạn, không đưa lên GitHub.
 - Nội dung tự biên soạn để tự học, tham khảo danh mục JLPT phổ biến và thực tế công việc; không phải danh sách chính thức của JLPT. Tài liệu trong `資料` chỉ dùng tham khảo, không sao chép vào app.
 - Giọng đọc và nhận diện giọng nói do trình duyệt/hệ điều hành cung cấp (Web Speech API); chất lượng phụ thuộc thiết bị.
 - Ảnh minh họa chủ đề trong `www/images` là ảnh từ bản trước (ảnh tham khảo của người dùng) — thay bằng ảnh có quyền phân phối trước khi phát hành công khai.

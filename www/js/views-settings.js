@@ -106,6 +106,8 @@ Views.settings = {
         <label class="switch row-between">Tự đọc khi lật thẻ <input type="checkbox" id="auto" ${st.autoplay ? 'checked' : ''}></label>
         <label class="switch row-between">Hiện furigana trên chữ Hán <input type="checkbox" id="furi" ${st.furigana ? 'checked' : ''}></label>
         <label class="field">Giao diện ${sel('theme', ['auto', 'light', 'dark'], st.theme, v => ({ auto: 'Theo hệ thống', light: 'Sáng', dark: 'Tối' })[v])}</label>
+        <label class="field">Cỡ chữ ${sel('fs', [0.9, 1, 1.12, 1.25], st.fontScale || 1, v => ({ 0.9: 'Nhỏ', 1: 'Vừa (mặc định)', 1.12: 'Lớn', 1.25: 'Rất lớn' })[v])}</label>
+        <p><a href="#/welcome">🧭 Chọn lại trình độ & lĩnh vực học</a></p>
       </section>
       <div id="voice"></div>
       <section class="card"><h3>📲 Cài app lên thiết bị</h3>
@@ -134,6 +136,7 @@ Views.settings = {
     on('auto', 'change', e => { st.autoplay = e.target.checked; Store.save(); });
     on('furi', 'change', e => { st.furigana = e.target.checked; Store.save(); });
     on('theme', 'change', e => { st.theme = e.target.value; Store.save(); App.applyTheme(); });
+    on('fs', 'change', e => { st.fontScale = +e.target.value; Store.save(); App.applyTheme(); });
     on('exp', 'click', () => { download(`nihongo-pro-backup-${Store.dayKey()}.json`, Store.exportAll(), 'application/json'); Store.s.lastBackup = Date.now(); Store.save(); });
     on('imp', 'change', async e => {
       const f = e.target.files[0]; if (!f) return;

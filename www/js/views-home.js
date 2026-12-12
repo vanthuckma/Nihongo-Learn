@@ -45,6 +45,7 @@ Views.home = {
       ${task(newLeft === 0, 'sparkle', `Học ${newLeft} từ mới`, `Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}`, newLeft && newAvail ? `<a class="btn sm" href="#/study/today">Học</a>` : '')}
       ${task(gDone, 'grammar', `Ngữ pháp: <span lang="ja">${esc(g.p)}</span>`, esc(g.m), `<a class="btn sm ghost" href="#/grammar/${g.lv}/${g.id}">Xem</a>`)}
       ${task(Store.s.done[dlg.id], 'chat', `Hội thoại: ${esc(dlg.title)}`, `${esc(DB.cat(dlg.cat).short)} · ${dlg.lines.length} câu`, `<a class="btn sm ghost" href="#/kaiwa/${dlg.id}">Mở</a>`)}
+      ${task(Store.dayKey(new Date((Store.s.shadow || {})[dlg.id]?.last || 0)) === dk, 'mic', 'Shadowing 5 phút', 'Nói đuổi theo bài hội thoại hôm nay', `<a class="btn sm ghost" href="#/shadow/${encodeURIComponent(dlg.id)}">Luyện</a>`)}
     </div>
 
     <div class="grid2">
@@ -62,6 +63,16 @@ Views.home = {
         <button class="btn ${gDone ? 'ghost' : ''}" id="gDone" ${gDone ? 'disabled' : ''}>${gDone ? '✓ Đã hiểu' : 'Đã hiểu (+5 XP)'}</button>
       </section>
     </div>
+
+    <h3 class="section-title">${icon('target')} Tiến độ JLPT</h3>
+    <div class="card jlpt">${['N5', 'N4', 'N3', 'N2', 'N1'].map(L => {
+      const ws = DB.words.filter(w => w.cat === L), gs = DB.grammar.filter(x => x.lv === L);
+      const wl = ws.filter(w => Store.card(w.id)).length, gl = gs.filter(x => Store.s.done[x.id]).length;
+      const pw = ws.length ? Math.round(wl / ws.length * 100) : 0, pg = gs.length ? Math.round(gl / gs.length * 100) : 0;
+      return `<div class="jl-row"><b class="jl-lv" style="--c:${DB.cat(L).color}">${L}</b>
+        <a class="jl-bar" href="#/study/cat:${L}"><span>Từ vựng ${fmt(wl)}/${fmt(ws.length)}</span><i><u style="width:${pw}%"></u></i></a>
+        <a class="jl-bar" href="#/grammar/${L}"><span>Ngữ pháp ${gl}/${gs.length}</span><i><u style="width:${pg}%"></u></i></a></div>`;
+    }).join('')}</div>
 
     <h3 class="section-title">${icon('trophy')} Thành tích</h3>
     <div class="kpis">
@@ -107,5 +118,45 @@ Views.learn = {
       ['update', 'refresh', 'Cập nhật dữ liệu', 'Cài gói từ vựng, ngữ pháp, kaiwa mới', '#3c8d5a'],
     ];
     main.innerHTML = `<div class="tiles">${tiles.map(([id, ic, t, s, c]) => `<a class="tile" href="#/${id}" style="--c:${c}"><span class="tile-ic">${icon(ic)}</span><b>${t}</b><small>${s}</small></a>`).join('')}</div>`;
+  },
+};
+
+/* Lần đầu mở app: chọn trình độ, thời gian học mỗi ngày, lĩnh vực công việc. */
+Views.welcome = {
+  title: 'Chào mừng',
+  render(main) {
+    const { esc } = UI;
+    const st = Store.settings;
+    const levels = [['N5', '🌱 Mới bắt đầu', 'Chưa biết / mới học kana'], ['N4', '🌿 Sơ cấp (N4)', 'Giao tiếp cơ bản'], ['N3', '🌸 Trung cấp (N3)', 'Làm việc được, cần nâng cao'], ['N2', '🎋 Trung cao (N2)', 'Luyện thi N2, dùng trong công việc']];
+    const times = [[5, '5 phút', 30, 5], [10, '10 phút', 50, 10], [20, '20 phút', 100, 15], [30, '30 phút+', 150, 20]];
+    const fields = ['IT & tự động hóa', 'Điện & PLC', 'Cơ khí & nhà máy', 'Công trường & xây dựng', 'Văn phòng & khách hàng', 'Đời sống'];
+    const sel = { lv: 'N5', t: 10, f: new Set(['Đời sống']) };
+    const draw = () => {
+      main.innerHTML = `<section class="card welcome">
+        <div class="big-emoji">🇯🇵</div><h2>Chào mừng đến Nihongo Pro!</h2>
+        <p class="muted">Trả lời 3 câu hỏi để app chọn bài phù hợp với bạn. Có thể đổi lại trong Cài đặt.</p>
+        <label class="field">Tên của bạn (để chào bằng tiếng Nhật)<input id="nm" value="${esc(st.name || '')}" placeholder="Ví dụ: Hải" maxlength="20"></label>
+        <h3>1. Trình độ hiện tại</h3>
+        <div class="choice-grid">${levels.map(([v, l, d]) => `<button class="choice ${sel.lv === v ? 'on' : ''}" data-lv="${v}"><b>${l}</b><small>${d}</small></button>`).join('')}</div>
+        <h3>2. Mỗi ngày học bao lâu?</h3>
+        <div class="choice-grid">${times.map(([v, l, g, n]) => `<button class="choice ${sel.t === v ? 'on' : ''}" data-t="${v}"><b>${l}</b><small>${n} từ mới · ${g} XP</small></button>`).join('')}</div>
+        <h3>3. Bạn dùng tiếng Nhật ở đâu? (chọn nhiều)</h3>
+        <div class="chips wrap">${fields.map(f => `<button class="chip-btn ${sel.f.has(f) ? 'on' : ''}" data-f="${esc(f)}">${esc(DB.cat(f).icon)} ${esc(DB.cat(f).short)}</button>`).join('')}</div>
+        <button class="btn lg wide" id="go">Bắt đầu học 🚀</button>
+        <p class="center"><a href="#/home" id="skip" class="small muted">Bỏ qua</a></p></section>`;
+      main.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { sel.lv = b.dataset.lv; draw(); });
+      main.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { sel.t = +b.dataset.t; draw(); });
+      main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const f = b.dataset.f; sel.f.has(f) ? sel.f.delete(f) : sel.f.add(f); draw(); });
+      main.querySelector('#nm').oninput = e => { st.name = e.target.value.trim(); };
+      const done = () => { Store.s.onboarded = true; Store.save(true); };
+      main.querySelector('#skip').onclick = done;
+      main.querySelector('#go').onclick = () => {
+        const t = times.find(x => x[0] === sel.t);
+        st.goal = t[2]; st.newPerDay = t[3];
+        st.focus = [sel.lv, 'Mẫu câu kaiwa', ...sel.f];
+        done(); App.refreshStats(); UI.confetti(); UI.toast('Đã thiết lập xong — がんばりましょう！'); App.go('home');
+      };
+    };
+    draw();
   },
 };

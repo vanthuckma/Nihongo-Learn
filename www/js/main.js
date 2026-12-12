@@ -1,7 +1,7 @@
 'use strict';
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
-  const VERSION = '6.2.0';
+  const VERSION = '1.0.0'; // update.bat tự tăng số này
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Hôm nay', ic: 'home' },
@@ -38,7 +38,7 @@ const App = (() => {
     const v = Views[route.name];
     const title = typeof v.title === 'function' ? v.title(route.args) : v.title;
     const back = v.back ? (typeof v.back === 'function' ? v.back(route.args) : v.back) : null;
-    $('#topbar').innerHTML = `${back ? `<a class="icon-btn back" href="#/${back}" aria-label="Quay lại">${icon('back')}</a>` : '<span class="logo sm">日</span>'}<h1>${esc(title)}</h1><div class="top-stats">${stats()}</div>`;
+    $('#topbar').innerHTML = `${back ? `<a class="icon-btn back" href="#/${back}" aria-label="Quay lại">${icon('back')}</a>` : '<span class="logo sm">日</span>'}<h1>${esc(title)}</h1>${route.name !== 'words' ? `<a class="icon-btn top-search" href="#/words" aria-label="Tra từ">${icon('search')}</a>` : ''}<div class="top-stats">${stats()}</div>`;
   }
   function refreshStats() { document.querySelectorAll('.top-stats, .side-stats').forEach(e => { e.innerHTML = stats(); }); }
 
@@ -59,27 +59,60 @@ const App = (() => {
   function applyTheme() {
     const t = Store.settings.theme; const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.style.fontSize = (16 * (Store.settings.fontScale || 1)) + 'px';
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
+  /* ---------- Cập nhật phiên bản ----------
+     update.bat tăng số phiên bản trong version.json + sw.js rồi đẩy lên GitHub.
+     App kiểm tra version.json khi mở, khi quay lại app và mỗi 30 phút → hiện thông báo “Có bản cập nhật”. */
+  let reg = null, latest = null, waiting = null, wantReload = false;
+  async function checkVersion() {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+      latest = await r.json();
+      if (latest.version && latest.version !== VERSION) { if (reg) reg.update().catch(() => { }); else banner(); }
+    } catch { /* offline */ }
+  }
+  function banner() {
+    if (document.querySelector('#upd')) return;
+    const notes = (latest?.notes || []).slice(0, 3);
+    const el = document.createElement('div'); el.id = 'upd'; el.className = 'upd'; el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="upd-txt"><b>🎉 Có bản cập nhật mới${latest?.version ? ' v' + esc(latest.version) : ''}</b>${notes.length ? `<small>${notes.map(n => esc(n)).join(' · ')}</small>` : ''}</div><button class="btn sm" id="updGo">Cập nhật ngay</button><button class="icon-btn sm" id="updX" aria-label="Để sau">${icon('x')}</button>`;
+    document.body.append(el);
+    el.querySelector('#updX').onclick = () => el.remove();
+    el.querySelector('#updGo').onclick = () => {
+      el.querySelector('#updGo').disabled = true; el.querySelector('#updGo').textContent = 'Đang cập nhật…';
+      if (waiting) { wantReload = true; waiting.postMessage({ type: 'SKIP_WAITING' }); setTimeout(() => location.reload(), 4000); }
+      else location.reload();
+    };
+  }
+  function whatsNew() {
+    const last = localStorage.getItem('nihongo-app-version');
+    localStorage.setItem('nihongo-app-version', VERSION);
+    if (last && last !== VERSION) fetch('version.json', { cache: 'no-store' }).then(r => r.json()).then(v => UI.toast(`✅ Đã cập nhật lên v${VERSION}${v.notes?.length ? ': ' + v.notes.slice(0, 2).join(' · ') : ''}`, 6000)).catch(() => UI.toast('✅ Đã cập nhật lên v' + VERSION, 4000));
+  }
   function boot() {
     Custom.load();
     applyTheme();
     window.addEventListener('hashchange', render);
+    if (!Store.s.onboarded && Object.keys(Store.s.srs).length) Store.s.onboarded = true;
+    if (!Store.s.onboarded && Views.welcome && !location.hash.replace(/^#\/?/, '')) location.replace('#/welcome');
     render();
+    whatsNew();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').then(reg => {
-        if (navigator.serviceWorker.controller) setInterval(() => reg.update().catch(() => { }), 6 * 3600e3);
-      }).catch(() => { });
-      // Service worker mới đã kích hoạt → tải lại để dùng ngay nội dung mới (chỉ khi đã có bản cũ đang chạy).
-      const hadController = !!navigator.serviceWorker.controller; let reloaded = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || reloaded) return; reloaded = true;
-        if (['study', 'quiz'].includes(route.name)) UI.toast('Đã tải bản cập nhật — sẽ dùng khi mở lại app', 5000);
-        else { UI.toast('Đang cập nhật phiên bản mới…'); setTimeout(() => location.reload(), 800); }
-      });
-    }
+      navigator.serviceWorker.register('./sw.js').then(r => {
+        reg = r;
+        const onWaiting = w => { waiting = w; if (navigator.serviceWorker.controller) banner(); };
+        if (r.waiting) onWaiting(r.waiting);
+        r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') onWaiting(w); }); });
+        checkVersion();
+      }).catch(() => checkVersion());
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (wantReload) location.reload(); });
+    } else checkVersion();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
+    setInterval(checkVersion, 30 * 60e3);
   }
-  return { VERSION, go, render, refreshStats, applyTheme, boot, get route() { return route; } };
+  return { VERSION, checkVersion, go, render, refreshStats, applyTheme, boot, get route() { return route; } };
 })();
 document.addEventListener('DOMContentLoaded', App.boot);

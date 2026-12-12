@@ -2,6 +2,9 @@
 
 Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
 
+## 1.0.0 - ban dung 15 (2026-12-12)
+- Cai thien va sua loi
+
 ## 1.0.0 - ban dung 14 (2026-12-12)
 - version.json có số schema và mã nội dung; admin xem được để đối chiếu với bản đang chạy
 - update.bat lưu kết quả kiểm tra vào tests/last-run.txt; thêm rollback.bat để quay về bản dựng tốt trước đó

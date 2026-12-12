@@ -1,11 +1,8 @@
 {
     "version":  "1.0.0",
-    "build":  14,
+    "build":  15,
     "date":  "2026-12-12",
     "notes":  [
-                  "version.json có số schema và mã nội dung; admin xem được để đối chiếu với bản đang chạy",
-                  "update.bat lưu kết quả kiểm tra vào tests/last-run.txt; thêm rollback.bat để quay về bản dựng tốt trước đó",
-                  "11 bài hội thoại mới có tình huống biến thể và câu trả lời mẫu để nhập vai",
-                  "Cài đặt: mục Quyền riêng tư \u0026 dữ liệu (nơi lưu dữ liệu, nhận diện giọng nói, ghi âm)"
+                  "Cai thien va sua loi"
               ]
 }

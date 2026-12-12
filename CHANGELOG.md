@@ -1,5 +1,8 @@
 # Lịch sử cập nhật
 
+## 1.0.3 (2026-12-12)
+- app icon, logo update
+
 ## 1.0.2 (2026-12-12)
 - Cai thien va sua loi
 

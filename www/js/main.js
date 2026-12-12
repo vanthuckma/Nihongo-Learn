@@ -1,7 +1,7 @@
 'use strict';
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
-  const VERSION = '1.0.2'; // update.bat tự tăng số này
+  const VERSION = '1.0.3'; // update.bat tự tăng số này
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Hôm nay', ic: 'home' },
@@ -31,14 +31,14 @@ const App = (() => {
   function chrome() {
     const active = id => route.name === id || NAV.find(n => n.id === id)?.sub?.includes(route.name);
     $('#tabbar').innerHTML = NAV.map(n => `<a href="#/${n.id}" class="${active(n.id) ? 'active' : ''}" ${active(n.id) ? 'aria-current="page"' : ''}>${icon(n.ic)}<span>${n.label}</span></a>`).join('');
-    $('#sidebar').innerHTML = `<a class="brand" href="#/home"><span class="logo">日</span><span><b>Nihongo Pro</b><small>毎日少しずつ</small></span></a>
+    $('#sidebar').innerHTML = `<a class="brand" href="#/home"><img class="logo-img" src="icons/logo-128.png" alt="" width="44" height="44"><span><b class="wordmark">Nihongo <i>Pro</i></b><small lang="ja">日本語プロ · 学ぶ楽しさ</small></span></a>
       <div class="side-stats">${stats()}</div>
       <nav>${SIDE.map(([id, l, ic]) => `<a href="#/${id}" class="${route.name === id ? 'active' : ''}">${icon(ic)}<span>${l}</span></a>`).join('')}</nav>
       <p class="side-foot">v${VERSION} · ${UI.fmt(DB.words.length)} thẻ · ${DB.grammar.length} ngữ pháp · ${DB.dialogs.length} hội thoại</p>`;
     const v = Views[route.name];
     const title = typeof v.title === 'function' ? v.title(route.args) : v.title;
     const back = v.back ? (typeof v.back === 'function' ? v.back(route.args) : v.back) : null;
-    $('#topbar').innerHTML = `${back ? `<a class="icon-btn back" href="#/${back}" aria-label="Quay lại">${icon('back')}</a>` : '<span class="logo sm">日</span>'}<h1>${esc(title)}</h1>${route.name !== 'words' ? `<a class="icon-btn top-search" href="#/words" aria-label="Tra từ">${icon('search')}</a>` : ''}<div class="top-stats">${stats()}</div>`;
+    $('#topbar').innerHTML = `${back ? `<a class="icon-btn back" href="#/${back}" aria-label="Quay lại">${icon('back')}</a>` : '<img class="logo-img sm" src="icons/logo-128.png" alt="" width="34" height="34">'}${route.name === 'home' ? '<h1 class="brand-title"><b class="wordmark">Nihongo <i>Pro</i></b><small lang="ja">日本語プロ</small></h1>' : `<h1>${esc(title)}</h1>`}${route.name !== 'words' ? `<a class="icon-btn top-search" href="#/words" aria-label="Tra từ">${icon('search')}</a>` : ''}<div class="top-stats">${stats()}</div>`;
   }
   function refreshStats() { document.querySelectorAll('.top-stats, .side-stats').forEach(e => { e.innerHTML = stats(); }); }
 

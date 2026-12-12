@@ -35,17 +35,22 @@ Views.home = {
         <p class="eyebrow">${esc(new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
         <h2 lang="ja">${greet[0]}${st.name ? '、' + esc(st.name) + 'さん' : ''}！</h2>
         <p>${greet[1]}. ${d.xp >= st.goal ? 'Bạn đã hoàn thành mục tiêu hôm nay 🎉 Học thêm chút nữa nhé!' : `Còn <b>${st.goal - d.xp} XP</b> nữa là đạt mục tiêu ngày.`}</p>
-        <div class="hero-badges"><span class="badge flame ${streak ? 'on' : ''}">${icon('flame')} ${streak} ngày liên tiếp</span><span class="badge">${icon('trophy')} Cấp ${lv.lv} · ${lv.cur}/${lv.need}</span></div>
+
       </div>
       <div class="hero-ring">${ring(d.xp / st.goal, 120, 12)}<div class="ring-label"><b>${d.xp}</b><small>/${st.goal} XP</small></div></div>
     </section>
+    <div class="stat-chips">
+      <div class="schip ${streak ? 'hot' : ''}"><span>🔥</span><b>${streak} ngày</b><small>Liên tục học</small></div>
+      <div class="schip"><span>📖</span><b>${fmt(learned)}</b><small>Từ đã học</small></div>
+      <a class="schip" href="#/exam"><span>🎯</span><b>JLPT ${esc(st.examLv || 'N3')}</b><small>Mục tiêu · Cấp ${lv.lv}</small></a>
+    </div>
 
     ${due ? `<a class="cta" href="#/study/due">${icon('refresh')}<span><b>Ôn ${due} thẻ đến hạn</b><small>Ôn đúng lúc giúp nhớ lâu — khoảng ${Math.max(1, Math.round(due * 8 / 60))} phút</small></span>${icon('next')}</a>`
       : newLeft && newAvail ? `<a class="cta" href="#/study/today">${icon('sparkle')}<span><b>Học ${newLeft} từ mới hôm nay</b><small>Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}</small></span>${icon('next')}</a>`
       : `<a class="cta alt" href="#/exam">${icon('trophy')}<span><b>Đã xong thẻ hôm nay 🎉</b><small>Làm một đề luyện thi JLPT ${esc(st.examLv || 'N3')} nhé?</small></span>${icon('next')}</a>`}
 
-    <nav class="quick" aria-label="Lối tắt">${[['cards', 'cards', 'Flashcard', '#2f8a5c'], ['words', 'book', 'Từ vựng', '#2f6fd6'], ['kanji', null, 'Kanji', '#c2453b'], ['grammar', 'grammar', 'Ngữ pháp', '#7a5cd6'], ['exam', 'trophy', 'Luyện thi', '#d4552f'], ['music', 'music', 'Bài hát', '#e8833a']]
-      .map(([h, ic, t, c]) => `<a href="#/${h}" style="--c:${c}"><span class="q-ic">${ic ? icon(ic) : '<b lang="ja">漢</b>'}</span><small>${t}</small></a>`).join('')}</nav>
+    <nav class="quick" aria-label="Lối tắt">${[['cards', 'cards', 'フラッシュカード', 'Flashcard'], ['words', 'book', '単語', 'Từ vựng'], ['kanji', null, '漢字', 'Kanji'], ['grammar', 'grammar', '文法', 'Ngữ pháp'], ['exam', 'trophy', '試験対策', 'Luyện thi'], ['music', 'music', '日本の歌', 'Bài hát']]
+      .map(([h, ic, j, t], i) => `<a href="#/${h}" class="${i % 2 ? 'y' : 'g'}"><span class="q-ic">${ic ? icon(ic) : '<b lang="ja">漢</b>'}</span><b lang="ja">${j}</b><small>${t}</small></a>`).join('')}</nav>
 
     <h3 class="section-title">${icon('target')} Nhiệm vụ hôm nay <small class="muted">${[due === 0 && d.rev > 0, newLeft === 0, gDone, Store.s.done[dlg.id]].filter(Boolean).length}/5</small></h3>
     <div class="tasks card">
@@ -150,7 +155,7 @@ Views.welcome = {
     const sel = { lv: 'N5', t: 10, f: new Set(['Đời sống']) };
     const draw = () => {
       main.innerHTML = `<section class="card welcome">
-        <div class="flags" aria-label="Việt Nam và Nhật Bản"><span>🇻🇳</span><span class="flag-heart">🤝</span><span>🇯🇵</span></div><h2>Chào mừng đến Nihongo Pro!</h2><p class="muted small" lang="ja">ようこそ！ · Cùng học tiếng Nhật mỗi ngày</p>
+        <img class="welcome-logo" src="images/logo-full.jpg" alt="Nihongo Pro 日本語プロ — 学ぶ楽しさ、広がる未来。"><div class="flags" aria-label="Việt Nam và Nhật Bản"><span>🇻🇳</span><span class="flag-heart">🤝</span><span>🇯🇵</span></div><h2>Chào mừng đến Nihongo Pro!</h2><p class="muted small"><span lang="ja">学ぶ楽しさ、広がる未来。</span><br>Niềm vui học tập, mở rộng tương lai.</p>
         <p class="muted">Trả lời 3 câu hỏi để app chọn bài phù hợp với bạn. Có thể đổi lại trong Cài đặt.</p>
         <label class="field">Tên của bạn (để chào bằng tiếng Nhật)<input id="nm" value="${esc(st.name || '')}" placeholder="Ví dụ: Minn" maxlength="20"></label>
         <h3>1. Trình độ hiện tại</h3>

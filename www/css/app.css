@@ -1,11 +1,11 @@
-/* Nihongo Pro 6.1 — giao diện: 和紙 (giấy washi) + 抹茶 (xanh lá trà) + 蜜柑 (cam nhẹ) */
+/* Nihongo Pro — bộ nhận diện: xanh thương hiệu #438B5C, vàng nhạt #F8E6AA, nền #FAFCF8; chữ Be Vietnam Pro + Hiragino/Noto Sans JP */
 :root {
-  --bg: #f5f6ef; --bg2: #eaeee2; --surface: #fff; --surface2: #f9faf5; --ink: #1c2a22; --ink2: #36463c; --muted: #67746b; --line: #dfe5d6;
-  --primary: #2f8a5c; --primary-dark: #1f6a44; --primary-ink: #fff; --primary-soft: #e2f2e8; --accent: #f08c4f; --accent-soft: #fdeee3; --gold: #f2b13b; --good: #3aa56d; --bad: #d9534a; --warn: #e6a028; --easy: #2a8fa8;
+  --bg: #fafcf8; --bg2: #eef4ea; --surface: #fff; --surface2: #f6faf3; --ink: #1d2b21; --ink2: #36463c; --muted: #66746a; --line: #e1eadb;
+  --primary: #438b5c; --primary-dark: #2e6c44; --primary-ink: #fff; --primary-soft: #e6f3e8; --accent: #e9a92b; --accent-soft: #fff6dc; --gold: #f2b53a; --brand-yellow: #f8e6aa; --good: #3aa56d; --bad: #d9534a; --warn: #e6a028; --easy: #2a8fa8;
   --shadow: 0 1px 2px rgba(28, 42, 34, .05), 0 6px 20px rgba(28, 42, 34, .06); --shadow-lg: 0 16px 40px rgba(28, 42, 34, .14);
   --r: 18px; --r-sm: 12px; --side: 248px; --tab-h: 64px;
   --jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", "IPAGothic", system-ui, sans-serif;
-  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
+  --ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -499,3 +499,45 @@ pre.code { background: var(--bg2); border-radius: 12px; padding: 12px; overflow:
 .view-home .hero-ring svg{width:96px;height:96px}
 .view-home .phrase-day .jp-big,.view-home .grammar-day .jp-big{font-size:1.35rem;line-height:1.4}
 .view-home .tasks .task{padding-top:.55rem;padding-bottom:.55rem}
+
+/* ===== Bộ nhận diện Nihongo Pro (logo người dùng thiết kế) ===== */
+.logo-img{width:44px;height:44px;border-radius:12px;flex:none;box-shadow:0 3px 10px rgba(67,139,92,.25);display:block}
+.logo-img.sm{width:34px;height:34px;border-radius:9px}
+.wordmark{font-family:var(--ui);font-weight:800;font-style:italic;color:var(--primary);letter-spacing:-.01em}
+.wordmark i{color:var(--gold);font-style:italic}
+.brand .wordmark{font-size:1.15rem}
+.brand-title{display:flex;flex-direction:column;line-height:1.05;gap:2px}
+.brand-title .wordmark{font-size:1.25rem}
+.brand-title small{font:700 .72rem var(--jp);color:var(--primary-dark);letter-spacing:.08em}
+@media (min-width:900px){#topbar .logo-img.sm{display:none}}
+/* hero sáng, nhẹ nhàng như thiết kế */
+.view-home .hero{color:var(--ink);background:url(../images/hero-deco.png) right bottom/auto 100% no-repeat,linear-gradient(120deg,#e7f4e4 0%,#f4faef 55%,#fff7df 100%);box-shadow:var(--shadow);border:1px solid #dcebd6}
+.view-home .hero::before{display:none}
+.view-home .hero h2{color:var(--primary-dark)}
+.view-home .hero .eyebrow{color:var(--primary)}
+.view-home .hero p{color:var(--ink2)}
+.view-home .hero .ring-bg{stroke:rgba(67,139,92,.15)}.view-home .hero .ring-fg{stroke:var(--gold)}
+.view-home .hero-ring{background:rgba(255,255,255,.85);border-radius:50%;padding:4px}
+.view-home .hero .ring-label b{color:var(--primary-dark)}.view-home .hero .ring-label small{color:var(--muted)}
+.stat-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.8rem 0 0}
+.schip{display:grid;grid-template-columns:auto 1fr;column-gap:.45rem;align-items:center;padding:.6rem .7rem;border-radius:var(--r-sm);background:var(--accent-soft);border:1px solid #f3e3b0;color:var(--ink);text-decoration:none}
+.schip span{grid-row:span 2;font-size:1.3rem}.schip b{font-size:.98rem;line-height:1.2}.schip small{font-size:.7rem;color:var(--muted);line-height:1.2}
+.quick a.g{background:#eef7ea;border-color:#d7eccf}.quick a.y{background:#fff7e0;border-color:#f3e3b0}
+.quick a .q-ic{background:#fff;color:var(--primary)}.quick a.y .q-ic{color:#c98b0a}
+.quick a b{font-size:.82rem;line-height:1.1;text-align:center}
+.quick a small{font-weight:500;color:var(--muted);font-size:.7rem}
+.cta{background:linear-gradient(135deg,#3f8957,#5aa76d)}
+.welcome-logo{display:block;width:100%;max-width:440px;margin:0 auto .4rem;border-radius:16px}
+.welcome .flags{font-size:2rem;margin:.2rem 0 .4rem}.welcome .flags .flag-heart{font-size:1.2rem}
+[data-theme="dark"] .view-home .hero{background:url(../images/hero-deco.png) right bottom/auto 100% no-repeat,linear-gradient(120deg,#1d2d22,#22342a);border-color:var(--line)}
+[data-theme="dark"] .view-home .hero h2{color:var(--primary)}[data-theme="dark"] .view-home .hero-ring{background:rgba(0,0,0,.25)}
+[data-theme="dark"] .schip,[data-theme="dark"] .quick a.y{background:#2c2818;border-color:#4a4122}[data-theme="dark"] .quick a.g{background:#1f3326;border-color:#2c4a35}
+[data-theme="dark"] .quick a .q-ic{background:rgba(255,255,255,.08)}
+[data-theme="dark"] .welcome-logo{background:#fff;padding:4px}
+.view-home .hero{background:url(../images/hero-deco.png) right bottom/58% auto no-repeat,linear-gradient(120deg,#e7f4e4 0%,#f4faef 55%,#fff7df 100%)}
+[data-theme="dark"] .view-home .hero{background:url(../images/hero-deco.png) right bottom/58% auto no-repeat,linear-gradient(120deg,#1d2d22,#22342a)}
+.schip{grid-template-columns:auto 1fr;padding:.55rem .6rem}
+.schip span{font-size:1.1rem}.schip b{font-size:.9rem;white-space:nowrap}.schip small{font-size:.66rem}
+body[data-view="home"] #topbar .top-search,body[data-view="home"] #topbar .stat.xp{display:none}
+.brand-title .wordmark{white-space:nowrap}
+[data-theme="dark"] .view-home .hero{background:linear-gradient(120deg,#1d2d22,#22342a)}

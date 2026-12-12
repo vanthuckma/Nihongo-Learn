@@ -1,7 +1,8 @@
 /* Service worker: lưu toàn bộ app để dùng offline. VERSION do update.bat tự tăng mỗi lần cập nhật. */
-const VERSION = 'nihongo-1.0.2';
+const VERSION = 'nihongo-1.0.3';
 const FILES = [
-  './', './index.html', './manifest.json', './version.json', './css/app.css',
+  './', './index.html', './manifest.json', './version.json', './css/app.css', './css/fonts.css', './icons/logo-128.png', './icons/favicon-64.png', './images/logo-full.jpg', './images/hero-deco.png',
+  './fonts/bvp-400-latin.woff2', './fonts/bvp-400-vietnamese.woff2', './fonts/bvp-500-latin.woff2', './fonts/bvp-500-vietnamese.woff2', './fonts/bvp-700-latin.woff2', './fonts/bvp-700-vietnamese.woff2', './fonts/bvp-800-latin.woff2', './fonts/bvp-800-vietnamese.woff2',
   './js/data.js', './js/store.js', './js/speech.js', './js/ui.js', './js/views-home.js', './js/views-cards.js',
   './js/views-learn.js', './js/views-kaiwa.js', './js/views-settings.js', './js/views-music.js', './js/views-shadow.js', './js/views-update.js', './js/views-exam.js', './js/main.js',
   './data/content.js', './data/vocab-v6.js', './data/vocab-v6b.js', './data/grammar-v6.js', './data/kaiwa-v6.js', './data/phrases-v6.js',

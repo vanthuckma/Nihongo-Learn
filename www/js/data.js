@@ -63,6 +63,17 @@ const DB = (() => {
     all.push({ id: 'sg-' + hash(jp + '|' + kana), cat: 'Bài hát', jp, kana: kana === jp ? '' : kana, vi, ex: '', tr: '🎵 ' + sg.t, song: sg.id });
   }
 
+  /* ---------- Kanji N5–N1 (data/kanji-jlpt.js) ---------- */
+  const oldKanji = new Map(all.filter(w => catMap[w.cat]?.group === 'kanji').map(w => [w.jp, w]));
+  for (const line of String(window.V6_KANJI || '').split('\n')) {
+    const [lv, ch, hv, mean, on = '', kun = '', exs = ''] = line.split('|'); if (!ch || !/^N[1-5]$/.test(lv)) continue;
+    const ex = exs ? exs.split(';').map(e => e.split('~')).filter(e => e[0]) : [];
+    const k = { cat: 'Kanji ' + lv, jp: ch, kana: [on, kun].filter(Boolean).join('・'), vi: (hv ? hv + ' — ' : '') + mean, hv, mean, on, kun, exs: ex,
+      ex: ex[0]?.[0] || '', tr: ex[0] ? ex[0][1] + ' — ' + ex[0][2] : '', kanji: true };
+    const o = oldKanji.get(ch);
+    if (o) Object.assign(o, k); else all.push({ id: 'kj-' + ch, ...k });
+  }
+
   /* ---------- Mẫu câu kaiwa ---------- */
   const phrases = (window.V6_PHRASES || []).map(s => ({
     ...s,

@@ -40,7 +40,14 @@ Views.home = {
       <div class="hero-ring">${ring(d.xp / st.goal, 120, 12)}<div class="ring-label"><b>${d.xp}</b><small>/${st.goal} XP</small></div></div>
     </section>
 
-    <h3 class="section-title">${icon('target')} Nhiệm vụ hôm nay</h3>
+    ${due ? `<a class="cta" href="#/study/due">${icon('refresh')}<span><b>Ôn ${due} thẻ đến hạn</b><small>Ôn đúng lúc giúp nhớ lâu — khoảng ${Math.max(1, Math.round(due * 8 / 60))} phút</small></span>${icon('next')}</a>`
+      : newLeft && newAvail ? `<a class="cta" href="#/study/today">${icon('sparkle')}<span><b>Học ${newLeft} từ mới hôm nay</b><small>Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}</small></span>${icon('next')}</a>`
+      : `<a class="cta alt" href="#/exam">${icon('trophy')}<span><b>Đã xong thẻ hôm nay 🎉</b><small>Làm một đề luyện thi JLPT ${esc(st.examLv || 'N3')} nhé?</small></span>${icon('next')}</a>`}
+
+    <nav class="quick" aria-label="Lối tắt">${[['cards', 'cards', 'Flashcard', '#2f8a5c'], ['words', 'book', 'Từ vựng', '#2f6fd6'], ['kanji', null, 'Kanji', '#c2453b'], ['grammar', 'grammar', 'Ngữ pháp', '#7a5cd6'], ['exam', 'trophy', 'Luyện thi', '#d4552f'], ['music', 'music', 'Bài hát', '#e8833a']]
+      .map(([h, ic, t, c]) => `<a href="#/${h}" style="--c:${c}"><span class="q-ic">${ic ? icon(ic) : '<b lang="ja">漢</b>'}</span><small>${t}</small></a>`).join('')}</nav>
+
+    <h3 class="section-title">${icon('target')} Nhiệm vụ hôm nay <small class="muted">${[due === 0 && d.rev > 0, newLeft === 0, gDone, Store.s.done[dlg.id]].filter(Boolean).length}/5</small></h3>
     <div class="tasks card">
       ${task(due === 0 && d.rev > 0, 'refresh', `Ôn ${due} thẻ đến hạn`, due ? 'Lặp lại ngắt quãng giúp nhớ lâu' : d.rev ? 'Đã ôn xong, tuyệt vời!' : 'Chưa có thẻ cần ôn', due ? `<a class="btn sm" href="#/study/due">Ôn ngay</a>` : '')}
       ${task(newLeft === 0, 'sparkle', `Học ${newLeft} từ mới`, `Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}`, newLeft && newAvail ? `<a class="btn sm" href="#/study/today">Học</a>` : '')}
@@ -81,26 +88,26 @@ Views.home = {
         <a class="jl-bar" href="#/grammar/${L}"><span>Ngữ pháp ${gl}/${gs.length}</span><i><u style="width:${pg}%"></u></i></a></div>`;
     }).join('')}</div>
 
-    <h3 class="section-title">${icon('trophy')} Thành tích</h3>
+    <details class="card more-stats"><summary>${icon('trophy')} Thành tích & thống kê chi tiết</summary>
     <div class="kpis">
       <div class="kpi"><b>${fmt(learned)}</b><span>thẻ đã học</span></div>
       <div class="kpi"><b>${fmt(mastered)}</b><span>thẻ thuộc lâu</span></div>
       <div class="kpi"><b>${Store.bestStreak()}</b><span>chuỗi dài nhất</span></div>
       <div class="kpi"><b>${acc}%</b><span>đúng khi kiểm tra</span></div>
     </div>
-    <div class="card week">
+    <div class="week">
       <p class="eyebrow">XP 7 ngày qua</p>
       <div class="bars">${days.map(x => `<div class="barcol ${x.k === dk ? 'today' : ''}" title="${x.xp} XP"><i style="height:${Math.max(3, x.xp / maxXp * 100)}%" class="${x.xp >= st.goal ? 'hit' : ''}"></i><span>${x.lbl}</span></div>`).join('')}<div class="goal-line" style="bottom:calc(${st.goal / maxXp * 100}% * .82 + 22px)"></div></div>
     </div>
 
-    <h3 class="section-title">${icon('book')} Tiến độ theo bộ thẻ</h3>
-    <div class="card progress-list">
+    <p class="eyebrow" style="margin-top:1rem">Tiến độ theo bộ thẻ</p>
+    <div class="progress-list">
       ${DB.CATS.filter(c => c.group !== 'kana').map(c => {
         const ws = DB.words.filter(w => w.cat === c.key); if (!ws.length) return '';
         const l = ws.filter(w => Store.card(w.id)).length;
         return `<a class="prog" href="#/study/cat:${encodeURIComponent(c.key)}"><span class="prog-ic" style="--c:${c.color}">${esc(c.icon)}</span><span class="prog-name">${esc(c.label)}</span><span class="prog-bar"><i style="width:${l / ws.length * 100}%;background:${c.color}"></i></span><span class="prog-num">${l}/${ws.length}</span></a>`;
       }).join('')}
-    </div>`;
+    </div></details>`;
 
     main.querySelector('#gDone')?.addEventListener('click', () => { Store.markDone('day:' + dk + ':g'); Store.markDone('day:' + dk + ':gid'); Store.s.dailyG = g.id; Store.markDone(g.id); Store.addXP(5); UI.toast('+5 XP · ' + UI.cheer()); App.render(); });
     main.querySelector('#pDone')?.addEventListener('click', () => { Store.markDone('day:' + dk + ':p'); Store.addXP(5); UI.toast('+5 XP · ' + UI.cheer()); App.render(); });
@@ -112,19 +119,22 @@ Views.learn = {
   title: 'Học',
   render(main) {
     const { icon } = UI;
+    const kj = DB.words.filter(w => w.kanji).length;
     const tiles = [
-      ['words', 'book', 'Từ vựng', `${UI.fmt(DB.words.length)} từ · tra cứu, lọc theo cấp độ`, '#2f6fd6'],
+      ['words', 'book', 'Từ vựng N5→N1', `${UI.fmt(DB.words.filter(w => /^N[1-5]$/.test(w.cat)).length)} từ chia theo cấp độ + chủ đề`, '#2f6fd6'],
+      ['kanji', 'kanji', 'Kanji N5→N1', `${UI.fmt(kj)} chữ · âm Hán Việt, cách đọc, ví dụ`, '#c2453b'],
       ['grammar', 'grammar', 'Ngữ pháp N5→N1', `${DB.grammar.length} mẫu · giải thích + ví dụ có giọng đọc`, '#7a5cd6'],
+      ['exam', 'trophy', 'Luyện thi JLPT', 'Thi thử N5→N1 · trọng tâm N3–N2', '#d4552f'],
+      ['music', 'music', 'Học qua bài hát', `${DB.songs.length} bài dễ nghe, dễ hát · từ vựng theo bài`, '#e8833a'],
       ['phrases', 'phrase', 'Mẫu câu kaiwa', `${DB.phrases.reduce((a, s) => a + s.items.length, 0)} câu theo tình huống`, '#e04f7a'],
-      ['music', 'music', '🎵 Học qua bài hát', `${DB.songs.length} bài dễ nghe, dễ hát · từ vựng theo bài`, '#e8833a'],
       ['kaiwa', 'chat', 'Hội thoại', `${DB.dialogs.length} bài · nghe, nhập vai, shadowing`, '#1f9d6b'],
       ['shadow', 'mic', 'Shadowing', 'Nói đuổi theo giọng mẫu, ghi âm so sánh, chấm điểm', '#2f8a5c'],
       ['pron', 'ear', 'Phát âm chuẩn', 'Kana, trường âm, âm ngắt, trọng âm, luyện nói', '#e0a21b'],
-      ['quiz', 'quiz', 'Kiểm tra', 'Trắc nghiệm nghĩa, cách đọc, nghe hiểu, ngữ pháp', '#d4552f'],
+      ['quiz', 'quiz', 'Kiểm tra nhanh', 'Trắc nghiệm nghĩa, cách đọc, nghe hiểu, ngữ pháp', '#6b5cd6'],
       ['data', 'data', 'Từ của tôi', 'Thêm từ riêng, nhập CSV/JSON', '#6b7080'],
       ['update', 'refresh', 'Cập nhật dữ liệu', 'Cài gói từ vựng, ngữ pháp, kaiwa mới', '#3c8d5a'],
     ];
-    main.innerHTML = `<div class="tiles">${tiles.map(([id, ic, t, s, c]) => `<a class="tile" href="#/${id}" style="--c:${c}"><span class="tile-ic">${icon(ic)}</span><b>${t}</b><small>${s}</small></a>`).join('')}</div>`;
+    main.innerHTML = `<div class="tiles">${tiles.map(([id, ic, t, s, c]) => `<a class="tile" href="#/${id}" style="--c:${c}"><span class="tile-ic">${ic === 'kanji' ? '<b lang="ja" style="font-size:1.35rem">漢</b>' : icon(ic)}</span><b>${t}</b><small>${s}</small></a>`).join('')}</div>`;
   },
 };
 

@@ -113,7 +113,7 @@ Views.study = {
     const stage = main.querySelector('#stage'), controls = main.querySelector('#controls');
 
     const size = s => s.length > 16 ? 'xl3' : s.length > 9 ? 'xl2' : s.length > 4 ? 'xl1' : '';
-    const play = (txt) => Speech.say(txt || cur.jp);
+    const play = (txt) => Speech.say(txt || (cur.kanji ? cur.kana.replace(/・/g, '、') : cur.jp));
 
     function front(w) {
       if (dir === 'vi') return `<div class="fc-vi ${size(w.vi)}">${esc(w.vi)}</div><p class="fc-hint">Nghĩ ra tiếng Nhật rồi chạm để lật</p>`;
@@ -225,34 +225,43 @@ Views.study = {
 Views.words = {
   title: 'Từ vựng',
   back: 'learn',
-  state: { q: '', cat: '', star: false, limit: 60 },
-  render(main) {
+  state: { q: '', lv: 'N5', topic: '', limit: 60 },
+  render(main, args = []) {
     const { icon, esc, ruby, sayBtn } = UI;
     const S = this.state;
-    const cats = [...new Set(DB.words.map(w => w.cat))];
+    const TABS = ['N5', 'N4', 'N3', 'N2', 'N1', 'topic', 'star'];
+    if (TABS.includes(args[0]) && args[0] !== S.lv) { S.lv = args[0]; S.limit = 60; }
+    const topics = DB.CATS.filter(c => c.group === 'topic' && DB.words.some(w => w.cat === c.key)).map(c => c.key)
+      .concat([...new Set(DB.words.map(w => w.cat))].filter(c => DB.cat(c).group === 'custom'));
+    const inTab = (w, t = S.lv) => t === 'star' ? !!Store.s.stars[w.id] : t === 'topic' ? (S.topic ? w.cat === S.topic : topics.includes(w.cat)) : w.cat === t;
+    const cnt = t => { let n = 0, l = 0; for (const w of DB.words) if (inTab(w, t)) { n++; if (Store.card(w.id)) l++; } return [l, n]; };
+    const label = t => t === 'topic' ? 'Chủ đề' : t === 'star' ? '⭐' : t;
+    const tabHtml = TABS.map(t => { const [l, n] = cnt(t); return `<a href="#/words/${t}" class="${t === S.lv ? 'on' : ''}">${label(t)}<small>${t === 'star' ? n : l + '/' + UI.fmt(n)}</small></a>`; }).join('');
+    const lvl = /^N[1-5]$/.test(S.lv), c = lvl ? DB.cat(S.lv) : null;
     main.innerHTML = `
-      <div class="searchbar">${icon('search')}<input id="q" type="search" placeholder="Tìm: 確認 / かくにん / kiểm tra…" value="${esc(S.q)}" autocomplete="off"></div>
-      <div class="filters"><select id="cat"><option value="">Tất cả bộ thẻ (${UI.fmt(DB.words.length)})</option>${cats.map(c => `<option value="${esc(c)}" ${S.cat === c ? 'selected' : ''}>${esc(DB.cat(c).icon + ' ' + DB.cat(c).label)} (${DB.words.filter(w => w.cat === c).length})</option>`).join('')}</select>
-      <button class="btn ghost ${S.star ? 'on' : ''}" id="star">${icon('star')} Đã đánh dấu</button></div>
+      <div class="tabs scroll">${tabHtml}</div>
+      <div class="searchbar">${icon('search')}<input id="q" type="search" placeholder="Tìm trong tất cả: 確認 / かくにん / kiểm tra…" value="${esc(S.q)}" autocomplete="off"></div>
+      ${S.lv === 'topic' ? `<div class="chips wrap topic-chips"><button class="chip-btn ${!S.topic ? 'on' : ''}" data-topic="">Tất cả</button>${topics.map(t => `<button class="chip-btn ${S.topic === t ? 'on' : ''}" data-topic="${esc(t)}">${esc(DB.cat(t).icon + ' ' + DB.cat(t).short)}</button>`).join('')}</div>` : ''}
+      ${lvl ? `<div class="lv-head card" style="--c:${c.color}"><span class="lv-ic">${esc(c.icon)}</span><div><b>${esc(c.label)}</b><small>${esc(c.desc)}</small></div><a class="btn sm" href="#/study/cat:${S.lv}">${icon('cards')} Học thẻ</a></div>` : ''}
+      ${S.lv === 'topic' && S.topic ? `<p class="row-between"><span class="muted small">${esc(DB.cat(S.topic).desc || '')}</span><a class="btn sm" href="#/study/cat:${encodeURIComponent(S.topic)}">${icon('cards')} Học thẻ</a></p>` : ''}
       <div id="list" class="word-list"></div>`;
     const list = main.querySelector('#list');
     const norm = s => String(s).toLowerCase().normalize('NFKC');
     const draw = () => {
       const q = norm(S.q.trim());
-      const rows = DB.words.filter(w => (!S.cat || w.cat === S.cat) && (!S.star || Store.s.stars[w.id]) && (!q || norm(w.jp + ' ' + w.kana + ' ' + w.vi + ' ' + w.ex).includes(q)));
-      list.innerHTML = rows.slice(0, S.limit).map(w => {
-        const c = Store.card(w.id), state = !c ? '' : Store.mastered(w.id) ? '<span class="dot m" title="Thuộc lâu"></span>' : '<span class="dot l" title="Đang học"></span>';
+      const rows = DB.words.filter(w => q ? !w.kanji && DB.cat(w.cat).group !== 'kana' && norm(w.jp + ' ' + w.kana + ' ' + w.vi + ' ' + w.ex).includes(q) : inTab(w));
+      list.innerHTML = (q ? `<p class="muted small">Tìm thấy ${rows.length} từ trong tất cả các cấp độ</p>` : '') + rows.slice(0, S.limit).map(w => {
+        const cd = Store.card(w.id), state = !cd ? '' : Store.mastered(w.id) ? '<span class="dot m" title="Thuộc lâu"></span>' : '<span class="dot l" title="Đang học"></span>';
         return `<details class="word" style="--c:${DB.cat(w.cat).color}"><summary>
           <span class="w-jp" lang="ja">${ruby(w.jp, w.kana)}</span><span class="w-vi">${esc(w.vi)}</span>${state}
           ${sayBtn(w.jp, '', 'icon-btn sm')}<button class="icon-btn sm star ${Store.s.stars[w.id] ? 'on' : ''}" data-star="${esc(w.id)}" aria-label="Đánh dấu">${icon('star')}</button></summary>
           <div class="w-more">${w.kana && w.kana !== w.jp ? `<p lang="ja" class="muted">${esc(w.kana)}</p>` : ''}${w.ex ? `<p lang="ja">${esc(w.ex)} ${w.phrase ? '' : sayBtn(w.ex, '', 'icon-btn sm')}</p>` : ''}${w.tr ? `<p class="muted">${esc(w.tr)}</p>` : ''}<p>${UI.chip(w.cat)}</p></div></details>`;
-      }).join('') + (rows.length > S.limit ? `<button class="btn ghost wide" id="moreW">Xem thêm (${rows.length - S.limit})</button>` : '') || '<p class="empty-txt">Không tìm thấy từ phù hợp.</p>';
+      }).join('') + (rows.length > S.limit ? `<button class="btn ghost wide" id="moreW">Xem thêm (${rows.length - S.limit})</button>` : '') || `<p class="empty-txt">${S.lv === 'star' ? 'Chưa có từ nào được đánh dấu ⭐' : 'Không tìm thấy từ phù hợp.'}</p>`;
       list.querySelector('#moreW')?.addEventListener('click', () => { S.limit += 60; draw(); });
     };
     list.addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; e.preventDefault(); b.classList.toggle('on', Store.toggleStar(b.dataset.star)); });
+    main.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => { S.topic = b.dataset.topic; S.limit = 60; this.render(main, [S.lv]); });
     let t; main.querySelector('#q').oninput = e => { clearTimeout(t); t = setTimeout(() => { S.q = e.target.value; S.limit = 60; draw(); }, 150); };
-    main.querySelector('#cat').onchange = e => { S.cat = e.target.value; S.limit = 60; draw(); };
-    main.querySelector('#star').onclick = e => { S.star = !S.star; e.currentTarget.classList.toggle('on', S.star); draw(); };
     draw();
   },
 };

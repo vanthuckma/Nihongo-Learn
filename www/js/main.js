@@ -1,18 +1,18 @@
 'use strict';
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
-  const VERSION = '1.0.1'; // update.bat tự tăng số này
+  const VERSION = '1.0.2'; // update.bat tự tăng số này
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Hôm nay', ic: 'home' },
     { id: 'cards', label: 'Flashcard', ic: 'cards' },
     { id: 'kaiwa', label: 'Hội thoại', ic: 'chat', sub: ['shadow'] },
-    { id: 'learn', label: 'Học', ic: 'book', sub: ['words', 'grammar', 'phrases', 'pron', 'quiz', 'data', 'music', 'update'] },
+    { id: 'learn', label: 'Học', ic: 'book', sub: ['words', 'kanji', 'exam', 'grammar', 'phrases', 'pron', 'quiz', 'data', 'music', 'update'] },
     { id: 'settings', label: 'Cài đặt', ic: 'gear' },
   ];
   const SIDE = [
     ['home', 'Hôm nay', 'home'], ['cards', 'Flashcard', 'cards'], ['kaiwa', 'Hội thoại kaiwa', 'chat'], ['shadow', 'Shadowing', 'mic'], ['phrases', 'Mẫu câu', 'phrase'],
-    ['words', 'Từ vựng', 'book'], ['grammar', 'Ngữ pháp', 'grammar'], ['pron', 'Phát âm', 'ear'], ['music', 'Học qua bài hát', 'music'], ['quiz', 'Kiểm tra', 'quiz'],
+    ['words', 'Từ vựng', 'book'], ['kanji', 'Kanji', 'grammar'], ['grammar', 'Ngữ pháp', 'grammar'], ['exam', 'Luyện thi JLPT', 'trophy'], ['pron', 'Phát âm', 'ear'], ['music', 'Học qua bài hát', 'music'], ['quiz', 'Kiểm tra', 'quiz'],
     ['data', 'Từ của tôi', 'data'], ['update', 'Cập nhật dữ liệu', 'refresh'], ['settings', 'Cài đặt', 'gear'],
   ];
   let route = { name: 'home', args: [] };
@@ -71,8 +71,22 @@ const App = (() => {
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
       latest = await r.json();
-      if (latest.version && latest.version !== VERSION) { if (reg) reg.update().catch(() => { }); else banner(); }
+      if (latest.version && latest.version !== VERSION) {
+        if (reg) {
+          await reg.update().catch(() => { });
+          // Nếu máy chủ/CDN vẫn trả sw.js cũ thì không có bản chờ → vẫn báo, bấm sẽ làm mới cứng.
+          setTimeout(() => { if (!reg.installing) banner(); }, 4000);
+        } else banner();
+        return true;
+      }
     } catch { /* offline */ }
+    return false;
+  }
+  /* Làm mới cứng: gỡ service worker + xóa bộ nhớ đệm của app rồi tải lại. Tiến độ học (localStorage, nhạc của bạn) KHÔNG bị xóa. */
+  async function hardRefresh() {
+    try { for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister(); } catch { }
+    try { for (const k of await caches.keys()) if (k.startsWith('nihongo-')) await caches.delete(k); } catch { }
+    location.replace(location.pathname + '?v=' + Date.now() + location.hash);
   }
   function banner() {
     if (document.querySelector('#upd')) return;
@@ -84,7 +98,7 @@ const App = (() => {
     el.querySelector('#updGo').onclick = () => {
       el.querySelector('#updGo').disabled = true; el.querySelector('#updGo').textContent = 'Đang cập nhật…';
       if (waiting) { wantReload = true; waiting.postMessage({ type: 'SKIP_WAITING' }); setTimeout(() => location.reload(), 4000); }
-      else location.reload();
+      else hardRefresh();
     };
   }
   function whatsNew() {
@@ -113,6 +127,6 @@ const App = (() => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
     setInterval(checkVersion, 30 * 60e3);
   }
-  return { VERSION, checkVersion, go, render, refreshStats, applyTheme, boot, get route() { return route; } };
+  return { VERSION, checkVersion, hardRefresh, go, render, refreshStats, applyTheme, boot, get route() { return route; } };
 })();
 document.addEventListener('DOMContentLoaded', App.boot);

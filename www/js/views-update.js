@@ -56,6 +56,8 @@ Views.update = {
         <p>Đang dùng <b>v${App.VERSION}</b> · ${UI.fmt(n.words)} từ/thẻ · ${n.grammar} ngữ pháp · ${n.dialogs} hội thoại · ${n.phrases} mẫu câu · ${DB.songs.length} bài hát.</p>
         <p class="small muted">Khi cài từ trang web (https), app tự kiểm tra bản mới mỗi lần mở. Bấm nút dưới để kiểm tra ngay.</p>
         <button class="btn" id="chk">${icon('refresh')} Kiểm tra bản cập nhật</button> <span class="small muted" id="chkMsg"></span>
+        <p class="small muted" style="margin-top:.8rem">Nếu đã có bản mới mà app vẫn hiện bản cũ: bấm nút dưới. Tiến độ học và nhạc của bạn được giữ nguyên.</p>
+        <button class="btn ghost sm" id="hard">♻️ Tải lại bản mới nhất</button>
       </section>
       <section class="card">
         <h3>${icon('data')} Gói nội dung (từ vựng, ngữ pháp, kaiwa, mẫu câu)</h3>
@@ -112,11 +114,16 @@ Views.update = {
     };
     main.querySelectorAll('[data-tog]').forEach(c => c.onchange = () => { if (Packs.toggle(c.dataset.tog, c.checked)) { UI.toast('Đang tải lại…'); setTimeout(() => location.reload(), 400); } });
     main.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (confirm('Gỡ gói này? (Tiến độ học các thẻ vẫn được giữ nếu cài lại.)') && Packs.remove(b.dataset.rm)) location.reload(); });
+    main.querySelector('#hard').onclick = () => { UI.toast('Đang tải lại bản mới nhất…'); App.hardRefresh(); };
     main.querySelector('#chk').onclick = async () => {
       const msg = main.querySelector('#chkMsg');
       if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) { msg.textContent = 'Bản mở trực tiếp từ tệp: hãy chép thư mục www mới đè lên để cập nhật.'; return; }
       msg.textContent = 'Đang kiểm tra…';
-      try { const reg = await navigator.serviceWorker.getRegistration(); await reg?.update(); msg.textContent = reg?.installing || reg?.waiting ? 'Có bản mới — app sẽ tự tải lại.' : 'Bạn đang dùng bản mới nhất.'; }
+      try {
+        const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const v = await r.json();
+        if (v.version === App.VERSION) { msg.textContent = 'Bạn đang dùng bản mới nhất (v' + v.version + ').'; return; }
+        msg.textContent = 'Có bản mới v' + v.version + ' — đang tải…'; App.hardRefresh();
+      }
       catch { msg.textContent = 'Không kết nối được máy chủ — thử lại khi có mạng.'; }
     };
   },

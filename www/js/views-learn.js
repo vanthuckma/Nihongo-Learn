@@ -173,7 +173,7 @@ Views.quiz = {
   render(main) {
     const { esc, icon } = UI;
     const C = this.cfg;
-    const types = [['meaning', 'Nhật → Nghĩa', 'Chọn nghĩa đúng của từ'], ['reverse', 'Nghĩa → Nhật', 'Chọn từ tiếng Nhật đúng'], ['reading', 'Cách đọc', 'Chọn cách đọc kana của chữ Hán'], ['listen', 'Nghe hiểu', 'Nghe và chọn nghĩa'], ['grammar', 'Ngữ pháp', 'Chọn ý nghĩa của mẫu câu'], ['gcloze', '文法 Luyện thi', 'Điền mẫu ngữ pháp vào chỗ trống (kiểu JLPT)']];
+    const types = [['meaning', 'Nhật → Nghĩa', 'Chọn nghĩa đúng của từ'], ['reverse', 'Nghĩa → Nhật', 'Chọn từ tiếng Nhật đúng'], ['reading', 'Cách đọc', 'Chọn cách đọc kana của chữ Hán'], ['write', 'Viết Kanji', 'Nhìn cách đọc, chọn chữ Hán đúng'], ['listen', 'Nghe hiểu', 'Nghe và chọn nghĩa'], ['grammar', 'Ngữ pháp', 'Chọn ý nghĩa của mẫu câu'], ['gcloze', '文法 Luyện thi', 'Điền mẫu ngữ pháp vào chỗ trống (kiểu JLPT)']];
     const cats = [...new Set(DB.words.map(w => w.cat))];
     main.innerHTML = `<section class="card">
       <h3>Chọn kiểu kiểm tra</h3>
@@ -193,7 +193,7 @@ Views.quiz = {
     if (C.type === 'gcloze') {
       const items = this.clozeItems();
       let pool = items.filter(x => lvOK(x.g) && (C.src !== 'learned' || Store.s.done[x.g.id]));
-      if (pool.length < 4) { if (C.src === 'learned') UI.toast('Bạn chưa đánh dấu đủ mẫu ngữ pháp — đang dùng tất cả'); pool = items.filter(x => lvOK(x.g)); }
+      if (pool.length < 4) { if (C.src === 'learned' && !C.silent) UI.toast('Bạn chưa đánh dấu đủ mẫu ngữ pháp — đang dùng tất cả'); pool = items.filter(x => lvOK(x.g)); }
       if (pool.length < 4) pool = items;
       return UI.sample(pool, C.n).map(x => {
         const near = items.filter(y => y.frag !== x.frag && y.g.lv === x.g.lv), far = items.filter(y => y.frag !== x.frag);
@@ -215,14 +215,21 @@ Views.quiz = {
     let pool = DB.words.filter(w => !w.phrase || C.type !== 'reading');
     if (C.src === 'learned') pool = pool.filter(w => Store.card(w.id));
     else if (C.src !== 'all') pool = pool.filter(w => w.cat === C.src);
-    if (C.type === 'reading') pool = pool.filter(w => UI.hasKanji(w.jp) && w.kana && w.kana !== w.jp && !w.cat.startsWith('Kanji'));
-    if (pool.length < 4) { UI.toast(C.src === 'learned' ? 'Bạn chưa học đủ từ — đang dùng tất cả từ' : 'Bộ này ít từ — đang dùng tất cả từ'); pool = DB.words.filter(w => C.type !== 'reading' || (UI.hasKanji(w.jp) && w.kana && w.kana !== w.jp)); }
+    pool = pool.filter(w => !w.kanji);
+    if (C.type === 'reading' || C.type === 'write') pool = pool.filter(w => UI.hasKanji(w.jp) && w.kana && w.kana !== w.jp);
+    if (pool.length < 4) { if (!C.silent) UI.toast(C.src === 'learned' ? 'Bạn chưa học đủ từ — đang dùng tất cả từ' : 'Bộ này ít từ — đang dùng tất cả từ'); pool = DB.words.filter(w => !w.kanji && (!['reading', 'write'].includes(C.type) || (UI.hasKanji(w.jp) && w.kana && w.kana !== w.jp))); }
     return UI.sample(pool, C.n).map(w => {
       const same = DB.words.filter(x => x.id !== w.id && x.cat === w.cat && x.vi !== w.vi && x.jp !== w.jp);
-      const field = C.type === 'reverse' ? 'jp' : C.type === 'reading' ? 'kana' : 'vi';
-      const base = (same.length >= 3 ? same : DB.words.filter(x => x.id !== w.id)).filter(x => x[field] && x[field] !== w[field] && (C.type !== 'reading' || x.kana !== x.jp));
-      const opts = UI.shuffle([w[field], ...[...new Set(UI.sample(base, 6).map(x => x[field]))].slice(0, 3)]);
-      const prompt = C.type === 'reverse' ? `<p class="q-vi">${UI.esc(w.vi)}</p>` : C.type === 'listen' ? `<button class="listen-btn" data-say="${UI.esc(w.jp)}">${UI.icon('vol')}</button>` : `<p class="q-jp" lang="ja">${UI.esc(w.jp)}</p>`;
+      const field = ['reverse', 'write'].includes(C.type) ? 'jp' : C.type === 'reading' ? 'kana' : 'vi';
+      const base = (same.length >= 3 ? same : DB.words.filter(x => x.id !== w.id)).filter(x => x[field] && x[field] !== w[field] && (C.type !== 'reading' || x.kana !== x.jp) && (C.type !== 'write' || UI.hasKanji(x.jp)));
+      let src = base;
+      if (C.type === 'write') { // đáp án nhiễu có chung chữ Hán → giống đề 表記 thật
+        const chars = [...w.jp].filter(ch => UI.hasKanji(ch));
+        const sim = DB.words.filter(x => x.id !== w.id && !x.kanji && x.jp !== w.jp && UI.hasKanji(x.jp) && [...x.jp].some(ch => chars.includes(ch)) && Math.abs(x.jp.length - w.jp.length) <= 1);
+        if (new Set(sim.map(x => x.jp)).size >= 3) src = sim;
+      }
+      const opts = UI.shuffle([w[field], ...[...new Set(UI.sample(src, 8).map(x => x[field]))].filter(v => v !== w[field]).slice(0, 3)]);
+      const prompt = C.type === 'write' ? `<p class="eyebrow">Chọn cách viết bằng chữ Hán</p><p class="q-jp" lang="ja">${UI.esc(w.kana)}</p><p class="muted small">${UI.esc(w.vi)}</p>` : C.type === 'reading' ? `<p class="eyebrow">Chọn cách đọc đúng</p><p class="q-jp" lang="ja">${UI.esc(w.jp)}</p>` : C.type === 'reverse' ? `<p class="q-vi">${UI.esc(w.vi)}</p>` : C.type === 'listen' ? `<button class="listen-btn" data-say="${UI.esc(w.jp)}">${UI.icon('vol')}</button>` : `<p class="q-jp" lang="ja">${UI.esc(w.jp)}</p>`;
       return { prompt, say: w.jp, answer: w[field], opts, id: w.id, w };
     });
   },
@@ -241,24 +248,33 @@ Views.quiz = {
     }
     return (this._cloze = out);
   },
-  run(main) {
+  run(main, opt = {}) {
     const { esc, icon, ruby } = UI;
-    const qs = this.questions(); let i = 0, ok = 0; const wrong = [];
+    const qs = opt.qs || this.questions(); let i = 0, ok = 0; const wrong = [], log = [];
+    const qType = q => q.type || this.cfg.type;
+    const t0 = Date.now(); let timer = null, ended = false;
+    if (opt.timeLimit) timer = setInterval(() => {
+      if (!main.querySelector('.quiz-card')) { clearInterval(timer); return; } // đã rời trang
+      const left = Math.max(0, opt.timeLimit - Math.floor((Date.now() - t0) / 1000)), el = main.querySelector('#timer');
+      if (el) { el.textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); el.classList.toggle('low', left < 120); }
+      if (!left) { UI.toast('Hết giờ!'); for (let j = log.length; j < qs.length; j++) log.push({ q: qs[j], right: false, pick: null }); done(); }
+    }, 1000);
     const xp0 = Store.today().xp;
     const step = () => {
       const q = qs[i];
-      main.innerHTML = `<div class="study-top"><div class="progress"><i style="width:${i / qs.length * 100}%"></i></div><span class="muted small">${i + 1}/${qs.length}</span></div>
-        <section class="card quiz-card">${q.prompt}<div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}" ${['reverse', 'reading', 'gcloze'].includes(this.cfg.type) ? 'lang="ja"' : ''}><span class="key">${k + 1}</span>${esc(o)}</button>`).join('')}</div><div id="fb"></div></section>`;
-      if (this.cfg.type === 'listen') setTimeout(() => Speech.say(q.say), 150);
+      main.innerHTML = `<div class="study-top"><div class="progress"><i style="width:${i / qs.length * 100}%"></i></div><span class="muted small">${q.sec ? `<span lang="ja">${esc(q.sec.jp)}</span> · ` : ''}${i + 1}/${qs.length}</span>${opt.timeLimit ? '<span class="timer" id="timer"></span>' : ''}</div>
+        <section class="card quiz-card">${q.prompt}<div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}" ${['reverse', 'reading', 'gcloze', 'write'].includes(qType(q)) ? 'lang="ja"' : ''}><span class="key">${k + 1}</span>${esc(o)}</button>`).join('')}</div><div id="fb"></div></section>`;
+      if (qType(q) === 'listen') setTimeout(() => Speech.say(q.say), 150);
       const choose = k => {
         if (main.querySelector('.opt.locked')) return;
         const right = q.opts[k] === q.answer;
         main.querySelectorAll('.opt').forEach((b, j) => { b.classList.add('locked'); if (q.opts[j] === q.answer) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+        log.push({ q, right, pick: q.opts[k] });
         Store.s.quiz.total++; if (right) { ok++; Store.s.quiz.ok++; Store.addXP(3, 'quiz'); } else { wrong.push(q); Store.addXP(0, 'quiz'); }
         App.refreshStats();
         const w = q.w;
         main.querySelector('#fb').innerHTML = `<div class="feedback ${right ? 'good' : 'bad'}"><b>${right ? '⭕ 正解！ Chính xác' : '❌ Chưa đúng'}</b>${w ? `<p><span lang="ja">${ruby(w.jp, w.kana)}</span> — ${esc(w.vi)}</p>` : q.fb || `<p>${esc(q.answer)}</p>`}<button class="btn" id="nx">${i + 1 < qs.length ? 'Câu tiếp' : 'Xem kết quả'} ${icon('next')}</button></div>`;
-        if (q.say && this.cfg.type !== 'listen') Speech.say(q.say);
+        if (q.say && qType(q) !== 'listen') Speech.say(q.say);
         main.querySelector('#nx').onclick = () => { i++; i < qs.length ? step() : done(); };
         main.querySelector('#nx').focus();
       };
@@ -267,7 +283,9 @@ Views.quiz = {
       main.focus();
     };
     const done = () => {
+      if (ended) return; ended = true; clearInterval(timer);
       main.onkeydown = null;
+      if (opt.onDone) return opt.onDone(log.filter(r => r.right).length, qs.length, log);
       const pct = Math.round(ok / qs.length * 100);
       if (pct >= 80) UI.confetti();
       main.innerHTML = `<section class="card finish"><div class="big-emoji">${pct === 100 ? '💯' : pct >= 80 ? '🏆' : pct >= 50 ? '🌸' : '💪'}</div><h2>${ok}/${qs.length} câu đúng</h2><p>+${Store.today().xp - xp0} XP · ${pct >= 80 ? UI.cheer() : 'Ôn lại các câu sai rồi thử lần nữa nhé!'}</p>

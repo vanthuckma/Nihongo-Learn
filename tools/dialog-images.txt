@@ -1,0 +1,12 @@
+d0 https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/vZwyqqlTvmMyPmppKm0hx/aUawPMmAzNlEZh_Ac81OV.jpg
+d6 https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/WvwvnW68ua2lM17Yahtuj/e6yhW6WWtPphGROB_kz6j.jpg
+d8 https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/0bR0mDwymGkvDhfIdnVko/G3OWzvb_eHhoR2xM-mwVU.jpg
+d9 https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/AGPyo8fYk1pDNbR1Iq2ap/U1DbYKDUjFN5jbzx0_EEt.jpg
+k6-sensor https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/xkOcuqSNyiHCyZInFqrF3/ytdmC-YWjTRJyfpVy5xSp.jpg
+k6-progress https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/S0jNoAdcybPBQZjoApn4P/CeOdDdXkMchdx-2umhScn.jpg
+k6-spec https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/ARw7v6lcDInbN3UQdx0o0/PsqEooK-gulrHtCy4d9X3.jpg
+k6-review https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/FIH45RVxueHAS2423y3NT/dlFmm1-e36HSppbKXVdjx.jpg
+k61-plc-change https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/qc7PGHWohMuFVTwH5y2Nj/RF-Ro1JvKq2sej-Pdff7O.jpg
+k61-alarm https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/8hWo4SkUyEPCHnCKidNIB/m5PpwIanbZBikmmOszkvN.jpg
+k61-standup https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/jrlKc5ihJDTyOSfVqMwHA/q4ezCQi64S2Y9QQtDihXz.jpg
+k61-incident https://cdn.gamma.app/fnbaubtic1dtf6y/design-anything/sMa6F7c7HEWoj73U9BI9e/2LQTIsTsiuXPcNnvHsqPA.jpg

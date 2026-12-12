@@ -9,8 +9,8 @@
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --bg: #111713; --bg2: #17201a; --surface: #1c2620; --surface2: #222e27; --ink: #ecf3ee; --ink2: #c8d6cc; --muted: #93a598; --line: #2c3a31;
-  --primary: #6fcf98; --primary-dark: #3f9e6a; --primary-ink: #0d1f15; --primary-soft: #21382b; --accent: #ffad7a; --accent-soft: #3a2a20; --gold: #ffc56b; --good: #5fd497; --bad: #ff7b70; --easy: #5cc3dc;
+  --bg: #1c2520; --bg2: #232e27; --surface: #29352d; --surface2: #303e35; --ink: #eef5f0; --ink2: #d2ded6; --muted: #a6b7ab; --line: #3d5043;
+  --primary: #6fcf98; --primary-dark: #8fdcb0; --primary-ink: #0d1f15; --primary-soft: #2a4434; --accent: #ffad7a; --accent-soft: #3a2a20; --gold: #ffc56b; --good: #5fd497; --bad: #ff7b70; --easy: #5cc3dc;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25); color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -531,7 +531,7 @@ pre.code { background: var(--bg2); border-radius: 12px; padding: 12px; overflow:
 .welcome .flags{font-size:2rem;margin:.2rem 0 .4rem}.welcome .flags .flag-heart{font-size:1.2rem}
 [data-theme="dark"] .view-home .hero{background:url(../images/hero-deco.png) right bottom/auto 100% no-repeat,linear-gradient(120deg,#1d2d22,#22342a);border-color:var(--line)}
 [data-theme="dark"] .view-home .hero h2{color:var(--primary)}[data-theme="dark"] .view-home .hero-ring{background:rgba(0,0,0,.25)}
-[data-theme="dark"] .schip,[data-theme="dark"] .quick a.y{background:#2c2818;border-color:#4a4122}[data-theme="dark"] .quick a.g{background:#1f3326;border-color:#2c4a35}
+[data-theme="dark"] .schip,[data-theme="dark"] .quick a.y{background:#332f1f;border-color:#5a4f2c}[data-theme="dark"] .quick a.g{background:#24392b;border-color:#36573f}
 [data-theme="dark"] .quick a .q-ic{background:rgba(255,255,255,.08)}
 [data-theme="dark"] .welcome-logo{background:#fff;padding:4px}
 .view-home .hero{background:url(../images/hero-deco.png) right bottom/58% auto no-repeat,linear-gradient(120deg,#e7f4e4 0%,#f4faef 55%,#fff7df 100%)}
@@ -558,3 +558,10 @@ body[data-view="home"] #topbar .top-search,body[data-view="home"] #topbar .stat.
 .dlg-head{flex-wrap:wrap}
 .dlg-art.big{width:100%;height:auto;aspect-ratio:16/9;max-height:300px;border-radius:16px}
 @media (max-width:480px){.dlg-art{width:118px;height:84px}}
+
+/* Giao diện tối: chữ màu theo chủ đề sáng hơn cho dễ đọc */
+[data-theme="dark"] .dlg-meta{color:color-mix(in srgb,var(--c) 55%,#fff);filter:none}
+[data-theme="dark"] .fc-mean{color:color-mix(in srgb,var(--c) 60%,#fff);filter:none}
+[data-theme="dark"] .tile-ic,[data-theme="dark"] .deck-ic,[data-theme="dark"] .jl-lv,[data-theme="dark"] .prog-ic,[data-theme="dark"] .quick .q-ic{color:color-mix(in srgb,var(--c) 65%,#fff);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.about-vi{margin:.3rem 0 0;font-size:.98rem}
+.about-slogan{margin:.1rem 0 .6rem;line-height:1.55}

@@ -127,8 +127,9 @@ ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu
       <section class="card about">
         <div class="about-head"><img src="icons/logo-128.png" alt="" width="56" height="56"><div><b class="wordmark">Nihongo <i>Pro</i></b><small lang="ja">日本語プロ</small></div></div>
         <p class="about-quote" lang="ja">学ぶ楽しさ、広がる未来。</p>
-        <p class="small muted">Niềm vui học tập, mở rộng tương lai — học tiếng Nhật mỗi ngày cho cuộc sống và công việc ở Nhật.</p>
-        <p id="ver" class="small"><b>Phiên bản ${App.VERSION}</b>${st.admin ? ` <span class="muted">· bản dựng ${App.BUILD}</span>` : ''}</p>
+        <p class="about-vi"><b>Học tiếng Nhật, mở rộng tương lai.</b></p>
+        <p class="small muted about-slogan">Mỗi ngày một bước nhỏ,<br>thêm tự tin trong cuộc sống và công việc.</p>
+        <p id="ver" class="small"><b>Version ${App.VERSION}</b>${st.admin ? ` <span class="muted">· bản dựng ${App.BUILD}</span>` : ''}</p>
         <details class="credits"><summary class="small muted">Nguồn dữ liệu & giấy phép</summary><p class="small muted">Từ vựng JLPT: Jonathan Waller (<a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">tanos.co.uk</a>, CC BY) qua <a href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a>. Kanji: <a href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a> (MIT), KANJIDIC2 – <a href="https://www.edrdg.org/" target="_blank" rel="noopener">EDRDG</a> (CC BY-SA); âm Hán Việt tham khảo <a href="https://github.com/trungnt2910/KanjiDictVN" target="_blank" rel="noopener">KanjiDictVN</a>. Phông chữ Be Vietnam Pro (OFL). Nghĩa tiếng Việt do app biên soạn; lời bài hát chỉ có ở bài thuộc phạm vi công cộng.</p></details>
       </section>`;
     const on = (id, ev, fn) => main.querySelector('#' + id).addEventListener(ev, fn);

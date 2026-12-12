@@ -73,7 +73,7 @@ Views.cards = {
           <p class="muted">Thuật toán lặp lại ngắt quãng: thẻ khó gặp lại sớm, thẻ dễ giãn dần 1 → 3 → 7 → 20 ngày…</p></div>
         <div class="row"><a class="btn lg" href="#/study/today">${icon('play')} Bắt đầu</a>${starN ? `<a class="btn ghost" href="#/study/stars">${icon('star')} Đã đánh dấu (${starN})</a>` : ''}${hardN ? `<a class="btn ghost" href="#/study/hard">🧠 Từ hay quên (${hardN})</a>` : ''}<a class="btn ghost" href="#/study/free:all">${icon('shuffle')} Ngẫu nhiên</a></div>
       </section>
-      <div class="seg" role="radiogroup" aria-label="Kiểu thẻ">${[['jp', '日 → Việt'], ['vi', 'Việt → 日'], ['listen', '🔊 Nghe → Nghĩa']].map(([v, l]) => `<button role="radio" aria-checked="${st.direction === v}" class="${st.direction === v ? 'on' : ''}" data-dir="${v}">${l}</button>`).join('')}</div>
+      <div class="seg" role="radiogroup" aria-label="Kiểu thẻ">${[['jp', 'Nhật → Việt'], ['vi', 'Việt → Nhật'], ['listen', '🔊 Nghe → Nghĩa']].map(([v, l]) => `<button role="radio" aria-checked="${st.direction === v}" class="${st.direction === v ? 'on' : ''}" data-dir="${v}">${l}</button>`).join('')}</div>
       <p class="muted small">Đánh dấu “Trọng tâm” cho bộ thẻ bạn muốn lấy từ mới mỗi ngày.</p>
       ${groups.map(([g, t]) => { const cs = g === 'custom' ? customCats : DB.CATS.filter(c => c.group === g); const body = cs.map(deck).join(''); return body ? `<h3 class="section-title">${t}</h3><div class="decks">${body}</div>` : ''; }).join('')}`;
     main.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => { st.direction = b.dataset.dir; Store.save(); App.render(); });

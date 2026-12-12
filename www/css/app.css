@@ -420,3 +420,15 @@ pre.code { background: var(--bg2); border-radius: 12px; padding: 12px; overflow:
 .my-media textarea { width: 100%; min-height: 140px; font: 1rem/1.6 var(--jp); padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--ink); }
 .song .mine { font-size: .9rem; }
 .my-media select { width: auto; } .my-media .row { align-items: center; }
+
+/* Cờ chào mừng & bài hát hôm nay & quản trị */
+.welcome .flags{display:flex;justify-content:center;align-items:center;gap:.6rem;font-size:3.2rem;line-height:1;margin:.2rem 0 .6rem}
+.welcome .flags .flag-heart{font-size:1.8rem}
+.welcome h2{text-align:center}.welcome h2+p[lang=ja]{text-align:center;margin-top:-.3rem}
+.song-day{display:flex;align-items:center;gap:.9rem;text-decoration:none;color:inherit;margin-top:1rem;border-left:4px solid #e8833a}
+.song-day-ic{font-size:2rem;width:3rem;height:3rem;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,#e8833a 16%,transparent);flex:none}
+.song-day-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.song-day-body b{font-size:1.15rem}.song-day-body small{color:var(--muted)}
+.song-all{text-align:right;margin:.4rem .2rem 0;font-size:.92rem}
+.admin-tag{font-size:.7rem;background:#e8833a;color:#fff;border-radius:99px;padding:.1rem .5rem;vertical-align:middle;margin-left:.3rem}
+#ver{cursor:default;user-select:none;-webkit-user-select:none}

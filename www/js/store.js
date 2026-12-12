@@ -3,7 +3,7 @@
 const Store = (() => {
   const KEY = 'nihongo-v6', OLD = 'nihongo-v1', CUSTOM = 'nihongo-custom-v1', PACKS = 'nihongo-packs-v1';
   const MIN = 6e4, DAY = 864e5;
-  const DEFAULTS = { goal: 50, newPerDay: 10, rate: 0.95, voiceA: '', voiceB: '', theme: 'auto', furigana: true, autoplay: true, direction: 'jp', name: '', fontScale: 1 };
+  const DEFAULTS = { goal: 50, newPerDay: 10, rate: 0.95, voiceA: '', voiceB: '', theme: 'auto', furigana: true, autoplay: true, direction: 'jp', name: '', fontScale: 1, admin: false };
   let s;
 
   const dayKey = (d = new Date()) => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };

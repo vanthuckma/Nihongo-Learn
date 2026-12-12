@@ -1,7 +1,7 @@
 'use strict';
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
-  const VERSION = '1.0.0'; // update.bat tự tăng số này
+  const VERSION = '1.0.1'; // update.bat tự tăng số này
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Hôm nay', ic: 'home' },
@@ -12,7 +12,7 @@ const App = (() => {
   ];
   const SIDE = [
     ['home', 'Hôm nay', 'home'], ['cards', 'Flashcard', 'cards'], ['kaiwa', 'Hội thoại kaiwa', 'chat'], ['shadow', 'Shadowing', 'mic'], ['phrases', 'Mẫu câu', 'phrase'],
-    ['words', 'Từ vựng', 'book'], ['grammar', 'Ngữ pháp', 'grammar'], ['pron', 'Phát âm', 'ear'], ['music', 'Nhạc tiếng Nhật', 'music'], ['quiz', 'Kiểm tra', 'quiz'],
+    ['words', 'Từ vựng', 'book'], ['grammar', 'Ngữ pháp', 'grammar'], ['pron', 'Phát âm', 'ear'], ['music', 'Học qua bài hát', 'music'], ['quiz', 'Kiểm tra', 'quiz'],
     ['data', 'Từ của tôi', 'data'], ['update', 'Cập nhật dữ liệu', 'refresh'], ['settings', 'Cài đặt', 'gear'],
   ];
   let route = { name: 'home', args: [] };

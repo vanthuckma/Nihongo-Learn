@@ -1,5 +1,5 @@
 /* Service worker: lưu toàn bộ app để dùng offline. VERSION do update.bat tự tăng mỗi lần cập nhật. */
-const VERSION = 'nihongo-1.0.0';
+const VERSION = 'nihongo-1.0.1';
 const FILES = [
   './', './index.html', './manifest.json', './version.json', './css/app.css',
   './js/data.js', './js/store.js', './js/speech.js', './js/ui.js', './js/views-home.js', './js/views-cards.js',

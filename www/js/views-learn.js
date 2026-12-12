@@ -173,7 +173,7 @@ Views.quiz = {
   render(main) {
     const { esc, icon } = UI;
     const C = this.cfg;
-    const types = [['meaning', '日 → Nghĩa', 'Chọn nghĩa đúng của từ'], ['reverse', 'Nghĩa → 日', 'Chọn từ tiếng Nhật đúng'], ['reading', 'Cách đọc', 'Chọn cách đọc kana của chữ Hán'], ['listen', 'Nghe hiểu', 'Nghe và chọn nghĩa'], ['grammar', 'Ngữ pháp', 'Chọn ý nghĩa của mẫu câu'], ['gcloze', '文法 Luyện thi', 'Điền mẫu ngữ pháp vào chỗ trống (kiểu JLPT)']];
+    const types = [['meaning', 'Nhật → Nghĩa', 'Chọn nghĩa đúng của từ'], ['reverse', 'Nghĩa → Nhật', 'Chọn từ tiếng Nhật đúng'], ['reading', 'Cách đọc', 'Chọn cách đọc kana của chữ Hán'], ['listen', 'Nghe hiểu', 'Nghe và chọn nghĩa'], ['grammar', 'Ngữ pháp', 'Chọn ý nghĩa của mẫu câu'], ['gcloze', '文法 Luyện thi', 'Điền mẫu ngữ pháp vào chỗ trống (kiểu JLPT)']];
     const cats = [...new Set(DB.words.map(w => w.cat))];
     main.innerHTML = `<section class="card">
       <h3>Chọn kiểu kiểm tra</h3>

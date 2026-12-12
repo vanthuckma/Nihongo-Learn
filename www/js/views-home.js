@@ -19,6 +19,7 @@ Views.home = {
     const g = Store.s.done['day:' + dk + ':g'] && Store.s.done['day:' + dk + ':gid'] ? (gAll.find(x => x.id === Store.s.dailyG) || gAll[0]) : (gAll.find(x => !Store.s.done[x.id]) || ofDay(gAll));
     const dlg = ofDay(DB.dialogs, 3);
     const phr = ofDay(DB.words.filter(w => w.phrase), 7);
+    const song = DB.songs.length ? (DB.songs.find(x => !Store.s.done[x.id] && x.kind === 'doyo' && (seed + x.id.length) % 3 === 0) || ofDay(DB.songs, 11)) : null;
     const gDone = Store.s.done['day:' + dk + ':g'], pDone = Store.s.done['day:' + dk + ':p'];
     const learned = DB.words.filter(w => Store.card(w.id)).length, mastered = DB.words.filter(w => Store.mastered(w.id)).length;
     const qz = Store.s.quiz, acc = qz.total ? Math.round(qz.ok / qz.total * 100) : 0;
@@ -63,6 +64,12 @@ Views.home = {
         <button class="btn ${gDone ? 'ghost' : ''}" id="gDone" ${gDone ? 'disabled' : ''}>${gDone ? '✓ Đã hiểu' : 'Đã hiểu (+5 XP)'}</button>
       </section>
     </div>
+
+    ${song ? `<a class="card song-day" href="#/music/${esc(song.id)}">
+      <span class="song-day-ic">🎵</span>
+      <span class="song-day-body"><span class="eyebrow">Học tiếng Nhật qua bài hát</span><b lang="ja">${esc(song.t)}</b><small>${esc(song.a)} · ${song.lyrics ? 'có lời + dịch' : 'từ vựng theo bài'} · ${DB.songs.filter(x => Store.s.done[x.id]).length}/${DB.songs.length} bài đã học</small></span>
+      <span class="btn sm">Nghe</span></a>
+    <p class="song-all"><a href="#/music">${icon('music')} Xem tất cả ${DB.songs.length} bài hát →</a></p>` : ''}
 
     <h3 class="section-title">${icon('target')} Tiến độ JLPT</h3>
     <div class="card jlpt">${['N5', 'N4', 'N3', 'N2', 'N1'].map(L => {
@@ -109,11 +116,11 @@ Views.learn = {
       ['words', 'book', 'Từ vựng', `${UI.fmt(DB.words.length)} từ · tra cứu, lọc theo cấp độ`, '#2f6fd6'],
       ['grammar', 'grammar', 'Ngữ pháp N5→N1', `${DB.grammar.length} mẫu · giải thích + ví dụ có giọng đọc`, '#7a5cd6'],
       ['phrases', 'phrase', 'Mẫu câu kaiwa', `${DB.phrases.reduce((a, s) => a + s.items.length, 0)} câu theo tình huống`, '#e04f7a'],
+      ['music', 'music', '🎵 Học qua bài hát', `${DB.songs.length} bài dễ nghe, dễ hát · từ vựng theo bài`, '#e8833a'],
       ['kaiwa', 'chat', 'Hội thoại', `${DB.dialogs.length} bài · nghe, nhập vai, shadowing`, '#1f9d6b'],
       ['shadow', 'mic', 'Shadowing', 'Nói đuổi theo giọng mẫu, ghi âm so sánh, chấm điểm', '#2f8a5c'],
       ['pron', 'ear', 'Phát âm chuẩn', 'Kana, trường âm, âm ngắt, trọng âm, luyện nói', '#e0a21b'],
       ['quiz', 'quiz', 'Kiểm tra', 'Trắc nghiệm nghĩa, cách đọc, nghe hiểu, ngữ pháp', '#d4552f'],
-      ['music', 'music', 'Nhạc tiếng Nhật', `${DB.songs.length} bài dễ nghe, dễ hát · từ vựng theo bài`, '#e8833a'],
       ['data', 'data', 'Từ của tôi', 'Thêm từ riêng, nhập CSV/JSON', '#6b7080'],
       ['update', 'refresh', 'Cập nhật dữ liệu', 'Cài gói từ vựng, ngữ pháp, kaiwa mới', '#3c8d5a'],
     ];
@@ -133,9 +140,9 @@ Views.welcome = {
     const sel = { lv: 'N5', t: 10, f: new Set(['Đời sống']) };
     const draw = () => {
       main.innerHTML = `<section class="card welcome">
-        <div class="big-emoji">🇯🇵</div><h2>Chào mừng đến Nihongo Pro!</h2>
+        <div class="flags" aria-label="Việt Nam và Nhật Bản"><span>🇻🇳</span><span class="flag-heart">🤝</span><span>🇯🇵</span></div><h2>Chào mừng đến Nihongo Pro!</h2><p class="muted small" lang="ja">ようこそ！ · Cùng học tiếng Nhật mỗi ngày</p>
         <p class="muted">Trả lời 3 câu hỏi để app chọn bài phù hợp với bạn. Có thể đổi lại trong Cài đặt.</p>
-        <label class="field">Tên của bạn (để chào bằng tiếng Nhật)<input id="nm" value="${esc(st.name || '')}" placeholder="Ví dụ: Hải" maxlength="20"></label>
+        <label class="field">Tên của bạn (để chào bằng tiếng Nhật)<input id="nm" value="${esc(st.name || '')}" placeholder="Ví dụ: Minn" maxlength="20"></label>
         <h3>1. Trình độ hiện tại</h3>
         <div class="choice-grid">${levels.map(([v, l, d]) => `<button class="choice ${sel.lv === v ? 'on' : ''}" data-lv="${v}"><b>${l}</b><small>${d}</small></button>`).join('')}</div>
         <h3>2. Mỗi ngày học bao lâu?</h3>

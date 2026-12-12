@@ -2,7 +2,7 @@
 var V6_DIALOGS = [
 { id: 'k6-first-day', title: 'Ngày đầu đi làm', jp: '初出勤の自己紹介', cat: 'Văn phòng & khách hàng', level: 'N5–N4', roles: { A: 'Trưởng nhóm', B: 'Nhân viên mới' }, note: 'Giới thiệu bản thân ngắn gọn: tên → đến từ đâu → kinh nghiệm → よろしくお願いします.', lines: `
 A|皆さん、おはようございます。今日から新しい仲間が入ります。|Chào mọi người. Từ hôm nay có thành viên mới.
-B|おはようございます。はじめまして。グエン・ヴァン・ハイと申します。|Chào buổi sáng. Rất hân hạnh. Tôi tên là Nguyễn Văn Hải.
+B|おはようございます。はじめまして。ミンと申します。|Chào buổi sáng. Rất hân hạnh. Tôi tên là Minn.
 B|ベトナムのハノイから参りました。|Tôi đến từ Hà Nội, Việt Nam.
 B|ベトナムでは3年間、工場の設備保全の仕事をしていました。|Ở Việt Nam tôi làm bảo trì thiết bị nhà máy 3 năm.
 B|日本語はまだ勉強中ですが、一生懸命頑張ります。|Tiếng Nhật tôi vẫn đang học, nhưng tôi sẽ cố gắng hết sức.

@@ -98,7 +98,7 @@ Views.settings = {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     main.innerHTML = `
       <section class="card"><h3>${icon('target')} Mục tiêu học</h3>
-        <label class="field">Tên của bạn (để chào)<input id="name" maxlength="20" value="${esc(st.name)}" placeholder="VD: Hải"></label>
+        <label class="field">Tên của bạn (để chào)<input id="name" maxlength="20" value="${esc(st.name)}" placeholder="VD: Minn"></label>
         <label class="field">Mục tiêu XP mỗi ngày ${sel('goal', [20, 50, 100, 150, 250], st.goal, v => `${v} XP · ${({ 20: 'nhẹ nhàng ~5 phút', 50: 'đều đặn ~10–15 phút', 100: 'chăm chỉ ~25 phút', 150: 'nghiêm túc ~40 phút', 250: 'luyện thi ~1 giờ' })[v]}`)}</label>
         <label class="field">Số từ mới mỗi ngày ${sel('npd', [5, 10, 15, 20, 30, 50], st.newPerDay, v => v + ' từ')}</label>
       </section>
@@ -115,17 +115,17 @@ Views.settings = {
         <details ${ios ? 'open' : ''}><summary><b>iPhone / iPad (Safari)</b></summary><ol><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> (Add to Home Screen) → Thêm.</li><li>Mở app từ biểu tượng 日 trên màn hình chính — chạy toàn màn hình và dùng được khi không có mạng.</li></ol></details>
         <details ${!ios ? 'open' : ''}><summary><b>Máy tính (Chrome / Edge)</b></summary><p>Bấm biểu tượng <b>Cài đặt ứng dụng</b> ở cuối thanh địa chỉ (hoặc menu ⋮ → Cài đặt Nihongo Pro). App sẽ có cửa sổ riêng như phần mềm.</p></details>
         <details><summary><b>Android</b></summary><p>Chrome → menu ⋮ → <b>Thêm vào màn hình chính / Cài đặt ứng dụng</b>.</p></details>
-        <p class="muted small">Tiến độ lưu riêng trên từng thiết bị. Dùng Sao lưu → Khôi phục để chuyển tiến độ giữa PC và iPhone.</p>
+        <p class="muted small">Tiến độ học được lưu riêng trên từng thiết bị.</p>
       </section>
-      <section class="card"><h3>${icon('data')} Sao lưu & khôi phục</h3>
+${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu & khôi phục <span class="admin-tag">Quản trị</span></h3>
         <p class="muted small">Đã học ${DB.words.filter(w => Store.card(w.id)).length} thẻ · ${Store.totalXP()} XP · ${Custom.list.length} từ cá nhân.</p>
         <div class="row"><button class="btn" id="exp">Xuất tệp sao lưu</button><label class="btn ghost file">Khôi phục từ tệp<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
         <p><a href="#/data">${icon('data')} Quản lý “Từ của tôi” (thêm từ, nhập CSV)</a></p>
         <p><a href="#/update">${icon('refresh')} Cập nhật dữ liệu (gói từ vựng, ngữ pháp, kaiwa) · kiểm tra bản mới</a></p>
-        <button class="btn danger sm" id="reset">Xóa toàn bộ tiến độ</button>
-      </section>
+        <div class="row"><button class="btn danger sm" id="reset">Xóa toàn bộ tiến độ</button><button class="btn ghost sm" id="adminOff">🔒 Tắt chế độ quản trị</button></div>
+      </section>` : ''}
       <section class="card about"><h3>Giới thiệu</h3>
-        <p><b>Nihongo Pro ${App.VERSION}</b> — ${UI.fmt(DB.words.length)} thẻ từ vựng/mẫu câu, ${DB.grammar.length} mẫu ngữ pháp, ${DB.dialogs.length} bài hội thoại, ${DB.songs.length} bài hát.</p>
+        <p id="ver"><b>Nihongo Pro ${App.VERSION}</b> — ${UI.fmt(DB.words.length)} thẻ từ vựng/mẫu câu, ${DB.grammar.length} mẫu ngữ pháp, ${DB.dialogs.length} bài hội thoại, ${DB.songs.length} bài hát.</p>
         <p class="muted small">Nội dung do nhóm biên soạn để tự học, tham khảo danh mục JLPT phổ biến và thực tế công việc ở Nhật; không phải danh sách chính thức của JLPT. Giọng đọc do hệ điều hành cung cấp.</p>
         <p class="muted small">Danh sách từ vựng JLPT N5–N2 bổ sung dựa trên JLPT vocabulary lists của Jonathan Waller (<a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">tanos.co.uk</a>, giấy phép CC BY) qua dự án <a href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a>; nghĩa tiếng Việt do app biên soạn. Lời bài hát chỉ có ở các bài đồng dao đã thuộc phạm vi công cộng; bài hát phổ biến thuộc bản quyền của tác giả.</p>
       </section>`;
@@ -137,6 +137,15 @@ Views.settings = {
     on('furi', 'change', e => { st.furigana = e.target.checked; Store.save(); });
     on('theme', 'change', e => { st.theme = e.target.value; Store.save(); App.applyTheme(); });
     on('fs', 'change', e => { st.fontScale = +e.target.value; Store.save(); App.applyTheme(); });
+    let taps = 0, tapT = 0;
+    on('ver', 'click', () => {
+      if (st.admin) return;
+      taps = Date.now() - tapT < 1500 ? taps + 1 : 1; tapT = Date.now();
+      if (taps >= 7) { st.admin = true; Store.save(); UI.toast('🔓 Đã bật chế độ quản trị'); App.render(); }
+      else if (taps >= 4) UI.toast(`Chạm thêm ${7 - taps} lần nữa…`, 900);
+    });
+    if (!st.admin) return VoiceSettings.mount(main.querySelector('#voice'));
+    on('adminOff', 'click', () => { st.admin = false; Store.save(); UI.toast('🔒 Đã ẩn mục quản trị'); App.render(); });
     on('exp', 'click', () => { download(`nihongo-pro-backup-${Store.dayKey()}.json`, Store.exportAll(), 'application/json'); Store.s.lastBackup = Date.now(); Store.save(); });
     on('imp', 'change', async e => {
       const f = e.target.files[0]; if (!f) return;

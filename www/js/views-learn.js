@@ -18,8 +18,8 @@ Views.grammar = {
       <div id="glist" class="glist"></div>`;
     const list = main.querySelector('#glist');
     const draw = () => {
-      const q = this.q.trim().toLowerCase();
-      const items = DB.grammar.filter(g => q ? (g.p + g.m + g.n + g.f).toLowerCase().includes(q) : g.lv === lv);
+      const q = this.q.trim(), hit = UI.matcher(q);
+      const items = DB.grammar.filter(g => q ? hit(g.p, g.m, g.n, g.f) : g.lv === lv);
       list.innerHTML = items.map((g, i) => `<details class="gcard ${Store.s.done[g.id] ? 'done' : ''}" id="${g.id}" ${g.id === focusId ? 'open' : ''}>
         <summary><span class="gnum">${q ? esc(g.lv) : i + 1}</span><span class="gp" lang="ja">${esc(g.p)}</span><span class="gm">${esc(g.m)}</span>${Store.s.done[g.id] ? `<span class="gok">${icon('check')}</span>` : ''}</summary>
         <div class="gbody">
@@ -156,7 +156,7 @@ const Speak = {
         const sc = Speech.similarity(heard, [item.jp, item.kana]);
         const lvl = sc >= 85 ? ['great', 'Tuyệt vời! 素晴らしい！'] : sc >= 60 ? ['ok', 'Khá tốt, thử lại cho chuẩn hơn'] : ['bad', 'Chưa khớp, nghe mẫu rồi thử lại'];
         if (heard.length) { Store.addXP(sc >= 85 ? 5 : sc >= 60 ? 3 : 1); App.refreshStats(); }
-        res.innerHTML = heard.length ? `<div class="score ${lvl[0]}"><b>${sc}</b><span>điểm</span></div><p>${lvl[1]}</p><p class="muted small">Máy nghe được: <span lang="ja">${UI.esc(heard[0])}</span></p>` : '<p>Không nghe thấy gì. Kiểm tra quyền micro rồi thử lại.</p>';
+        res.innerHTML = heard.length ? `<div class="score ${lvl[0]}"><b>${sc}</b><span>% khớp</span></div><p>${lvl[1]}</p><p class="muted small">Độ khớp giữa câu mẫu và chữ máy nhận diện được (Web Speech), chỉ để tham khảo, chưa phải điểm phát âm chuẩn. Máy nghe được: <span lang="ja">${UI.esc(heard[0])}</span></p>` : '<p>Không nghe thấy gì. Kiểm tra quyền micro rồi thử lại.</p>';
         if (sc >= 85) UI.confetti(60);
       } catch (err) {
         res.innerHTML = `<p>Không dùng được micro (${UI.esc(err.message)}). Hãy cho phép quyền micro cho trang này.</p>`;
@@ -273,7 +273,7 @@ Views.quiz = {
         Store.s.quiz.total++; if (right) { ok++; Store.s.quiz.ok++; Store.addXP(3, 'quiz'); } else { wrong.push(q); Store.addXP(0, 'quiz'); }
         App.refreshStats();
         const w = q.w;
-        main.querySelector('#fb').innerHTML = `<div class="feedback ${right ? 'good' : 'bad'}"><b>${right ? '⭕ 正解！ Chính xác' : '❌ Chưa đúng'}</b>${w ? `<p><span lang="ja">${ruby(w.jp, w.kana)}</span> — ${esc(w.vi)}</p>` : q.fb || `<p>${esc(q.answer)}</p>`}<button class="btn" id="nx">${i + 1 < qs.length ? 'Câu tiếp' : 'Xem kết quả'} ${icon('next')}</button></div>`;
+        main.querySelector('#fb').innerHTML = `<div class="feedback ${right ? 'good' : 'bad'}"><b>${right ? '⭕ 正解！ Chính xác' : '❌ Chưa đúng rồi. Thử lại nhé!'}</b>${w ? `<p><span lang="ja">${ruby(w.jp, w.kana)}</span> — ${esc(w.vi)}</p>` : q.fb || `<p>${esc(q.answer)}</p>`}<button class="btn" id="nx">${i + 1 < qs.length ? 'Câu tiếp' : 'Xem kết quả'} ${icon('next')}</button></div>`;
         if (q.say && qType(q) !== 'listen') Speech.say(q.say);
         main.querySelector('#nx').onclick = () => { i++; i < qs.length ? step() : done(); };
         main.querySelector('#nx').focus();

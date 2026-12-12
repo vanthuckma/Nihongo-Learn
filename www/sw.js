@@ -1,5 +1,5 @@
 /* Service worker: lưu toàn bộ app để dùng offline. VERSION (số bản dựng) do update.bat tự tăng mỗi lần cập nhật. */
-const VERSION = 'nihongo-b9';
+const VERSION = 'nihongo-b10';
 const FILES = [
   './', './index.html', './manifest.json', './version.json', './css/app.css', './css/fonts.css', './icons/logo-128.png', './icons/favicon-64.png', './icons/favicon-32.png', './images/logo-full.jpg', './images/hero-deco.png',
   './fonts/bvp-400-latin.woff2', './fonts/bvp-400-vietnamese.woff2', './fonts/bvp-500-latin.woff2', './fonts/bvp-500-vietnamese.woff2', './fonts/bvp-700-latin.woff2', './fonts/bvp-700-vietnamese.woff2', './fonts/bvp-800-latin.woff2', './fonts/bvp-800-vietnamese.woff2',
@@ -9,6 +9,7 @@ const FILES = [
   './data/vocab-jlpt.js', './data/kaiwa-v61.js', './data/songs.js', './data/kanji-jlpt.js', './data/grammar-v62.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png',
   './images/dlg-it.jpg', './images/dlg-electric.jpg', './images/dlg-mech.jpg', './images/dlg-office.jpg', './images/dlg-daily.jpg',
+  './images/kaiwa/k6-apartment.webp', './images/kaiwa/k6-apology.webp', './images/kaiwa/k6-chorei.webp', './images/kaiwa/k6-cityhall.webp', './images/kaiwa/k6-clinic.webp', './images/kaiwa/k6-crane.webp', './images/kaiwa/k6-delivery.webp', './images/kaiwa/k6-first-day.webp', './images/kaiwa/k6-late.webp', './images/kaiwa/k6-leave.webp', './images/kaiwa/k6-machine-stop.webp', './images/kaiwa/k6-nomikai.webp', './images/kaiwa/k6-phone.webp', './images/kaiwa/k6-progress.webp', './images/kaiwa/k6-review.webp', './images/kaiwa/k6-sensor.webp', './images/kaiwa/k6-spec.webp', './images/kaiwa/k6-teach.webp',
 ];
 // Bản mới cài xong sẽ CHỜ — app hiện thông báo “Có bản cập nhật”, người dùng bấm “Cập nhật ngay” thì mới chuyển.
 // cache: 'reload' = luôn tải file mới từ máy chủ (bỏ qua bộ nhớ đệm của trình duyệt/GitHub), tránh bản mới mà nội dung cũ.

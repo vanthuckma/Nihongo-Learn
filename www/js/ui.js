@@ -9,6 +9,8 @@ const UI = (() => {
     music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     cards: '<rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v13"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
@@ -93,5 +95,39 @@ const UI = (() => {
 
   const cheer = () => pick(['よくできました！', 'すごい！', 'その調子！', 'がんばったね！', 'さすが！', '完璧です！']);
 
-  return { esc, $, $$, icon, ruby, hasKanji, chip, shuffle, sample, pick, fmt, ring, toast, confetti, sayBtn, cheer };
+  /* Tìm kiếm: romaji → hiragana, katakana → hiragana, bỏ dấu tiếng Việt. */
+  const RK = (() => {
+    const m = {}, V = 'aiueo', H = 'あいうえお';
+    const rows = { k: 'かきくけこ', s: 'さしすせそ', t: 'たちつてと', n: 'なにぬねの', h: 'はひふへほ', m: 'まみむめも', r: 'らりるれろ', g: 'がぎぐげご', z: 'ざじずぜぞ', d: 'だぢづでど', b: 'ばびぶべぼ', p: 'ぱぴぷぺぽ' };
+    [...V].forEach((v, i) => m[v] = H[i]);
+    for (const [c, k] of Object.entries(rows)) [...V].forEach((v, i) => m[c + v] = k[i]);
+    Object.assign(m, { ya: 'や', yu: 'ゆ', yo: 'よ', wa: 'わ', wo: 'を', shi: 'し', chi: 'ち', tsu: 'つ', fu: 'ふ', ji: 'じ', si: 'し', ti: 'ち', tu: 'つ', hu: 'ふ', zi: 'じ', di: 'ぢ', du: 'づ', la: 'ぁ', '-': 'ー' });
+    const yo = { ky: 'き', sh: 'し', ch: 'ち', ny: 'に', hy: 'ひ', my: 'み', ry: 'り', gy: 'ぎ', j: 'じ', by: 'び', py: 'ぴ', sy: 'し', ty: 'ち', zy: 'じ', jy: 'じ', cy: 'ち' };
+    for (const [c, k] of Object.entries(yo)) { m[c + 'a'] = k + 'ゃ'; m[c + 'u'] = k + 'ゅ'; m[c + 'o'] = k + 'ょ'; if (c === 'sh' || c === 'ch' || c === 'j') m[c + 'e'] = k + 'ぇ'; }
+    m.shi = 'し'; m.chi = 'ち'; m.ji = 'じ';
+    return m;
+  })();
+  function toKana(str) {
+    const s = String(str).toLowerCase(); let out = '', i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (c === s[i + 1] && /[bcdfghjkmpqrstvwxyz]/.test(c) && c !== 'n') { out += 'っ'; i++; continue; }
+      let hit = false;
+      for (const L of [3, 2, 1]) { const k = s.substr(i, L); if (RK[k]) { out += RK[k]; i += L; hit = true; break; } }
+      if (hit) continue;
+      if (c === 'n') { out += 'ん'; i++; continue; }
+      out += c; i++;
+    }
+    return out;
+  }
+  const hira = s => String(s).replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  const fold = s => String(s).toLowerCase().normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').normalize('NFC');
+  /** Hàm so khớp tìm kiếm: q có thể là kanji, kana, romaji hoặc tiếng Việt có/không dấu. */
+  function matcher(q) {
+    q = String(q).trim(); if (!q) return () => true;
+    const fq = fold(q), kq = /^[a-z' -]+$/i.test(q) ? toKana(q.replace(/[' ]/g, '')) : null, hq = hira(q.normalize('NFKC'));
+    return (...fields) => { const t = fields.join(' '); const f = fold(t); if (f.includes(fq)) return true; const h = hira(t); return h.includes(hq) || (kq && !/[a-z]/.test(kq) && h.includes(kq)); };
+  }
+
+  return { toKana, matcher, fold, esc, $, $$, icon, ruby, hasKanji, chip, shuffle, sample, pick, fmt, ring, toast, confetti, sayBtn, cheer };
 })();

@@ -57,7 +57,7 @@ Views.shadow = {
           <li><b>Đọc đồng thời</b>: nhìn chữ và đọc cùng lúc với giọng mẫu.</li>
           <li><b>Shadowing</b>: ẩn chữ, nói đuổi theo; ghi âm lại và so với giọng mẫu.</li>
         </ol>
-        <p class="small muted">${doneN} bài đã luyện · ${Speech.canListen ? '🎙 Thiết bị có chấm điểm phát âm' : '⚠️ Trình duyệt này chưa hỗ trợ chấm điểm (dùng Chrome/Edge hoặc Safari mới)'}${Rec.supported ? ' · 🎧 Ghi âm so sánh được' : ''}</p>
+        <p class="small muted">${doneN} bài đã luyện · ${Speech.canListen ? '🎙 Thiết bị có nhận diện giọng nói (đo độ khớp, không phải điểm phát âm chuẩn)' : '⚠️ Trình duyệt này chưa hỗ trợ nhận diện giọng nói (dùng Chrome/Edge hoặc Safari mới)'}${Rec.supported ? ' · 🎧 Ghi âm so sánh được' : ''}</p>
       </section>
       <div class="seg">${[['dlg', `💬 Hội thoại (${DB.dialogs.length})`], ['ph', `🗂 Mẫu câu (${DB.phrases.length})`]].map(([v, l]) => `<button data-f="${v}" class="${f === v ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="sh-list">${items.map(it => { const r = this.rec(it.key); return `<a class="sh-item" href="#/shadow/${encodeURIComponent(it.key)}" style="--c:${it.color}">
@@ -90,10 +90,10 @@ Views.shadow = {
             <button class="btn ghost" id="slow">🐢 Chậm</button>
           </div>
           <div class="row center">
-            ${Speech.canListen ? `<button class="btn mic" id="mic">${icon('mic')} Nói & chấm điểm</button>` : ''}
+            ${Speech.canListen ? `<button class="btn mic" id="mic">${icon('mic')} Nói & đo độ khớp</button>` : ''}
             ${Rec.supported ? `<button class="btn ghost" id="rec">⏺ Ghi âm giọng tôi</button>` : ''}
           </div>
-          <div id="res">${sc != null ? `<p class="score-inline ${sc >= 85 ? 'great' : sc >= 60 ? 'ok' : 'bad'}">${sc} điểm</p>` : ''}</div>
+          <div id="res">${sc != null ? `<p class="score-inline ${sc >= 85 ? 'great' : sc >= 60 ? 'ok' : 'bad'}">${sc}% khớp</p>` : ''}</div>
           <div id="cmp"></div>
         </section>
         ${tips.length ? `<section class="card tips"><h3>🎯 Mẹo phát âm câu này</h3>${tips.map(([k, v]) => `<p class="tip"><span class="tip-k" lang="ja">${esc(k)}</span>${esc(v)}</p>`).join('')}</section>` : ''}
@@ -106,7 +106,7 @@ Views.shadow = {
     const showScore = (score, heard) => {
       st.scores[st.i] = Math.max(score, st.scores[st.i] || 0);
       const msg = score >= 85 ? 'Rất tốt! Phát âm tự nhiên 👏' : score >= 60 ? 'Khá rồi — nghe lại và chú ý nhịp, trường âm.' : 'Chưa rõ — thử chậm lại (🐢) và nói to, rõ từng nhịp.';
-      main.querySelector('#res').innerHTML = `<p class="score-inline ${score >= 85 ? 'great' : score >= 60 ? 'ok' : 'bad'}">${score} điểm</p><p class="small">${msg}</p>${heard ? `<p class="small muted">Máy nghe được: <span lang="ja">${esc(heard)}</span></p>` : ''}`;
+      main.querySelector('#res').innerHTML = `<p class="score-inline ${score >= 85 ? 'great' : score >= 60 ? 'ok' : 'bad'}">${score}% khớp</p><p class="small">${msg}</p>${heard ? `<p class="small muted">Máy nghe được: <span lang="ja">${esc(heard)}</span></p>` : ''}`;
       if (score >= 60) Store.addXP(1); App.refreshStats();
     };
     const listenScore = async () => {
@@ -168,7 +168,7 @@ Views.shadow = {
       S[key] = { best: avg != null ? Math.max(avg, old?.best ?? 0) : old?.best ?? null, n: (old?.n || 0) + 1, last: Date.now() };
       Store.addXP(8); Store.save(); App.refreshStats(); UI.confetti();
       main.innerHTML = `<section class="card finish"><div class="big-emoji">🔁</div><h2 lang="ja">${UI.cheer()}</h2>
-        <p>Đã shadowing ${L.length} câu${avg != null ? ` · điểm trung bình <b>${avg}</b> (${vals.length} câu có chấm)` : ''}. +8 XP</p>
+        <p>Đã shadowing ${L.length} câu${avg != null ? ` · độ khớp trung bình <b>${avg}%</b> (${vals.length} câu)` : ''}. +8 XP</p>
         <p class="small muted">Mẹo: luyện lại bài này 3–5 ngày liên tiếp, mỗi lần tăng tốc độ một nấc, đến khi nói được không cần nhìn chữ.</p>
         <div class="row center"><button class="btn" id="again">Luyện lại</button><a class="btn ghost" href="#/shadow">Chọn bài khác</a></div></section>`;
       main.querySelector('#again').onclick = () => Views.shadow.player(main, key);

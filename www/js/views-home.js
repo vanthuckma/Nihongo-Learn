@@ -26,6 +26,9 @@ Views.home = {
     const learned = DB.words.filter(w => Store.card(w.id)).length, mastered = DB.words.filter(w => Store.mastered(w.id)).length;
     const qz = Store.s.quiz, acc = qz.total ? Math.round(qz.ok / qz.total * 100) : 0;
 
+    const wPool = DB.words.filter(w => (lvF.length ? lvF : ['N3']).includes(w.cat) && w.ex);
+    const wodList = wPool.length ? [0, 1, 2].map(i => wPool[(seed * 7 + i * 131) % wPool.length]) : [];
+
     const task = (done, ic, title, sub, action) => `<div class="task ${done ? 'done' : ''}"><span class="task-ic">${done ? icon('check') : icon(ic)}</span><div class="task-body"><b>${title}</b><small>${sub}</small></div>${action}</div>`;
 
     const days = [...Array(7)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() - 6 + i); const k = Store.dayKey(x); return { k, xp: Store.s.days[k]?.xp || 0, lbl: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] }; });
@@ -36,7 +39,8 @@ Views.home = {
       <div class="hero-text">
         <p class="eyebrow">${esc(new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
         <h2 lang="ja">${greet[0]}${st.name ? '、' + esc(st.name) + 'さん' : ''}！</h2>
-        <p>${greet[1]}. ${d.xp >= st.goal ? 'Bạn đã hoàn thành mục tiêu hôm nay 🎉 Học thêm chút nữa nhé!' : `Còn <b>${st.goal - d.xp} XP</b> nữa là đạt mục tiêu ngày.`}</p>
+        <p class="hero-q"><b>Hôm nay học gì nhỉ?</b></p>
+        <p>${d.xp >= st.goal ? 'Tuyệt vời! Bạn đã đạt mục tiêu hôm nay 🎉' : `Mục tiêu hôm nay: còn <b>${st.goal - d.xp} XP</b>. Mỗi ngày một chút, tự tin hơn mỗi ngày.`}</p>
 
       </div>
       <div class="hero-ring">${ring(d.xp / st.goal, 120, 12)}<div class="ring-label"><b>${d.xp}</b><small>/${st.goal} XP</small></div></div>
@@ -47,9 +51,9 @@ Views.home = {
       <a class="schip" href="#/exam"><span>🎯</span><b>JLPT ${esc(st.examLv || 'N3')}</b><small>Mục tiêu · Cấp ${lv.lv}</small></a>
     </div>
 
-    ${due ? `<a class="cta" href="#/study/due">${icon('refresh')}<span><b>Ôn ${due} thẻ đến hạn</b><small>Ôn đúng lúc giúp nhớ lâu — khoảng ${Math.max(1, Math.round(due * 8 / 60))} phút</small></span>${icon('next')}</a>`
-      : newLeft && newAvail ? `<a class="cta" href="#/study/today">${icon('sparkle')}<span><b>Học ${newLeft} từ mới hôm nay</b><small>Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}</small></span>${icon('next')}</a>`
-      : `<a class="cta alt" href="#/exam">${icon('trophy')}<span><b>Đã xong thẻ hôm nay 🎉</b><small>Làm một đề luyện thi JLPT ${esc(st.examLv || 'N3')} nhé?</small></span>${icon('next')}</a>`}
+    ${due ? `<a class="cta" href="#/study/due">${icon('refresh')}<span><b>Tiếp tục học · ôn ${due} thẻ</b><small>Ôn đúng lúc giúp nhớ lâu — khoảng ${Math.max(1, Math.round(due * 8 / 60))} phút</small></span>${icon('next')}</a>`
+      : newLeft && newAvail ? `<a class="cta" href="#/study/today">${icon('sparkle')}<span><b>Tiếp tục học · ${newLeft} từ mới</b><small>Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}</small></span>${icon('next')}</a>`
+      : `<a class="cta alt" href="#/exam">${icon('trophy')}<span><b>Bạn đã ôn xong hôm nay!</b><small>Làm một đề luyện thi JLPT ${esc(st.examLv || 'N3')} nhé?</small></span>${icon('next')}</a>`}
 
     <nav class="quick" aria-label="Lối tắt">${[['cards', 'cards', 'フラッシュカード', 'Flashcard'], ['words', 'book', '単語', 'Từ vựng'], ['kanji', null, '漢字', 'Kanji'], ['grammar', 'grammar', '文法', 'Ngữ pháp'], ['exam', 'trophy', '試験対策', 'Luyện thi'], ['music', 'music', '日本の歌', 'Bài hát']]
       .map(([h, ic, j, t], i) => `<a href="#/${h}" class="${i % 2 ? 'y' : 'g'}"><span class="q-ic">${ic ? icon(ic) : '<b lang="ja">漢</b>'}</span><b lang="ja">${j}</b><small>${t}</small></a>`).join('')}</nav>
@@ -63,6 +67,33 @@ Views.home = {
       ${task(shDone, 'mic', 'Shadowing 5 phút', 'Nói đuổi theo bài hội thoại hôm nay', `<a class="btn sm ghost" href="#/shadow/${encodeURIComponent(dlg.id)}">Luyện</a>`)}
     </div>
 
+    <h3 class="section-title">${icon('book')} Từ vựng hôm nay</h3>
+    <div class="card wod">${wodList.map(w => `<div class="wod-row"><div><b lang="ja" class="wod-jp">${esc(w.jp)}</b><small lang="ja">${esc(w.kana || '')}</small></div><span class="wod-vi">${esc(w.vi)}</span>${sayBtn(w.kana || w.jp, '', 'icon-btn sm')}</div>`).join('')}
+      <a class="btn sm ghost wide" href="#/words/${esc(lvF[0] || 'N3')}">Xem thêm từ ${esc(lvF[0] || 'N3')}</a></div>
+    <a class="card link-card" href="#/progress">${icon('chart')}<span><b>Tiến độ của bạn</b><small>JLPT N5→N1, thống kê, kết quả luyện thi</small></span>${icon('next')}</a>`;
+
+  },
+};
+
+/* Trang "Tiến độ": JLPT, thống kê, luyện thi. */
+Views.progress = {
+  title: 'Tiến độ',
+  render(main) {
+    const { icon, esc, fmt } = UI;
+    const st = Store.settings, dk = Store.dayKey();
+    const learned = DB.words.filter(w => Store.card(w.id)).length, mastered = DB.words.filter(w => Store.mastered(w.id)).length;
+    const qz = Store.s.quiz, acc = qz.total ? Math.round(qz.ok / qz.total * 100) : 0;
+    const days = [...Array(7)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() - 6 + i); const k = Store.dayKey(x); return { k, xp: Store.s.days[k]?.xp || 0, lbl: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][x.getDay()] }; });
+    const maxXp = Math.max(st.goal, ...days.map(x => x.xp));
+    const ex = Store.s.exam || {};
+    const kj = ['N5', 'N4', 'N3', 'N2', 'N1'].map(L => { const ws = DB.words.filter(w => w.cat === 'Kanji ' + L); return [L, ws.filter(w => Store.card(w.id)).length, ws.length]; });
+    main.innerHTML = `
+    <div class="kpis card">
+      <div class="kpi"><b>${Store.streak()}</b><span>ngày liên tục</span></div>
+      <div class="kpi"><b>${fmt(learned)}</b><span>thẻ đã học</span></div>
+      <div class="kpi"><b>${fmt(mastered)}</b><span>thẻ thuộc lâu</span></div>
+      <div class="kpi"><b>${acc}%</b><span>đúng khi kiểm tra</span></div>
+    </div>
     <h3 class="section-title">${icon('target')} Tiến độ JLPT</h3>
     <div class="card jlpt">${['N5', 'N4', 'N3', 'N2', 'N1'].map(L => {
       const ws = DB.words.filter(w => w.cat === L), gs = DB.grammar.filter(x => x.lv === L);
@@ -73,13 +104,7 @@ Views.home = {
         <a class="jl-bar" href="#/grammar/${L}"><span>Ngữ pháp ${gl}/${gs.length}</span><i><u style="width:${pg}%"></u></i></a></div>`;
     }).join('')}</div>
 
-    <details class="card more-stats"><summary>${icon('trophy')} Thành tích & thống kê chi tiết</summary>
-    <div class="kpis">
-      <div class="kpi"><b>${fmt(learned)}</b><span>thẻ đã học</span></div>
-      <div class="kpi"><b>${fmt(mastered)}</b><span>thẻ thuộc lâu</span></div>
-      <div class="kpi"><b>${Store.bestStreak()}</b><span>chuỗi dài nhất</span></div>
-      <div class="kpi"><b>${acc}%</b><span>đúng khi kiểm tra</span></div>
-    </div>
+    <section class="card more-stats">
     <div class="week">
       <p class="eyebrow">XP 7 ngày qua</p>
       <div class="bars">${days.map(x => `<div class="barcol ${x.k === dk ? 'today' : ''}" title="${x.xp} XP"><i style="height:${Math.max(3, x.xp / maxXp * 100)}%" class="${x.xp >= st.goal ? 'hit' : ''}"></i><span>${x.lbl}</span></div>`).join('')}<div class="goal-line" style="bottom:calc(${st.goal / maxXp * 100}% * .82 + 22px)"></div></div>
@@ -92,8 +117,13 @@ Views.home = {
         const l = ws.filter(w => Store.card(w.id)).length;
         return `<a class="prog" href="#/study/cat:${encodeURIComponent(c.key)}"><span class="prog-ic" style="--c:${c.color}">${esc(c.icon)}</span><span class="prog-name">${esc(c.label)}</span><span class="prog-bar"><i style="width:${l / ws.length * 100}%;background:${c.color}"></i></span><span class="prog-num">${l}/${ws.length}</span></a>`;
       }).join('')}
-    </div></details>`;
-
+    </div></section>
+    <h3 class="section-title">${icon('grammar')} Kanji</h3>
+    <div class="card jlpt">${kj.map(([L, l, n]) => `<div class="jl-row"><b class="jl-lv" style="--c:${DB.cat(L).color}">${L}</b><a class="jl-bar" href="#/kanji/${L}"><span>Kanji ${l}/${n}</span><i><u style="width:${n ? l / n * 100 : 0}%"></u></i></a></div>`).join('')}</div>
+    <h3 class="section-title">${icon('trophy')} Luyện thi JLPT</h3>
+    <div class="card">${Object.values(ex).some(r => r.n) ? Object.entries(ex).filter(([, r]) => r.n).map(([L, r]) => `<p class="row between"><b>${esc(L)}</b><span class="small">${r.n} lần · cao nhất ${r.best}% · gần nhất ${r.last}%</span></p>`).join('') : '<p class="muted small">Chưa có nội dung ở đây. Làm một đề thi thử để xem kết quả.</p>'}
+      <a class="btn sm" href="#/exam">Luyện thi JLPT ${esc(st.examLv || 'N3')}</a></div>
+    <p class="small muted center">Phân cấp JLPT trong app là danh sách tham khảo, không phải danh sách chính thức của kỳ thi.</p>`;
   },
 };
 
@@ -104,6 +134,7 @@ Views.learn = {
     const { icon } = UI;
     const kj = DB.words.filter(w => w.kanji).length;
     const tiles = [
+      ['cards', 'cards', 'Flashcard', 'Ôn thẻ theo lặp lại ngắt quãng · trọng tâm của bạn', '#367c50'],
       ['words', 'book', 'Từ vựng N5→N1', `${UI.fmt(DB.words.filter(w => /^N[1-5]$/.test(w.cat)).length)} từ chia theo cấp độ + chủ đề`, '#2f6fd6'],
       ['kanji', 'kanji', 'Kanji N5→N1', `${UI.fmt(kj)} chữ · âm Hán Việt, cách đọc, ví dụ`, '#c2453b'],
       ['grammar', 'grammar', 'Ngữ pháp N5→N1', `${DB.grammar.length} mẫu · giải thích + ví dụ có giọng đọc`, '#7a5cd6'],
@@ -111,11 +142,11 @@ Views.learn = {
       ['music', 'music', 'Học qua bài hát', `${DB.songs.length} bài dễ nghe, dễ hát · từ vựng theo bài`, '#e8833a'],
       ['phrases', 'phrase', 'Mẫu câu kaiwa', `${DB.phrases.reduce((a, s) => a + s.items.length, 0)} câu theo tình huống`, '#e04f7a'],
       ['kaiwa', 'chat', 'Hội thoại', `${DB.dialogs.length} bài · nghe, nhập vai, shadowing`, '#1f9d6b'],
-      ['shadow', 'mic', 'Shadowing', 'Nói đuổi theo giọng mẫu, ghi âm so sánh, chấm điểm', '#2f8a5c'],
+      ['shadow', 'mic', 'Shadowing', 'Nói đuổi theo giọng mẫu, ghi âm so sánh, đo độ khớp', '#2f8a5c'],
       ['pron', 'ear', 'Phát âm chuẩn', 'Kana, trường âm, âm ngắt, trọng âm, luyện nói', '#e0a21b'],
       ['quiz', 'quiz', 'Kiểm tra nhanh', 'Trắc nghiệm nghĩa, cách đọc, nghe hiểu, ngữ pháp', '#6b5cd6'],
-      ['data', 'data', 'Từ của tôi', 'Thêm từ riêng, nhập CSV/JSON', '#6b7080'],
-      ['update', 'refresh', 'Cập nhật dữ liệu', 'Cài gói từ vựng, ngữ pháp, kaiwa mới', '#3c8d5a'],
+      ['data', 'data', 'Kho học liệu của tôi', 'Thêm từ riêng, nhập CSV/JSON', '#6b7080'],
+      ['update', 'refresh', 'Thêm nội dung học', 'Cài gói từ vựng, ngữ pháp, hội thoại mới', '#3c8d5a'],
     ];
     main.innerHTML = `<div class="tiles">${tiles.map(([id, ic, t, s, c]) => `<a class="tile" href="#/${id}" style="--c:${c}"><span class="tile-ic">${ic === 'kanji' ? '<b lang="ja" style="font-size:1.35rem">漢</b>' : icon(ic)}</span><b>${t}</b><small>${s}</small></a>`).join('')}</div>`;
   },
@@ -127,25 +158,29 @@ Views.welcome = {
   render(main) {
     const { esc } = UI;
     const st = Store.settings;
-    const levels = [['N5', '🌱 Mới bắt đầu', 'Chưa biết / mới học kana'], ['N4', '🌿 Sơ cấp (N4)', 'Giao tiếp cơ bản'], ['N3', '🌸 Trung cấp (N3)', 'Làm việc được, cần nâng cao'], ['N2', '🎋 Trung cao (N2)', 'Luyện thi N2, dùng trong công việc']];
+    const levels = [['N5', '🌱 Mới bắt đầu', 'Chưa biết / mới học kana'], ['N4', '🌿 Sơ cấp (N4)', 'Giao tiếp cơ bản'], ['N3', '🌸 Trung cấp (N3)', 'Làm việc được, cần nâng cao'], ['N2', '🎋 Trung cao (N2)', 'Luyện thi N2, dùng trong công việc'], ['N1', '🗻 Cao cấp (N1)', 'Đọc hiểu, giao tiếp chuyên sâu']];
+    const goals = [['daily', '💬 Giao tiếp hằng ngày'], ['jlpt', '🎯 Thi JLPT'], ['work', '💼 Công việc tại Nhật'], ['travel', '✈️ Du lịch'], ['culture', '🎵 Sở thích & văn hóa']];
     const times = [[5, '5 phút', 30, 5], [10, '10 phút', 50, 10], [20, '20 phút', 100, 15], [30, '30 phút+', 150, 20]];
     const fields = ['IT & tự động hóa', 'Điện & PLC', 'Cơ khí & nhà máy', 'Công trường & xây dựng', 'Văn phòng & khách hàng', 'Đời sống'];
-    const sel = { lv: 'N3', t: 10, f: new Set(['IT & tự động hóa']) };
+    const sel = { lv: 'N3', t: 10, g: new Set(['daily', 'jlpt']), f: new Set(['IT & tự động hóa']) };
     const draw = () => {
       main.innerHTML = `<section class="card welcome">
         <img class="welcome-logo" src="images/logo-full.jpg" alt="Nihongo Pro 日本語プロ — 学ぶ楽しさ、広がる未来。"><div class="flags" aria-label="Việt Nam và Nhật Bản"><span>🇻🇳</span><span class="flag-heart">🤝</span><span>🇯🇵</span></div><h2>Chào mừng đến Nihongo Pro!</h2><p class="muted small"><span lang="ja">学ぶ楽しさ、広がる未来。</span><br>Niềm vui học tập, mở rộng tương lai.</p>
-        <p class="muted">Trả lời 3 câu hỏi để app chọn bài phù hợp với bạn. Có thể đổi lại trong Cài đặt.</p>
+        <p class="muted">Trả lời vài câu hỏi để app chọn bài phù hợp với bạn. Có thể đổi lại trong Cài đặt.</p>
         <label class="field">Tên của bạn (để chào bằng tiếng Nhật)<input id="nm" value="${esc(st.name || '')}" placeholder="Ví dụ: Minn" maxlength="20"></label>
-        <h3>1. Trình độ hiện tại</h3>
+        <h3>Bạn đang ở trình độ nào?</h3>
         <div class="choice-grid">${levels.map(([v, l, d]) => `<button class="choice ${sel.lv === v ? 'on' : ''}" data-lv="${v}"><b>${l}</b><small>${d}</small></button>`).join('')}</div>
-        <h3>2. Mỗi ngày học bao lâu?</h3>
+        <h3>Bạn muốn học gì? <small class="muted">(chọn nhiều)</small></h3>
+        <div class="chips wrap">${goals.map(([v, l]) => `<button class="chip-btn ${sel.g.has(v) ? 'on' : ''}" data-g="${v}">${l}</button>`).join('')}</div>
+        <h3>Mỗi ngày học bao lâu?</h3>
         <div class="choice-grid">${times.map(([v, l, g, n]) => `<button class="choice ${sel.t === v ? 'on' : ''}" data-t="${v}"><b>${l}</b><small>${n} từ mới · ${g} XP</small></button>`).join('')}</div>
-        <h3>3. Bạn dùng tiếng Nhật ở đâu? (chọn nhiều)</h3>
-        <div class="chips wrap">${fields.map(f => `<button class="chip-btn ${sel.f.has(f) ? 'on' : ''}" data-f="${esc(f)}">${esc(DB.cat(f).icon)} ${esc(DB.cat(f).short)}</button>`).join('')}</div>
-        <button class="btn lg wide" id="go">Bắt đầu học 🚀</button>
+        ${sel.g.has('work') ? `<h3>Lĩnh vực công việc <small class="muted">(chọn nhiều)</small></h3>
+        <div class="chips wrap">${fields.filter(f => f !== 'Đời sống').map(f => `<button class="chip-btn ${sel.f.has(f) ? 'on' : ''}" data-f="${esc(f)}">${esc(DB.cat(f).icon)} ${esc(DB.cat(f).short)}</button>`).join('')}</div>` : ''}
+        <button class="btn lg wide" id="go">Cùng học nào! 🚀</button>
         <p class="center"><a href="#/home" id="skip" class="small muted">Bỏ qua</a></p></section>`;
       main.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { sel.lv = b.dataset.lv; draw(); });
       main.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { sel.t = +b.dataset.t; draw(); });
+      main.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = b.dataset.g; sel.g.has(g) ? sel.g.delete(g) : sel.g.add(g); draw(); });
       main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const f = b.dataset.f; sel.f.has(f) ? sel.f.delete(f) : sel.f.add(f); draw(); });
       main.querySelector('#nm').oninput = e => { st.name = e.target.value.trim(); };
       const done = () => { Store.s.onboarded = true; Store.save(true); };
@@ -153,7 +188,11 @@ Views.welcome = {
       main.querySelector('#go').onclick = () => {
         const t = times.find(x => x[0] === sel.t);
         st.goal = t[2]; st.newPerDay = t[3];
-        st.focus = [...new Set([sel.lv, ...({ N4: ['N3'], N3: ['N2'] }[sel.lv] || []), 'Mẫu câu kaiwa', ...sel.f])]; st.examLv = sel.lv;
+        const G = sel.g.size ? sel.g : new Set(['daily']);
+        st.goals = [...G];
+        st.focus = [...new Set([sel.lv, ...(G.has('jlpt') ? ({ N5: ['N4'], N4: ['N3'], N3: ['N2'], N2: ['N1'] }[sel.lv] || []) : []),
+          ...(G.has('daily') ? ['Mẫu câu kaiwa', 'Đời sống'] : []), ...(G.has('travel') ? ['Đời sống', 'Katakana'] : []),
+          ...(G.has('work') ? [...sel.f] : []), ...(G.has('culture') ? ['Bài hát'] : [])])]; st.examLv = sel.lv;
         done(); App.refreshStats(); UI.confetti(); UI.toast('Đã thiết lập xong — がんばりましょう！'); App.go('home');
       };
     };

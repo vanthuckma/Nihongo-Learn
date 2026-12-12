@@ -90,7 +90,7 @@ function download(name, data, type) {
 }
 
 Views.settings = {
-  title: 'Cài đặt',
+  title: 'Cá nhân',
   render(main) {
     const { esc, icon } = UI;
     const st = Store.settings;
@@ -161,7 +161,7 @@ ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu
 };
 
 Views.data = {
-  title: 'Từ của tôi',
+  title: 'Kho học liệu của tôi',
   back: 'learn',
   editId: null,
   render(main) {

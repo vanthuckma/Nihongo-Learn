@@ -44,7 +44,7 @@ const TEMPLATE_PACK = {
 };
 
 Views.update = {
-  title: 'Cập nhật dữ liệu',
+  title: 'Thêm nội dung học',
   back: 'settings',
   render(main) {
     const { esc, icon } = UI;
@@ -73,7 +73,7 @@ Views.update = {
           <button class="icon-btn sm" data-rm="${esc(p.id)}" aria-label="Gỡ gói">${icon('x')}</button></div>`; }).join('') || '<p class="empty-txt">Chưa cài gói nào.</p>'}</div>
       </section>
       <section class="card">
-        <h3>Xuất dữ liệu</h3>
+        <h3>Sao lưu dữ liệu</h3>
         <p class="small">Xuất toàn bộ từ vựng ra CSV (mở bằng Excel) để xem lại, chỉnh sửa rồi nhập lại thành gói hoặc “Từ của tôi”.</p>
         <button class="btn ghost" id="csv">Xuất từ vựng (.csv)</button> <a class="btn ghost" href="#/data">Từ của tôi →</a>
       </section>

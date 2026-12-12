@@ -2,19 +2,19 @@
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
   const VERSION = '1.0.0'; // số phiên bản hiển thị (chỉ đổi khi phát hành chính thức)
-  const BUILD = 9; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
+  const BUILD = 10; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Home', ic: 'home' },
-    { id: 'cards', label: 'Flashcard', ic: 'cards' },
+    { id: 'learn', label: 'Học tập', ic: 'book', sub: ['cards', 'study', 'words', 'kanji', 'exam', 'grammar', 'phrases', 'pron', 'quiz', 'data', 'music', 'update'] },
     { id: 'kaiwa', label: 'Hội thoại', ic: 'chat', sub: ['shadow'] },
-    { id: 'learn', label: 'Học tập', ic: 'book', sub: ['words', 'kanji', 'exam', 'grammar', 'phrases', 'pron', 'quiz', 'data', 'music', 'update'] },
-    { id: 'settings', label: 'Cài đặt', ic: 'gear' },
+    { id: 'progress', label: 'Tiến độ', ic: 'chart' },
+    { id: 'settings', label: 'Cá nhân', ic: 'user' },
   ];
   const SIDE = [
-    ['home', 'Home', 'home'], ['cards', 'Flashcard', 'cards'], ['kaiwa', 'Hội thoại kaiwa', 'chat'], ['shadow', 'Shadowing', 'mic'], ['phrases', 'Mẫu câu', 'phrase'],
+    ['home', 'Home', 'home'], ['cards', 'Flashcard', 'cards'], ['kaiwa', 'Hội thoại', 'chat'], ['shadow', 'Shadowing', 'mic'], ['phrases', 'Mẫu câu', 'phrase'],
     ['words', 'Từ vựng', 'book'], ['kanji', 'Kanji', 'grammar'], ['grammar', 'Ngữ pháp', 'grammar'], ['exam', 'Luyện thi JLPT', 'trophy'], ['pron', 'Phát âm', 'ear'], ['music', 'Học qua bài hát', 'music'], ['quiz', 'Kiểm tra', 'quiz'],
-    ['data', 'Từ của tôi', 'data'], ['update', 'Cập nhật dữ liệu', 'refresh'], ['settings', 'Cài đặt', 'gear'],
+    ['data', 'Kho học liệu của tôi', 'data'], ['update', 'Thêm nội dung học', 'refresh'], ['progress', 'Tiến độ', 'chart'], ['settings', 'Cá nhân', 'user'],
   ];
   let route = { name: 'home', args: [] };
 

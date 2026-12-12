@@ -99,7 +99,7 @@ Views.study = {
 
     if (!queue.length) {
       const n = key.startsWith('cat:') ? Cards.counts(key.slice(4)) : Cards.counts();
-      main.innerHTML = `<div class="empty card"><div class="big-emoji">🎉</div><h2>Không còn thẻ cần học!</h2>
+      main.innerHTML = `<div class="empty card"><div class="big-emoji">🎉</div><h2>Bạn đã ôn xong hôm nay!</h2>
         <p class="muted">${n.fresh ? 'Bạn đã học đủ số từ mới hôm nay. Muốn học thêm?' : 'Bộ thẻ này đã học hết. Quay lại khi thẻ đến hạn ôn nhé.'}</p>
         <div class="row center">${n.fresh && key !== 'due' ? `<a class="btn" href="#/study/${encodeURIComponent(key)}/more">+10 từ mới</a>` : ''}<a class="btn ghost" href="#/study/free:${key.startsWith('cat:') ? encodeURIComponent(key.slice(4)) : 'all'}">Luyện tự do</a><a class="btn ghost" href="#/cards">Bộ thẻ khác</a></div></div>`;
       return;
@@ -205,7 +205,7 @@ Views.study = {
       UI.confetti();
       main.innerHTML = `<div class="finish card">
         <div class="big-emoji">${pct >= 80 ? '🏆' : pct >= 50 ? '🌸' : '💪'}</div>
-        <h2 lang="ja">${UI.cheer()}</h2><p>Hoàn thành <b>${vals.length}</b> thẻ · nhớ <b>${pct}%</b> · <b>+${gained} XP</b></p>
+        <h2 lang="ja">${UI.cheer()}</h2><p><b>Tuyệt vời! Bạn đã hoàn thành bài học.</b></p><p>Hoàn thành <b>${vals.length}</b> thẻ · nhớ <b>${pct}%</b> · <b>+${gained} XP</b></p>
         <div class="kpis"><div class="kpi"><b>${Store.streak()}</b><span>ngày liên tiếp</span></div><div class="kpi"><b>${Store.today().xp}/${st.goal}</b><span>XP hôm nay</span></div></div>
         ${again.length ? `<h3>Từ cần chú ý</h3><ul class="mini-list">${again.map(w => `<li><span lang="ja">${ruby(w.jp, w.kana)}</span><span>${esc(w.vi)}</span>${sayBtn(w.jp, '', 'icon-btn sm')}</li>`).join('')}</ul>` : ''}
         <div class="row center"><a class="btn" href="#/study/${encodeURIComponent(key)}/more/${Date.now()}">Học tiếp</a><a class="btn ghost" href="#/quiz">Kiểm tra nhanh</a><a class="btn ghost" href="#/home">Về trang chủ</a></div></div>`;
@@ -240,7 +240,7 @@ Views.words = {
     const lvl = /^N[1-5]$/.test(S.lv), c = lvl ? DB.cat(S.lv) : null;
     main.innerHTML = `
       <div class="tabs scroll">${tabHtml}</div>
-      <div class="searchbar">${icon('search')}<input id="q" type="search" placeholder="Tìm trong tất cả: 確認 / かくにん / kiểm tra…" value="${esc(S.q)}" autocomplete="off"></div>
+      <div class="searchbar">${icon('search')}<input id="q" type="search" placeholder="Tìm: 確認 / かくにん / kakunin / kiem tra…" value="${esc(S.q)}" autocomplete="off"></div>
       ${S.lv === 'topic' ? `<div class="chips wrap topic-chips"><button class="chip-btn ${!S.topic ? 'on' : ''}" data-topic="">Tất cả</button>${topics.map(t => `<button class="chip-btn ${S.topic === t ? 'on' : ''}" data-topic="${esc(t)}">${esc(DB.cat(t).icon + ' ' + DB.cat(t).short)}</button>`).join('')}</div>` : ''}
       ${lvl ? `<div class="lv-head card" style="--c:${c.color}"><span class="lv-ic">${esc(c.icon)}</span><div><b>${esc(c.label)}</b><small>${esc(c.desc)}</small></div><a class="btn sm" href="#/study/cat:${S.lv}">${icon('cards')} Học thẻ</a></div>` : ''}
       ${S.lv === 'topic' && S.topic ? `<p class="row-between"><span class="muted small">${esc(DB.cat(S.topic).desc || '')}</span><a class="btn sm" href="#/study/cat:${encodeURIComponent(S.topic)}">${icon('cards')} Học thẻ</a></p>` : ''}
@@ -248,15 +248,15 @@ Views.words = {
     const list = main.querySelector('#list');
     const norm = s => String(s).toLowerCase().normalize('NFKC');
     const draw = () => {
-      const q = norm(S.q.trim());
-      const rows = DB.words.filter(w => q ? !w.kanji && DB.cat(w.cat).group !== 'kana' && norm(w.jp + ' ' + w.kana + ' ' + w.vi + ' ' + w.ex).includes(q) : inTab(w));
+      const q = S.q.trim(), hit = UI.matcher(q);
+      const rows = DB.words.filter(w => q ? !w.kanji && DB.cat(w.cat).group !== 'kana' && hit(w.jp, w.kana, w.vi, w.ex) : inTab(w));
       list.innerHTML = (q ? `<p class="muted small">Tìm thấy ${rows.length} từ trong tất cả các cấp độ</p>` : '') + rows.slice(0, S.limit).map(w => {
         const cd = Store.card(w.id), state = !cd ? '' : Store.mastered(w.id) ? '<span class="dot m" title="Thuộc lâu"></span>' : '<span class="dot l" title="Đang học"></span>';
         return `<details class="word" style="--c:${DB.cat(w.cat).color}"><summary>
           <span class="w-jp" lang="ja">${ruby(w.jp, w.kana)}</span><span class="w-vi">${esc(w.vi)}</span>${state}
           ${sayBtn(w.jp, '', 'icon-btn sm')}<button class="icon-btn sm star ${Store.s.stars[w.id] ? 'on' : ''}" data-star="${esc(w.id)}" aria-label="Đánh dấu">${icon('star')}</button></summary>
           <div class="w-more">${w.kana && w.kana !== w.jp ? `<p lang="ja" class="muted">${esc(w.kana)}</p>` : ''}${w.ex ? `<p lang="ja">${esc(w.ex)} ${w.phrase ? '' : sayBtn(w.ex, '', 'icon-btn sm')}</p>` : ''}${w.tr ? `<p class="muted">${esc(w.tr)}</p>` : ''}<p>${UI.chip(w.cat)}</p></div></details>`;
-      }).join('') + (rows.length > S.limit ? `<button class="btn ghost wide" id="moreW">Xem thêm (${rows.length - S.limit})</button>` : '') || `<p class="empty-txt">${S.lv === 'star' ? 'Chưa có từ nào được đánh dấu ⭐' : 'Không tìm thấy từ phù hợp.'}</p>`;
+      }).join('') + (rows.length > S.limit ? `<button class="btn ghost wide" id="moreW">Xem thêm (${rows.length - S.limit})</button>` : '') || `<p class="empty-txt">${S.lv === 'star' ? 'Lưu những từ bạn muốn ghi nhớ — chạm ⭐ ở từ bất kỳ.' : 'Chưa có nội dung ở đây.'}</p>`;
       list.querySelector('#moreW')?.addEventListener('click', () => { S.limit += 60; draw(); });
     };
     list.addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; e.preventDefault(); b.classList.toggle('on', Store.toggleStar(b.dataset.star)); });

@@ -22,7 +22,8 @@ Views.kanji = {
     const norm = s => String(s || '').toLowerCase().normalize('NFC');
     const draw = () => {
       const q = norm(this.q.trim());
-      const rows = q ? DB.words.filter(w => w.kanji && (w.jp === q || norm(w.hv).split(/\s+/).includes(q) || norm(w.vi).includes(q))) : ks;
+      const hit = UI.matcher(q), fq = UI.fold(q);
+      const rows = q ? DB.words.filter(w => w.kanji && (w.jp === q || UI.fold(w.hv).split(/\s+/).includes(fq) || hit(w.vi, w.on || '', w.kun || ''))) : ks;
       grid.innerHTML = rows.slice(0, this.limit).map(k => `<a class="ktile ${Store.card(k.id) ? (Store.mastered(k.id) ? 'm' : 'l') : ''}" href="#/kanji/${k.cat.slice(6)}/${encodeURIComponent(k.jp)}" title="${esc(k.vi)}"><b lang="ja">${esc(k.jp)}</b><small>${esc(k.hv || k.mean || '')}</small>${q ? `<i>${esc(k.cat.slice(6))}</i>` : ''}</a>`).join('')
         + (rows.length > this.limit ? `<button class="btn ghost wide" id="moreK">Xem thêm (${rows.length - this.limit})</button>` : '') || '<p class="empty-txt">Không tìm thấy.</p>';
       grid.querySelector('#moreK')?.addEventListener('click', () => { this.limit += 480; draw(); });

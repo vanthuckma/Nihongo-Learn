@@ -1,8 +1,8 @@
 /* Hội thoại kaiwa v6. Mỗi dòng: vai (A/B) | tiếng Nhật | tiếng Việt */
 var V6_DIALOGS = [
-{ id: 'k6-first-day', title: 'Ngày đầu đi làm', jp: '初出勤の自己紹介', cat: 'Văn phòng & khách hàng', level: 'N5–N4', roles: { A: 'Trưởng nhóm', B: 'Nhân viên mới' }, note: 'Giới thiệu bản thân ngắn gọn: tên → đến từ đâu → kinh nghiệm → よろしくお願いします.', lines: `
+{ id: 'k6-first-day', title: 'Ngày đầu đi làm', jp: '初出勤の自己紹介', cat: 'Văn phòng & khách hàng', level: 'N5–N4', roles: { A: 'Trưởng nhóm', B: 'Nhân viên mới' }, note: 'Giới thiệu bản thân ngắn gọn: tên → đến từ đâu → kinh nghiệm → よろしくお願いします. Ở công ty Nhật thường gọi bằng họ: グエン・ミン → グエンさん.', lines: `
 A|皆さん、おはようございます。今日から新しい仲間が入ります。|Chào mọi người. Từ hôm nay có thành viên mới.
-B|おはようございます。はじめまして。ミンと申します。|Chào buổi sáng. Rất hân hạnh. Tôi tên là Minn.
+B|おはようございます。はじめまして。グエン・ミンと申します。|Chào buổi sáng. Rất hân hạnh được gặp mọi người. Tôi là Nguyễn Minh.
 B|ベトナムのハノイから参りました。|Tôi đến từ Hà Nội, Việt Nam.
 B|ベトナムでは3年間、工場の設備保全の仕事をしていました。|Ở Việt Nam tôi làm bảo trì thiết bị nhà máy 3 năm.
 B|日本語はまだ勉強中ですが、一生懸命頑張ります。|Tiếng Nhật tôi vẫn đang học, nhưng tôi sẽ cố gắng hết sức.
@@ -74,7 +74,7 @@ B|…反応しました。PLCの入力も入っています。|…Đã phản �
 A|よかった。緩み止めも付けておいてください。|Tốt rồi. Gắn thêm chống lỏng nữa nhé.
 B|はい。点検表にも記録しておきます。|Vâng. Tôi sẽ ghi vào bảng kiểm tra.
 `},
-{ id: 'k6-progress', title: 'Báo cáo tiến độ cho cấp trên', jp: '進捗報告', cat: 'IT & tự động hóa', level: 'N3–N2', roles: { A: 'Trưởng phòng', B: 'Kỹ sư' }, note: 'Kết luận trước (結論から), rồi lý do, rồi đề xuất. Nói sớm khi chậm tiến độ.', lines: `
+{ id: 'k6-progress', title: 'Báo cáo tiến độ cho cấp trên', jp: '進捗報告', cat: 'IT & tự động hóa', level: 'N3–N2', roles: { A: 'Trưởng phòng', B: 'Kỹ sư' }, note: 'Kết luận trước (結論から), rồi lý do, rồi đề xuất. Phân biệt: 予定 = kế hoạch đã định; 見込み = dự kiến/khả năng (chưa chắc chắn); 納期 = hạn giao cho khách. Nói sớm khi chậm tiến độ.', lines: `
 B|部長、検査システムの進捗をご報告してもよろしいでしょうか。|Trưởng phòng, tôi xin báo cáo tiến độ hệ thống kiểm tra được không ạ?
 A|はい、お願いします。|Ừ, báo cáo đi.
 B|結論から申し上げますと、予定より2日遅れています。|Nói kết luận trước thì đang chậm 2 ngày so với kế hoạch.
@@ -87,7 +87,7 @@ B|はい、約5万円です。見積もりを添付してメールでお送り�
 A|分かりました。確認して、今日中に返事をします。|Được. Tôi xem rồi trả lời trong hôm nay.
 B|ありがとうございます。よろしくお願いいたします。|Cảm ơn anh. Mong anh xem giúp.
 `},
-{ id: 'k6-spec', title: 'Họp xác nhận đặc tả với khách hàng', jp: '仕様確認の打ち合わせ', cat: 'IT & tự động hóa', level: 'N2', roles: { A: 'Khách hàng', B: 'Kỹ sư hệ thống' }, lines: `
+{ id: 'k6-spec', title: 'Họp xác nhận đặc tả với khách hàng', jp: '仕様確認の打ち合わせ', cat: 'IT & tự động hóa', level: 'N2', roles: { A: 'Khách hàng', B: 'Kỹ sư hệ thống' }, note: '要確認 (ようかくにん) = cần kiểm tra lại, không phải OK cũng không phải NG. 工数 (こうすう) = khối lượng công việc tính bằng người × thời gian, ví dụ 人日 (người-ngày), 人時 (người-giờ).', lines: `
 B|本日はお時間をいただき、ありがとうございます。|Cảm ơn quý công ty đã dành thời gian hôm nay.
 A|こちらこそ、よろしくお願いします。|Chúng tôi cũng vậy, mong được hợp tác.
 B|早速ですが、検査画面の仕様について確認させてください。|Xin vào việc luôn, cho tôi xác nhận về đặc tả màn hình kiểm tra.
@@ -98,7 +98,7 @@ B|承知しました。「要確認」の場合、ラインは止めますか。
 A|止めずに、別のコンベアに流してください。|Không dừng, hãy cho chạy sang băng tải khác.
 B|かしこまりました。その場合、PLCとの信号を一点追加する必要があります。|Vâng. Khi đó cần thêm một tín hiệu với PLC.
 A|それは問題ありません。|Việc đó không vấn đề gì.
-B|仕様変更になりますので、工数とスケジュールを再度お見積もりいたします。|Vì là thay đổi đặc tả nên chúng tôi sẽ báo lại số công và tiến độ.
+B|仕様変更になりますので、工数とスケジュールを再度お見積もりいたします。|Vì là thay đổi đặc tả nên chúng tôi xin báo giá lại khối lượng công (người-ngày) và tiến độ.
 A|分かりました。いつごろいただけますか。|Được. Khoảng khi nào gửi được?
 B|今週の金曜日までにお送りいたします。|Chúng tôi sẽ gửi trước thứ Sáu tuần này.
 A|では、よろしくお願いします。|Vậy nhờ anh nhé.
@@ -116,7 +116,7 @@ B|承知しました。テストも追加しておきます。|Em hiểu rồi. 
 A|修正できたら、また声をかけてください。|Sửa xong thì gọi anh nhé.
 B|はい、ありがとうございます。勉強になりました。|Vâng, cảm ơn anh. Em học được nhiều.
 `},
-{ id: 'k6-phone', title: 'Nhận điện thoại & chuyển lời nhắn', jp: '電話の取り次ぎ', cat: 'Văn phòng & khách hàng', level: 'N3–N2', roles: { A: 'Khách gọi đến', B: 'Bạn (nhân viên)' }, note: 'Khi nói với người ngoài công ty, gọi đồng nghiệp mình không có さん (田中は…).', lines: `
+{ id: 'k6-phone', title: 'Nhận điện thoại & chuyển lời nhắn', jp: '電話の取り次ぎ', cat: 'Văn phòng & khách hàng', level: 'N3–N2', roles: { A: 'Khách gọi đến', B: 'Bạn (nhân viên)' }, note: 'Kính ngữ trong/ngoài (内と外): với khách bên ngoài, gọi đồng nghiệp công ty mình không kèm さん/役職 (田中は…) và dùng khiêm nhường ngữ (申し伝えます, 承ります); gọi người của công ty khách là 〜様.', lines: `
 B|お電話ありがとうございます。ABC工業、グエンでございます。|Cảm ơn quý khách đã gọi. Công ty ABC Kōgyō, Nguyễn xin nghe.
 A|いつもお世話になっております。山田電機の佐藤と申します。|Cảm ơn anh luôn giúp đỡ. Tôi là Satō của Yamada Denki.
 B|佐藤様、いつもお世話になっております。|Anh Satō, cảm ơn anh luôn giúp đỡ.
@@ -143,11 +143,13 @@ B|遅延証明書をもらってから行きます。|Tôi sẽ lấy giấy ch�
 A|はい、お願いします。|Ừ, nhờ cậu.
 B|ご迷惑をおかけして、すみません。失礼します。|Xin lỗi đã làm phiền. Tôi xin phép.
 `},
-{ id: 'k6-leave', title: 'Xin nghỉ phép', jp: '有給休暇の申請', cat: 'Văn phòng & khách hàng', level: 'N4–N3', roles: { A: 'Trưởng nhóm', B: 'Bạn' }, lines: `
+{ id: 'k6-leave', title: 'Xin nghỉ phép', jp: '有給休暇の申請', cat: 'Văn phòng & khách hàng', level: 'N4–N3', roles: { A: 'Trưởng nhóm', B: 'Bạn' }, note: 'Ngày theo lịch (10→14 là 5 ngày) khác số ngày phép có lương (有給休暇) thực dùng: chỉ tính ngày làm việc, không tính ngày nghỉ của công ty.', lines: `
 B|課長、今ちょっとよろしいでしょうか。|Trưởng nhóm, bây giờ anh có rảnh chút không ạ?
 A|はい、何ですか。|Ừ, chuyện gì?
-B|来月の10日から14日まで、有給休暇をいただきたいのですが。|Tôi muốn xin nghỉ phép từ ngày 10 đến 14 tháng sau.
-A|5日間ですね。何か用事ですか。|5 ngày nhỉ. Có việc gì à?
+B|来月の10日から14日まで、お休みをいただきたいのですが。|Tôi muốn xin nghỉ từ ngày 10 đến 14 tháng sau.
+A|10日から14日ですね。有給は何日使いますか。|Từ ngày 10 đến 14 nhỉ. Dùng mấy ngày phép có lương?
+B|間に土日がありますので、有給休暇は3日です。|Ở giữa có thứ Bảy, Chủ nhật nên tôi dùng 3 ngày phép có lương.
+A|分かりました。何か用事ですか。|Được. Có việc gì à?
 B|はい。妹の結婚式があるので、ベトナムに帰りたいんです。|Vâng. Em gái tôi cưới nên tôi muốn về Việt Nam.
 A|それはおめでとうございます。仕事のほうは大丈夫ですか。|Chúc mừng nhé. Công việc thì ổn chứ?
 B|はい。担当の作業は前の週までに終わらせます。|Vâng. Tôi sẽ hoàn thành phần việc mình phụ trách trước tuần đó.
@@ -201,7 +203,7 @@ A|いいですね！ぜひ行きましょう。|Hay đấy! Nhất định đi n
 B|あ、グラスが空いていますね。どうぞ。|À, ly của anh hết rồi. Mời anh.
 A|ありがとう。じゃ、グエンさんにも。|Cảm ơn. Để tôi rót cho anh nữa.
 `},
-{ id: 'k6-clinic', title: 'Đi khám bệnh', jp: '病院で受診', cat: 'Đời sống', level: 'N4', roles: { A: 'Bác sĩ', B: 'Bạn' }, lines: `
+{ id: 'k6-clinic', title: 'Đi khám bệnh', jp: '病院で受診', cat: 'Đời sống', level: 'N4', roles: { A: 'Bác sĩ', B: 'Bạn' }, note: 'Hội thoại để học tiếng Nhật, không phải tư vấn y tế. Xét nghiệm âm tính chưa chắc đã loại trừ bệnh; hãy làm theo hướng dẫn của bác sĩ.', lines: `
 A|今日はどうしましたか。|Hôm nay anh bị sao?
 B|昨日の夜から熱があって、喉が痛いです。|Từ tối hôm qua tôi bị sốt và đau họng.
 A|熱は何度ありますか。|Sốt bao nhiêu độ?
@@ -211,7 +213,8 @@ B|咳が少し出ます。鼻水は出ません。|Ho một chút. Không sổ m
 A|では、口を開けてください。…喉が赤くなっていますね。|Há miệng ra nào… Họng đỏ lên rồi.
 A|念のため、インフルエンザの検査をしましょう。|Để chắc chắn, xét nghiệm cúm nhé.
 B|はい、お願いします。|Vâng, nhờ bác sĩ.
-A|検査は陰性でした。風邪ですね。薬を三日分出します。|Kết quả âm tính. Là cảm thông thường. Tôi kê thuốc 3 ngày.
+A|インフルエンザの検査は陰性でした。ただ、検査が早いと陽性が出ないこともあります。|Xét nghiệm cúm âm tính. Tuy nhiên nếu xét nghiệm quá sớm thì có khi chưa ra dương tính.
+A|今日は熱と喉の薬を三日分出します。悪くなったら、また来てください。|Hôm nay tôi kê thuốc hạ sốt và thuốc họng 3 ngày. Nếu nặng hơn thì hãy quay lại khám.
 B|仕事は休んだほうがいいですか。|Tôi có nên nghỉ làm không ạ?
 A|熱が下がるまでは、休んでください。|Hãy nghỉ cho đến khi hạ sốt.
 B|分かりました。診断書をいただけますか。|Tôi hiểu rồi. Cho tôi xin giấy chẩn đoán được không ạ?

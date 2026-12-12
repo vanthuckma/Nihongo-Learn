@@ -1,17 +1,17 @@
 'use strict';
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
-  const VERSION = '1.0.3'; // update.bat tự tăng số này
+  const VERSION = '1.0.4'; // update.bat tự tăng số này
   const { icon, esc, $ } = UI;
   const NAV = [
-    { id: 'home', label: 'Hôm nay', ic: 'home' },
+    { id: 'home', label: 'Home', ic: 'home' },
     { id: 'cards', label: 'Flashcard', ic: 'cards' },
     { id: 'kaiwa', label: 'Hội thoại', ic: 'chat', sub: ['shadow'] },
     { id: 'learn', label: 'Học', ic: 'book', sub: ['words', 'kanji', 'exam', 'grammar', 'phrases', 'pron', 'quiz', 'data', 'music', 'update'] },
     { id: 'settings', label: 'Cài đặt', ic: 'gear' },
   ];
   const SIDE = [
-    ['home', 'Hôm nay', 'home'], ['cards', 'Flashcard', 'cards'], ['kaiwa', 'Hội thoại kaiwa', 'chat'], ['shadow', 'Shadowing', 'mic'], ['phrases', 'Mẫu câu', 'phrase'],
+    ['home', 'Home', 'home'], ['cards', 'Flashcard', 'cards'], ['kaiwa', 'Hội thoại kaiwa', 'chat'], ['shadow', 'Shadowing', 'mic'], ['phrases', 'Mẫu câu', 'phrase'],
     ['words', 'Từ vựng', 'book'], ['kanji', 'Kanji', 'grammar'], ['grammar', 'Ngữ pháp', 'grammar'], ['exam', 'Luyện thi JLPT', 'trophy'], ['pron', 'Phát âm', 'ear'], ['music', 'Học qua bài hát', 'music'], ['quiz', 'Kiểm tra', 'quiz'],
     ['data', 'Từ của tôi', 'data'], ['update', 'Cập nhật dữ liệu', 'refresh'], ['settings', 'Cài đặt', 'gear'],
   ];
@@ -108,6 +108,10 @@ const App = (() => {
   }
   function boot() {
     Custom.load();
+    { // 1.0.4: trọng tâm flashcard mặc định mới (N3, N2, Mẫu câu kaiwa, IT & tự động hóa) — chỉ đổi nếu người dùng chưa tự chọn
+      const st = Store.settings, f = JSON.stringify(st.focus || null);
+      if (!st.focusV2) { if ([null, ["N5","Mẫu câu kaiwa","IT & tự động hóa"], ["N5","Mẫu câu kaiwa","Đời sống"]].some(x => JSON.stringify(x) === f)) st.focus = [...Cards.DEFAULT_FOCUS]; st.focusV2 = true; Store.save(); }
+    }
     applyTheme();
     window.addEventListener('hashchange', render);
     if (!Store.s.onboarded && Object.keys(Store.s.srs).length) Store.s.onboarded = true;

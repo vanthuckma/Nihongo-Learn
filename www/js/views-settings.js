@@ -124,10 +124,12 @@ ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu
         <p><a href="#/update">${icon('refresh')} Cập nhật dữ liệu (gói từ vựng, ngữ pháp, kaiwa) · kiểm tra bản mới</a></p>
         <div class="row"><button class="btn danger sm" id="reset">Xóa toàn bộ tiến độ</button><button class="btn ghost sm" id="adminOff">🔒 Tắt chế độ quản trị</button></div>
       </section>` : ''}
-      <section class="card about"><h3>Giới thiệu</h3>
-        <p id="ver"><b>Nihongo Pro ${App.VERSION}</b> — ${UI.fmt(DB.words.length)} thẻ từ vựng/mẫu câu, ${DB.grammar.length} mẫu ngữ pháp, ${DB.dialogs.length} bài hội thoại, ${DB.songs.length} bài hát.</p>
-        <p class="muted small">Nội dung do nhóm biên soạn để tự học, tham khảo danh mục JLPT phổ biến và thực tế công việc ở Nhật; không phải danh sách chính thức của JLPT. Giọng đọc do hệ điều hành cung cấp.</p>
-        <p class="muted small">Danh sách từ vựng JLPT N5–N2 bổ sung dựa trên JLPT vocabulary lists của Jonathan Waller (<a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">tanos.co.uk</a>, giấy phép CC BY) qua dự án <a href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a>; nghĩa tiếng Việt do app biên soạn. Kanji N5–N1: <a href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a> (MIT) dựa trên KANJIDIC2 của <a href="https://www.edrdg.org/" target="_blank" rel="noopener">EDRDG</a> (CC BY-SA); âm Hán Việt tham khảo <a href="https://github.com/trungnt2910/KanjiDictVN" target="_blank" rel="noopener">KanjiDictVN</a>. Lời bài hát chỉ có ở các bài đồng dao đã thuộc phạm vi công cộng; bài hát phổ biến thuộc bản quyền của tác giả.</p>
+      <section class="card about">
+        <div class="about-head"><img src="icons/logo-128.png" alt="" width="56" height="56"><div><b class="wordmark">Nihongo <i>Pro</i></b><small lang="ja">日本語プロ</small></div></div>
+        <p class="about-quote" lang="ja">学ぶ楽しさ、広がる未来。</p>
+        <p class="small muted">Niềm vui học tập, mở rộng tương lai — học tiếng Nhật mỗi ngày cho cuộc sống và công việc ở Nhật.</p>
+        <p id="ver" class="small"><b>Phiên bản ${App.VERSION}</b></p>
+        <details class="credits"><summary class="small muted">Nguồn dữ liệu & giấy phép</summary><p class="small muted">Từ vựng JLPT: Jonathan Waller (<a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">tanos.co.uk</a>, CC BY) qua <a href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a>. Kanji: <a href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a> (MIT), KANJIDIC2 – <a href="https://www.edrdg.org/" target="_blank" rel="noopener">EDRDG</a> (CC BY-SA); âm Hán Việt tham khảo <a href="https://github.com/trungnt2910/KanjiDictVN" target="_blank" rel="noopener">KanjiDictVN</a>. Phông chữ Be Vietnam Pro (OFL). Nghĩa tiếng Việt do app biên soạn; lời bài hát chỉ có ở bài thuộc phạm vi công cộng.</p></details>
       </section>`;
     const on = (id, ev, fn) => main.querySelector('#' + id).addEventListener(ev, fn);
     on('name', 'change', e => { st.name = e.target.value.trim(); Store.save(); });

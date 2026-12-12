@@ -2,7 +2,7 @@
 const Views = {};
 /* Trang "Hôm nay": mục tiêu ngày, nhiệm vụ, chuỗi ngày học, tiến độ. */
 Views.home = {
-  title: 'Hôm nay',
+  title: 'Home',
   render(main) {
     const { icon, esc, ring, ruby, sayBtn, fmt } = UI;
     const st = Store.settings, d = Store.today(), now = Date.now();
@@ -15,12 +15,14 @@ Views.home = {
     const lv = Store.level(), streak = Store.streak();
     const h = new Date().getHours();
     const greet = h < 11 ? ['おはようございます', 'Chào buổi sáng'] : h < 18 ? ['こんにちは', 'Chào buổi chiều'] : ['こんばんは', 'Chào buổi tối'];
-    const gAll = DB.grammar.filter(x => /^N[1-5]$/.test(x.lv) && x.ex.length).sort((a, b) => b.lv.localeCompare(a.lv));
-    const g = Store.s.done['day:' + dk + ':g'] && Store.s.done['day:' + dk + ':gid'] ? (gAll.find(x => x.id === Store.s.dailyG) || gAll[0]) : (gAll.find(x => !Store.s.done[x.id]) || ofDay(gAll));
+    const lvF = focus.filter(x => /^N[1-5]$/.test(x));
+    const gAll0 = DB.grammar.filter(x => /^N[1-5]$/.test(x.lv) && x.ex.length).sort((a, b) => b.lv.localeCompare(a.lv));
+    const gAll = lvF.length && gAll0.some(x => lvF.includes(x.lv)) ? gAll0.filter(x => lvF.includes(x.lv)) : gAll0;
+    if (Store.s.dailyGDay !== dk || !gAll.some(x => x.id === Store.s.dailyG)) { Store.s.dailyG = (gAll.find(x => !Store.s.done[x.id]) || ofDay(gAll)).id; Store.s.dailyGDay = dk; Store.save(); }
+    const g = gAll.find(x => x.id === Store.s.dailyG);
     const dlg = ofDay(DB.dialogs, 3);
-    const phr = ofDay(DB.words.filter(w => w.phrase), 7);
-    const song = DB.songs.length ? (DB.songs.find(x => !Store.s.done[x.id] && x.kind === 'doyo' && (seed + x.id.length) % 3 === 0) || ofDay(DB.songs, 11)) : null;
-    const gDone = Store.s.done['day:' + dk + ':g'], pDone = Store.s.done['day:' + dk + ':p'];
+    const shDone = Store.dayKey(new Date((Store.s.shadow || {})[dlg.id]?.last || 0)) === dk;
+    const gDone = !!Store.s.done[g.id] || !!Store.s.done['day:' + dk + ':g'];
     const learned = DB.words.filter(w => Store.card(w.id)).length, mastered = DB.words.filter(w => Store.mastered(w.id)).length;
     const qz = Store.s.quiz, acc = qz.total ? Math.round(qz.ok / qz.total * 100) : 0;
 
@@ -52,36 +54,14 @@ Views.home = {
     <nav class="quick" aria-label="Lối tắt">${[['cards', 'cards', 'フラッシュカード', 'Flashcard'], ['words', 'book', '単語', 'Từ vựng'], ['kanji', null, '漢字', 'Kanji'], ['grammar', 'grammar', '文法', 'Ngữ pháp'], ['exam', 'trophy', '試験対策', 'Luyện thi'], ['music', 'music', '日本の歌', 'Bài hát']]
       .map(([h, ic, j, t], i) => `<a href="#/${h}" class="${i % 2 ? 'y' : 'g'}"><span class="q-ic">${ic ? icon(ic) : '<b lang="ja">漢</b>'}</span><b lang="ja">${j}</b><small>${t}</small></a>`).join('')}</nav>
 
-    <h3 class="section-title">${icon('target')} Nhiệm vụ hôm nay <small class="muted">${[due === 0 && d.rev > 0, newLeft === 0, gDone, Store.s.done[dlg.id]].filter(Boolean).length}/5</small></h3>
+    <h3 class="section-title">${icon('target')} Nhiệm vụ hôm nay <small class="muted">${[due === 0 && d.rev > 0, newLeft === 0, gDone, Store.s.done[dlg.id], shDone].filter(Boolean).length}/5</small></h3>
     <div class="tasks card">
       ${task(due === 0 && d.rev > 0, 'refresh', `Ôn ${due} thẻ đến hạn`, due ? 'Lặp lại ngắt quãng giúp nhớ lâu' : d.rev ? 'Đã ôn xong, tuyệt vời!' : 'Chưa có thẻ cần ôn', due ? `<a class="btn sm" href="#/study/due">Ôn ngay</a>` : '')}
       ${task(newLeft === 0, 'sparkle', `Học ${newLeft} từ mới`, `Trọng tâm: ${focus.map(c => esc(DB.cat(c).short)).join(', ')}`, newLeft && newAvail ? `<a class="btn sm" href="#/study/today">Học</a>` : '')}
       ${task(gDone, 'grammar', `Ngữ pháp: <span lang="ja">${esc(g.p)}</span>`, esc(g.m), `<a class="btn sm ghost" href="#/grammar/${g.lv}/${g.id}">Xem</a>`)}
       ${task(Store.s.done[dlg.id], 'chat', `Hội thoại: ${esc(dlg.title)}`, `${esc(DB.cat(dlg.cat).short)} · ${dlg.lines.length} câu`, `<a class="btn sm ghost" href="#/kaiwa/${dlg.id}">Mở</a>`)}
-      ${task(Store.dayKey(new Date((Store.s.shadow || {})[dlg.id]?.last || 0)) === dk, 'mic', 'Shadowing 5 phút', 'Nói đuổi theo bài hội thoại hôm nay', `<a class="btn sm ghost" href="#/shadow/${encodeURIComponent(dlg.id)}">Luyện</a>`)}
+      ${task(shDone, 'mic', 'Shadowing 5 phút', 'Nói đuổi theo bài hội thoại hôm nay', `<a class="btn sm ghost" href="#/shadow/${encodeURIComponent(dlg.id)}">Luyện</a>`)}
     </div>
-
-    <div class="grid2">
-      <section class="card phrase-day">
-        <p class="eyebrow">${icon('phrase')} Câu nói hôm nay</p>
-        <p class="jp-big" lang="ja">${esc(phr.jp)}</p>
-        <p class="vi">${esc(phr.vi)}</p>${phr.ex ? `<p class="muted small">💡 ${esc(phr.ex)}</p>` : ''}
-        <div class="row">${sayBtn(phr.jp, 'Nghe', 'btn ghost')}<button class="btn ${pDone ? 'ghost' : ''}" id="pDone" ${pDone ? 'disabled' : ''}>${pDone ? '✓ Đã thuộc' : 'Đã nói theo (+5 XP)'}</button></div>
-      </section>
-      <section class="card grammar-day">
-        <p class="eyebrow">${icon('grammar')} Ngữ pháp ${esc(g.lv)}</p>
-        <p class="jp-big" lang="ja">${esc(g.p)}</p>
-        <p class="vi">${esc(g.m)}</p>
-        <p class="example" lang="ja">${esc(g.ex[0][0])} ${sayBtn(g.ex[0][0])}</p><p class="muted small">${esc(g.ex[0][1])}</p>
-        <button class="btn ${gDone ? 'ghost' : ''}" id="gDone" ${gDone ? 'disabled' : ''}>${gDone ? '✓ Đã hiểu' : 'Đã hiểu (+5 XP)'}</button>
-      </section>
-    </div>
-
-    ${song ? `<a class="card song-day" href="#/music/${esc(song.id)}">
-      <span class="song-day-ic">🎵</span>
-      <span class="song-day-body"><span class="eyebrow">Học tiếng Nhật qua bài hát</span><b lang="ja">${esc(song.t)}</b><small>${esc(song.a)} · ${song.lyrics ? 'có lời + dịch' : 'từ vựng theo bài'} · ${DB.songs.filter(x => Store.s.done[x.id]).length}/${DB.songs.length} bài đã học</small></span>
-      <span class="btn sm">Nghe</span></a>
-    <p class="song-all"><a href="#/music">${icon('music')} Xem tất cả ${DB.songs.length} bài hát →</a></p>` : ''}
 
     <h3 class="section-title">${icon('target')} Tiến độ JLPT</h3>
     <div class="card jlpt">${['N5', 'N4', 'N3', 'N2', 'N1'].map(L => {
@@ -114,8 +94,6 @@ Views.home = {
       }).join('')}
     </div></details>`;
 
-    main.querySelector('#gDone')?.addEventListener('click', () => { Store.markDone('day:' + dk + ':g'); Store.markDone('day:' + dk + ':gid'); Store.s.dailyG = g.id; Store.markDone(g.id); Store.addXP(5); UI.toast('+5 XP · ' + UI.cheer()); App.render(); });
-    main.querySelector('#pDone')?.addEventListener('click', () => { Store.markDone('day:' + dk + ':p'); Store.addXP(5); UI.toast('+5 XP · ' + UI.cheer()); App.render(); });
   },
 };
 
@@ -152,7 +130,7 @@ Views.welcome = {
     const levels = [['N5', '🌱 Mới bắt đầu', 'Chưa biết / mới học kana'], ['N4', '🌿 Sơ cấp (N4)', 'Giao tiếp cơ bản'], ['N3', '🌸 Trung cấp (N3)', 'Làm việc được, cần nâng cao'], ['N2', '🎋 Trung cao (N2)', 'Luyện thi N2, dùng trong công việc']];
     const times = [[5, '5 phút', 30, 5], [10, '10 phút', 50, 10], [20, '20 phút', 100, 15], [30, '30 phút+', 150, 20]];
     const fields = ['IT & tự động hóa', 'Điện & PLC', 'Cơ khí & nhà máy', 'Công trường & xây dựng', 'Văn phòng & khách hàng', 'Đời sống'];
-    const sel = { lv: 'N5', t: 10, f: new Set(['Đời sống']) };
+    const sel = { lv: 'N3', t: 10, f: new Set(['IT & tự động hóa']) };
     const draw = () => {
       main.innerHTML = `<section class="card welcome">
         <img class="welcome-logo" src="images/logo-full.jpg" alt="Nihongo Pro 日本語プロ — 学ぶ楽しさ、広がる未来。"><div class="flags" aria-label="Việt Nam và Nhật Bản"><span>🇻🇳</span><span class="flag-heart">🤝</span><span>🇯🇵</span></div><h2>Chào mừng đến Nihongo Pro!</h2><p class="muted small"><span lang="ja">学ぶ楽しさ、広がる未来。</span><br>Niềm vui học tập, mở rộng tương lai.</p>
@@ -175,7 +153,7 @@ Views.welcome = {
       main.querySelector('#go').onclick = () => {
         const t = times.find(x => x[0] === sel.t);
         st.goal = t[2]; st.newPerDay = t[3];
-        st.focus = [sel.lv, 'Mẫu câu kaiwa', ...sel.f];
+        st.focus = [...new Set([sel.lv, ...({ N4: ['N3'], N3: ['N2'] }[sel.lv] || []), 'Mẫu câu kaiwa', ...sel.f])]; st.examLv = sel.lv;
         done(); App.refreshStats(); UI.confetti(); UI.toast('Đã thiết lập xong — がんばりましょう！'); App.go('home');
       };
     };

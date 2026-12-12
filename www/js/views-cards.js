@@ -1,7 +1,7 @@
 'use strict';
 /* Flashcard: danh sách bộ thẻ, phiên học lặp lại ngắt quãng, tra từ vựng. */
 const Cards = (() => {
-  const DEFAULT_FOCUS = ['N5', 'Mẫu câu kaiwa', 'IT & tự động hóa'];
+  const DEFAULT_FOCUS = ['N3', 'N2', 'Mẫu câu kaiwa', 'IT & tự động hóa'];
   const focus = () => { const f = (Store.settings.focus || DEFAULT_FOCUS).filter(k => DB.words.some(w => w.cat === k)); return f.length ? f : ['N5']; };
   const inDeck = (key) => {
     if (key === 'today' || key === 'due') return () => true;

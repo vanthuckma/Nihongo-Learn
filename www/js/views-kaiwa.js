@@ -1,6 +1,24 @@
 'use strict';
 /* Hội thoại kaiwa (nghe, nhập vai, shadowing) và kho mẫu câu theo tình huống. */
-const dialogImage = c => ({ 'IT & tự động hóa': 'it', 'Điện & PLC': 'mechanical', 'Cơ khí & nhà máy': 'mechanical', 'Công trường & xây dựng': 'mechanical', 'Văn phòng & khách hàng': 'office', 'Đời sống': 'daily' })[c] || 'daily';
+/* Mỗi bài hội thoại có hình minh họa riêng (biểu tượng chính + phụ trên nền màu theo chủ đề). */
+const DLG_ART = {
+  d0: ['🐞', '💻'], d1: ['🏭', '👷'], d2: ['🧰', '📋'], d3: ['📅', '🏥'], d4: ['🗓️', '🤝'], d5: ['📐', '📄'], d6: ['📡', '🔍'], d7: ['🎫', '🚄'],
+  d8: ['🎛️', '⚡'], d9: ['🧪', '💻'], d10: ['☕', '🕑'], d11: ['🗺️', '🚶'], d12: ['📏', '⚙️'],
+  'k6-first-day': ['🙇', '🏢'], 'k6-chorei': ['🦺', '📣'], 'k6-crane': ['🏗️', '⚠️'], 'k6-machine-stop': ['🛑', '⚙️'], 'k6-sensor': ['📟', '🔦'],
+  'k6-progress': ['📊', '👔'], 'k6-spec': ['📝', '💬'], 'k6-review': ['👀', '⌨️'], 'k6-phone': ['☎️', '📝'], 'k6-late': ['⏰', '🚃'],
+  'k6-leave': ['🏖️', '📨'], 'k6-teach': ['👨‍🏫', '🔧'], 'k6-apology': ['🙏', '📦'], 'k6-nomikai': ['🍻', '🏮'], 'k6-clinic': ['🩺', '💊'],
+  'k6-apartment': ['🏠', '🔑'], 'k6-cityhall': ['🏛️', '📄'], 'k6-delivery': ['🚚', '📦'],
+  'k61-delay': ['⏳', '📈'], 'k61-ask-again': ['❓', '👂'], 'k61-meeting': ['🙋', '📊'], 'k61-overtime': ['🌙', '💼'], 'k61-visitor': ['🤝', '🍵'],
+  'k61-plc-change': ['🖥️', '🔌'], 'k61-alarm': ['🚨', '📞'], 'k61-ky': ['⛑️', '☀️'], 'k61-hiyari': ['😰', '⚠️'], 'k61-defect': ['🔎', '🏷️'],
+  'k61-standup': ['🧑‍💻', '⏱️'], 'k61-incident': ['🔥', '🖧'], 'k61-lunch': ['🍱', '😊'], 'k61-supermarket': ['🛒', '🥬'], 'k61-train': ['🚉', '🗺️'],
+  'k61-izakaya': ['🍢', '🍶'], 'k61-neighbor': ['👋', '♻️'], 'k61-bank': ['🏦', '💴'], 'k61-salon': ['💇', '✂️'], 'k61-phone-contract': ['📱', '✍️'],
+};
+const CAT_ART = { 'IT & tự động hóa': ['💻', '⚙️'], 'Điện & PLC': ['⚡', '🎛️'], 'Cơ khí & nhà máy': ['⚙️', '🏭'], 'Công trường & xây dựng': ['🏗️', '🦺'], 'Văn phòng & khách hàng': ['🏢', '💼'], 'Đời sống': ['🏠', '🌸'] };
+function dialogArt(d, big) {
+  const [a, b] = DLG_ART[d.id] || CAT_ART[d.cat] || ['💬', '🌸'];
+  const c = DB.cat(d.cat).color, h = parseInt(DB.hash(d.id), 36) % 40 - 20;
+  return `<span class="dlg-art ${big ? 'big' : ''}" style="--c:${c};--h:${h}deg" aria-hidden="true"><i>${a}</i><em>${b}</em></span>`;
+}
 
 Views.kaiwa = {
   title: args => args[0] ? (DB.dialogs.find(d => d.id === args[0])?.title || 'Hội thoại') : 'Hội thoại kaiwa',
@@ -17,7 +35,7 @@ Views.kaiwa = {
       <a class="card link-card" href="#/shadow">${icon('mic')}<span><b>🔁 Shadowing — luyện nói như người bản xứ</b><small>Nghe → nói đuổi theo → ghi âm so sánh → chấm điểm, có mẹo phát âm từng câu</small></span>${icon('next')}</a>
       <div class="chips scroll"><button class="chip-btn ${!f ? 'on' : ''}" data-f="">Tất cả</button>${cats.map(c => `<button class="chip-btn ${f === c ? 'on' : ''}" data-f="${esc(c)}">${esc(DB.cat(c).icon)} ${esc(DB.cat(c).short)}</button>`).join('')}</div>
       <div class="dlg-grid">${DB.dialogs.filter(d => !f || d.cat === f).map(d => `<a class="dlg-card ${Store.s.done[d.id] ? 'done' : ''}" href="#/kaiwa/${d.id}" style="--c:${DB.cat(d.cat).color}">
-        <img src="images/${dialogImage(d.cat)}.png" alt="" loading="lazy">
+        ${dialogArt(d)}
         <div class="dlg-txt"><span class="dlg-meta">${esc(DB.cat(d.cat).short)} · ${esc(d.level)} · ${d.lines.length} câu</span><b>${esc(d.title)}</b>${d.jp ? `<small lang="ja">${esc(d.jp)}</small>` : ''}</div>
         ${Store.s.done[d.id] ? `<span class="done-badge">${icon('check')}</span>` : ''}</a>`).join('')}</div>
       <a class="card link-card" href="#/phrases">${icon('phrase')}<span><b>Kho mẫu câu theo tình huống</b><small>Chào hỏi, 報連相, điện thoại, họp, an toàn 現場, bệnh viện…</small></span>${icon('next')}</a>`;
@@ -32,7 +50,7 @@ Views.kaiwa = {
     const roleName = r => d.roles?.[r] || r;
     main.innerHTML = `
       <section class="dlg-head card" style="--c:${DB.cat(d.cat).color}">
-        <img src="images/${dialogImage(d.cat)}.png" alt="">
+        ${dialogArt(d, true)}
         <div><p class="eyebrow">${UI.chip(d.cat)} <span class="chip">${esc(d.level)}</span></p><h2>${esc(d.title)}</h2>${d.jp ? `<p lang="ja" class="muted">${esc(d.jp)}</p>` : ''}
         <p class="small">👤 A: ${esc(roleName('A'))} · 👤 B: ${esc(roleName('B'))}</p>${d.note ? `<p class="small muted">💡 ${esc(d.note)}</p>` : ''}</div>
       </section>

@@ -2,7 +2,7 @@
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
   const VERSION = '1.0.0'; // số phiên bản hiển thị (chỉ đổi khi phát hành chính thức)
-  const BUILD = 13; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
+  const BUILD = 14; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Home', ic: 'home' },
@@ -122,6 +122,7 @@ const App = (() => {
     const typing = el => el?.matches?.('input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea');
     document.addEventListener('focusin', e => { if (typing(e.target)) document.body.classList.add('kb'); });
     document.addEventListener('focusout', e => { if (typing(e.target)) document.body.classList.remove('kb'); });
+    try { navigator.storage?.persist?.(); } catch { /* xin trình duyệt giữ dữ liệu lâu dài (không bảo đảm trên iOS) */ }
     document.addEventListener('visibilitychange', () => { if (document.hidden) Speech.stop(); });
     if (!Store.s.onboarded && Object.keys(Store.s.srs).length) Store.s.onboarded = true;
     if (!Store.s.onboarded && Views.welcome && !location.hash.replace(/^#\/?/, '')) location.replace('#/welcome');

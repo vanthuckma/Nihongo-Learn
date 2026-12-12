@@ -128,12 +128,20 @@ ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu
         <p><a href="#/update">${icon('refresh')} Cập nhật dữ liệu (gói từ vựng, ngữ pháp, kaiwa) · kiểm tra bản mới</a></p>
         <div class="row"><button class="btn danger sm" id="reset">Xóa toàn bộ tiến độ</button><button class="btn ghost sm" id="adminOff">🔒 Tắt chế độ quản trị</button></div>
       </section>` : ''}
+      <details class="card privacy"><summary><b>🔒 Quyền riêng tư & dữ liệu</b></summary>
+        <ul class="small">
+          <li>Tiến độ học, từ của bạn và gói dữ liệu chỉ lưu trong trình duyệt trên thiết bị này. App không có tài khoản và không gửi dữ liệu học lên máy chủ.</li>
+          <li>Bản ghi âm chỉ giữ tạm khi bạn đang ở trang luyện nói; không được lưu lại và không gửi đi.</li>
+          <li>Nút <b>Nói</b> dùng nhận diện giọng nói của trình duyệt/hệ điều hành. Trên một số thiết bị (vd. Chrome), âm thanh được gửi tới máy chủ của Google hoặc Apple để nhận dạng. Không muốn thì chỉ dùng Ghi âm và Tự đánh giá.</li>
+          <li>Giọng đọc dùng giọng có sẵn trên máy; nếu máy chưa có giọng Nhật, có thể cần mạng.</li>
+          <li>iPhone có thể xóa dữ liệu web của app nếu lâu không mở. App không thể hứa lưu vĩnh viễn.</li>
+        </ul></details>
       <section class="card about">
         <div class="about-head"><img src="icons/logo-128.png" alt="" width="56" height="56"><div><b class="wordmark">Nihongo <i>Pro</i></b><small lang="ja">日本語プロ</small></div></div>
         <p class="about-quote" lang="ja">学ぶ楽しさ、広がる未来。</p>
         <p class="about-vi"><b>Học tiếng Nhật, mở rộng tương lai.</b></p>
         <p class="small muted about-slogan">Mỗi ngày một bước nhỏ,<br>thêm tự tin trong cuộc sống và công việc.</p>
-        <p id="ver" class="small"><b>Version ${App.VERSION}</b>${st.admin ? ` <span class="muted">· bản dựng ${App.BUILD}</span>` : ''}</p>
+        <p id="ver" class="small"><b>Version ${App.VERSION}</b>${st.admin ? ` <span class="muted">· bản dựng ${App.BUILD} · schema ${Store.s.schema} · nội dung ${DB.contentId()}</span>` : ''}</p>
         <details class="credits"><summary class="small muted">Nguồn dữ liệu & giấy phép</summary><p class="small muted">Từ vựng JLPT: Jonathan Waller (<a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">tanos.co.uk</a>, CC BY) qua <a href="https://github.com/jamsinclair/open-anki-jlpt-decks" target="_blank" rel="noopener">open-anki-jlpt-decks</a>. Kanji: <a href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a> (MIT), KANJIDIC2 – <a href="https://www.edrdg.org/" target="_blank" rel="noopener">EDRDG</a> (CC BY-SA); âm Hán Việt tham khảo <a href="https://github.com/trungnt2910/KanjiDictVN" target="_blank" rel="noopener">KanjiDictVN</a>. Phông chữ Be Vietnam Pro (OFL). Nghĩa tiếng Việt, hội thoại và ví dụ do Nihongo Pro biên soạn (chưa được người bản xứ thẩm định toàn bộ). Phần âm On/Kun dẫn xuất từ KANJIDIC2 được chia sẻ lại theo CC BY-SA 4.0. Ảnh hội thoại và logo do chủ dự án cung cấp. Lời bài hát chỉ có ở bài thuộc phạm vi công cộng; nhạc phổ biến chỉ có liên kết. Giọng đọc dùng giọng có sẵn trên thiết bị. Chi tiết: tệp CREDITS.md trong mã nguồn.</p></details>
       </section>`;
     const on = (id, ev, fn) => main.querySelector('#' + id).addEventListener(ev, fn);

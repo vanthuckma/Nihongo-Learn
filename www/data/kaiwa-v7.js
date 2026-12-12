@@ -8,6 +8,7 @@ V6_DIALOGS.push(
   note: 'Báo cáo theo thứ tự: hiện tượng → điều kiện tái hiện → nguyên nhân dự đoán → cách kiểm chứng → thời hạn báo cáo. Khi chưa chắc chắn, dùng 〜可能性があります, 〜とは限りません.',
   keys: [['不具合', 'ふぐあい', 'Sự cố, lỗi'], ['例外処理', 'れいがいしょり', 'Xử lý ngoại lệ'], ['再現条件', 'さいげんじょうけん', 'Điều kiện tái hiện'], ['排他制御', 'はいたせいぎょ', 'Loại trừ tương hỗ (khóa dữ liệu dùng chung)'], ['該当箇所', 'がいとうかしょ', 'Vị trí liên quan'], ['必要最小限', 'ひつようさいしょうげん', 'Mức tối thiểu cần thiết'], ['検証環境', 'けんしょうかんきょう', 'Môi trường kiểm chứng'], ['回帰テスト', 'かいきテスト', 'Kiểm thử hồi quy'], ['速報', 'そくほう', 'Kết quả sơ bộ'], ['見込み', 'みこみ', 'Dự kiến']],
   pats: [['〜たところ', 'Sau khi thực hiện… thì (kết quả là)…'], ['〜とは限りません', 'Không hẳn là… / Không phải lúc nào cũng…'], ['〜可能性があります', 'Có khả năng…'], ['〜できる見込みです', 'Dự kiến có thể…'], ['〜次第、ご報告します', 'Ngay khi… tôi sẽ báo cáo.']],
+  vary: [['Nguyên nhân đã được xác nhận: lock thiếu ở xử lý ghi. Hãy báo cáo kết quả cho trưởng nhóm (phân biệt rõ với giả thuyết lúc trước).', '検証の結果、原因は書き込み処理のロック漏れと確認できました。修正版で十二時間の連続運転を行い、再発していません。', 'Kết quả kiểm chứng đã xác nhận nguyên nhân là thiếu lock ở xử lý ghi. Bản sửa đã chạy liên tục 12 giờ và không tái phát.']],
   check: [['原因は完全に特定できましたか。', 'Chưa. まだ完全には特定できていません。'], ['速度への影響を減らすために、どうしますか。', 'Giới hạn phạm vi lock ở mức cần thiết: ロックの範囲を必要最小限にします。']],
   lines: `
 A|昨日報告があった不具合の件ですが、調査は進んでいますか。|Về sự cố báo cáo hôm qua, việc điều tra có tiến triển gì không?
@@ -40,6 +41,7 @@ B|承知しました。進展があり次第、ご報告します。|Tôi hiểu
   note: '5人日 (năm ngày công) là khối lượng 1 người làm 5 ngày, không nhất thiết là 5 ngày theo lịch. Với khách hàng, tránh nói thẳng "không được": dùng 現状では難しい, 〜という案もございます.',
   keys: [['仕様変更', 'しようへんこう', 'Thay đổi đặc tả'], ['追加機能', 'ついかきのう', 'Chức năng bổ sung'], ['工数', 'こうすう', 'Khối lượng công việc (công số)'], ['5人日', 'ごにんにち', 'Năm ngày công'], ['納期', 'のうき', 'Thời hạn bàn giao'], ['品質', 'ひんしつ', 'Chất lượng'], ['対応方針', 'たいおうほうしん', 'Phương hướng xử lý'], ['リリース', 'リリース', 'Phát hành'], ['見直す', 'みなおす', 'Xem xét lại'], ['メリット・デメリット', 'メリット・デメリット', 'Ưu nhược điểm']],
   pats: [['現状では対応が難しい状況です。', 'Khó đáp ứng trong điều kiện hiện tại.'], ['追加の検証期間を確保する必要があります。', 'Cần đảm bảo thời gian kiểm chứng bổ sung.'], ['明日中に資料をお送りします。', 'Chúng tôi sẽ gửi tài liệu trong ngày mai.']],
+  vary: [['Khách hàng muốn thêm chức năng nhưng không đổi hạn. Hãy đề xuất phương án thay thế một cách lịch sự.', '申し訳ございませんが、現在の期限のままでは品質を保証できません。今回は必須の機能だけを先に対応し、残りは次回のリリースでいかがでしょうか。', 'Rất xin lỗi, giữ nguyên thời hạn hiện tại thì chúng tôi không đảm bảo được chất lượng. Lần này chúng tôi làm trước các chức năng bắt buộc, phần còn lại để lần phát hành sau có được không ạ?']],
   check: [['追加機能を入れると、納期はどうなりますか。', 'Cần xem xét lại lịch trình (スケジュールの見直しが必要).'], ['納期を変えないための案は何ですか。', 'Tách chức năng bổ sung sang đợt phát hành tiếp theo.']],
   lines: `
 A|先日お願いした追加機能ですが、今回のリリースに入れていただけますか。|Có thể đưa chức năng bổ sung đã yêu cầu vào đợt phát hành này không?
@@ -68,6 +70,7 @@ B|承知いたしました。引き続きよろしくお願いいたします。
   note: 'Gọi giáo viên là 先生. Nhà trẻ ở Nhật thường dùng 連絡帳 (sổ liên lạc) để trao đổi hằng ngày; có việc cần lưu ý thì viết vào sổ hoặc nói khi đưa đón.',
   keys: [['保育園', 'ほいくえん', 'Nhà trẻ'], ['保護者', 'ほごしゃ', 'Phụ huynh'], ['お迎え', 'おむかえ', 'Đón con'], ['お昼寝', 'おひるね', 'Ngủ trưa'], ['食が進まない', 'しょくがすすまない', 'Không tỏ ra muốn ăn'], ['生活リズム', 'せいかつリズム', 'Nhịp sinh hoạt'], ['積み木', 'つみき', 'Đồ chơi xếp khối'], ['連絡帳', 'れんらくちょう', 'Sổ liên lạc'], ['気になる', 'きになる', 'Đáng lưu ý, bận tâm'], ['慣れる', 'なれる', 'Làm quen']],
   pats: [['〜ていただき、ありがとうございます。', 'Cảm ơn vì đã…'], ['無理に〜ず、少しずつ〜といいです。', 'Không ép…, từng chút một… thì tốt.'], ['何か気になることがあれば、教えてください。', 'Nếu có điều gì đáng lưu ý, xin hãy cho tôi biết.']],
+  vary: [['Con bị sốt nhẹ buổi sáng nhưng đã hạ. Hãy báo giáo viên khi đưa con đến lớp.', 'おはようございます。今朝、少し熱がありましたが、今は下がっています。様子を見ていただけますか。何かあったら、すぐに連絡をお願いします。', 'Chào cô. Sáng nay cháu hơi sốt nhưng giờ đã hạ rồi. Cô để ý giúp cháu được không ạ? Có gì xin cô liên lạc ngay.']],
   check: [['子どもは昼ご飯で何を残しましたか。', 'Một ít rau (野菜を少し).'], ['何か問題があったら、先生はどうやって知らせますか。', 'Qua sổ liên lạc (連絡帳).']],
   lines: `
 A|こんにちは。今日もありがとうございました。|Xin chào. Cảm ơn cô đã chăm sóc cháu hôm nay.

@@ -40,9 +40,18 @@ const ALIAS = ctx.ID_ALIAS, cur = new Set([...DB.words.map(w => w.id), ...DB.gra
 const snapPath = 'tests/ids-snapshot.txt', snap = fs.existsSync(snapPath) ? fs.readFileSync(snapPath, 'utf8').split('\n').filter(Boolean) : [];
 const removed = fs.existsSync('tests/ids-removed.txt') ? new Set(fs.readFileSync('tests/ids-removed.txt', 'utf8').split(/\s+/).filter(Boolean)) : new Set();
 const lost = snap.filter(id => !cur.has(id) && !ALIAS[id] && !removed.has(id));
-assert.equal(lost.length, 0, `${lost.length} ID đã biến mất (sẽ mất tiến độ của người học). Thêm vào www/data/id-alias.js: ` + lost.slice(0, 8).join(', '));
+if (process.env.NIHONGO_ROLLBACK && lost.length) console.warn(`Quay về bản cũ: ${lost.length} ID không còn trong bản này (tiến độ vẫn nằm trên máy người dùng).`);
+else assert.equal(lost.length, 0, `${lost.length} ID đã biến mất (sẽ mất tiến độ của người học). Thêm vào www/data/id-alias.js: ` + lost.slice(0, 8).join(', '));
 for (const [a, b] of Object.entries(ALIAS)) assert.ok(cur.has(b), 'id-alias trỏ tới ID không tồn tại: ' + a + ' → ' + b);
 const snapNew = [...new Set([...snap, ...cur])].sort(); if (snapNew.length !== snap.length) { fs.writeFileSync(snapPath, snapNew.join('\n') + '\n'); console.log('ids-snapshot: thêm ' + (snapNew.length - snap.length) + ' ID'); }
+// ---- version.json: schemaVersion + contentVersion (mã nội dung) — App hiển thị cùng mã ở Cài đặt (chế độ quản trị) để đối chiếu ----
+const fnv = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+const contentId = fnv([...cur].sort().join('\n'));
+const schemaV = +fs.readFileSync('www/js/store.js', 'utf8').match(/const SCHEMA = (\d+);/)[1];
+const counts = { words: DB.words.length, grammar: DB.grammar.length, dialogs: DB.dialogs.length, phrases: DB.phrases.reduce((a, s) => a + s.items.length, 0), songs: DB.songs.length };
+if (vj.schema !== schemaV || vj.content?.id !== contentId || JSON.stringify(vj.content?.counts) !== JSON.stringify(counts)) {
+  fs.writeFileSync('www/version.json', JSON.stringify({ ...vj, schema: schemaV, content: { id: contentId, counts } }, null, 2) + '\n'); console.log('version.json: schema ' + schemaV + ', nội dung ' + contentId);
+}
 // ---- README: số liệu tự cập nhật theo dữ liệu thật (update.bat chạy tệp này trước khi đẩy lên GitHub) ----
 const n = x => x.toLocaleString('de-DE');
 const kanjiN = DB.words.filter(w => /^Kanji /.test(w.cat)).length;

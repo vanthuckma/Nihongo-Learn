@@ -35,14 +35,14 @@ $newBuild = $build + 1
 Write-Host ''
 Write-Host ("Phien ban: {0}  (ban dung {1} -> {2})" -f $new, $build, $newBuild) -ForegroundColor Cyan
 # Neu co tools/next-notes.txt (moi dong mot y), dung lam noi dung mac dinh roi xoa trang tep.
-$nn = Join-Path $Root 'tools/next-notes.txt'; $pre = ''
-if (Test-Path $nn) { $pre = ((ReadText 'tools/next-notes.txt') -split "`r?`n" | Where-Object { $_.Trim() }) -join '; ' }
+$nn = Join-Path $Root 'tools/next-notes.txt'; $pre = ''; $preList = @()
+if (Test-Path $nn) { $preList = @((ReadText 'tools/next-notes.txt') -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ }); $pre = $preList -join ' | ' }
 if ($pre) { Write-Host ('Noi dung soan san: ' + $pre) -ForegroundColor DarkGray }
 $notes = Read-Host 'Noi dung cap nhat (cach nhau bang dau ;  - Enter de dung noi dung soan san)'
 if ([string]::IsNullOrWhiteSpace($notes)) { $notes = $pre }
 if ([string]::IsNullOrWhiteSpace($notes)) { $notes = 'Cai thien va sua loi' }
 if ($pre -and (Test-Path $nn)) { WriteText 'tools/next-notes.txt' '' }
-$list = @($notes.Split(';') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($pre -and $notes -eq $pre) { $list = $preList } else { $list = @($notes.Split(';') | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 $date = Get-Date -Format 'yyyy-MM-dd'
 
 # 2) Ghi so phien ban + ban dung vao cac tep
@@ -68,7 +68,15 @@ if ($rd2 -ne $rd) { WriteText 'README.md' $rd2 }
 # 3) Kiem tra du lieu (neu may co Node.js)
 if (Get-Command node -ErrorAction SilentlyContinue) {
   Write-Host 'Kiem tra du lieu...' -ForegroundColor Cyan
-  node tests/content.cjs
+  # Luu ket qua kiem tra cung ban dung (tests/last-run.txt); commit SHA = tag b<build> tren GitHub.
+  $os = [System.Environment]::OSVersion.VersionString
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $out = & node tests/content.cjs 2>&1; $code = $LASTEXITCODE
+  $ErrorActionPreference = $eap
+  $out | ForEach-Object { Write-Host $_ }
+  $hdr = "build $newBuild | $date $(Get-Date -Format 'HH:mm') | node $(node --version) | $os | ket qua: " + $(if ($code -eq 0) { 'DAT' } else { 'LOI' })
+  WriteText 'tests/last-run.txt' ((@($hdr, '') + @($out | ForEach-Object { "$_" })) -join "`n")
+  $global:LASTEXITCODE = $code
   if ($LASTEXITCODE -ne 0) { Write-Host 'Du lieu co loi - da dung lai, chua dua len GitHub.' -ForegroundColor Red; exit 1 }
 }
 

@@ -132,5 +132,7 @@ const DB = (() => {
     for (const it of items) { if (seen.has(it.jp + '|')) continue; seen.add(it.jp + '|'); all.push({ id: it.id, cat: 'Mẫu câu kaiwa', jp: it.jp, kana: '', vi: it.vi, ex: it.note, tr: s.name, phrase: true, sit: sid }); }
   }
 
-  return { hash, CATS, cat, songs, packs, words: all, phrases, grammar: grammarList, dialogs: dialogList, baseCount: all.length };
+  /* Mã nội dung: giống "content.id" trong version.json (tests/content.cjs tính cùng cách) — để đối chiếu bản đang chạy. */
+  const contentId = () => { const ids = [...all.filter(w => !w.pack && !String(w.sit || '').startsWith('pp-')).map(w => w.id), ...grammarList.filter(g => !g.pack).map(g => g.id), ...dialogList.filter(d => !d.pack).map(d => d.id)]; const t = [...new Set(ids)].sort().join('\n'); let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+  return { hash, contentId, CATS, cat, songs, packs, words: all, phrases, grammar: grammarList, dialogs: dialogList, baseCount: all.length };
 })();

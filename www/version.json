@@ -1,17 +1,11 @@
 {
     "version":  "1.0.0",
-    "build":  13,
+    "build":  14,
     "date":  "2026-12-12",
     "notes":  [
-                  "ID ổn định: bảng ID cũ → mới (data/id-alias.js), kiểm tra chặn phát hành nếu ID biến mất",
-                  "Sao lưu có mã kiểm tra",
-                  "tệp hỏng/sửa/từ bản mới hơn bị từ chối, dữ liệu giữ nguyên",
-                  "migration lỗi giữa chừng không mất dữ liệu",
-                  "Gói dữ liệu: minAppVersion, dependencies, checksum, xem trước thêm/sửa/bỏ, quay lại bản trước",
-                  "Cập nhật hỏng giữa chừng: xóa cache dở, bản cũ vẫn chạy offline",
-                  "Luyện nói: tự đánh giá, thông báo lỗi micro rõ ràng",
-                  "cỡ chữ Cực lớn",
-                  "viền focus",
-                  "CREDITS.md"
+                  "version.json có số schema và mã nội dung; admin xem được để đối chiếu với bản đang chạy",
+                  "update.bat lưu kết quả kiểm tra vào tests/last-run.txt; thêm rollback.bat để quay về bản dựng tốt trước đó",
+                  "11 bài hội thoại mới có tình huống biến thể và câu trả lời mẫu để nhập vai",
+                  "Cài đặt: mục Quyền riêng tư \u0026 dữ liệu (nơi lưu dữ liệu, nhận diện giọng nói, ghi âm)"
               ]
 }

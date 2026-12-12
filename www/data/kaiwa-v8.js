@@ -8,6 +8,7 @@ V6_DIALOGS.push(
   note: 'Trong review, người trình bày nên nêu rõ “điều đã quyết định” và “điều còn chờ xác nhận” (未決事項). Khi nhận góp ý, dùng 〜を反映します (sẽ phản ánh vào tài liệu) và hẹn thời hạn cụ thể.',
   keys: [['基本設計', 'きほんせっけい', 'Thiết kế cơ bản'], ['詳細設計', 'しょうさいせっけい', 'Thiết kế chi tiết'], ['画面遷移', 'がめんせんい', 'Chuyển màn hình'], ['想定', 'そうてい', 'Giả định, dự tính'], ['件数', 'けんすう', 'Số bản ghi'], ['応答時間', 'おうとうじかん', 'Thời gian phản hồi'], ['異常系', 'いじょうけい', 'Luồng bất thường (ngoại lệ)'], ['権限', 'けんげん', 'Quyền hạn'], ['未決事項', 'みけつじこう', 'Vấn đề chưa quyết định'], ['指摘', 'してき', 'Góp ý, chỉ ra'], ['反映', 'はんえい', 'Phản ánh (vào tài liệu)']],
   pats: [['〜を前提としています', 'Đang lấy … làm tiền đề'], ['〜と想定しています', 'Đang giả định là …'], ['〜については未定です', 'Về … thì chưa quyết định'], ['ご指摘の点を〜に反映します', 'Sẽ phản ánh điểm góp ý vào …']],
+  vary: [['Bạn là người review. Hãy chỉ ra rằng tài liệu chưa ghi xử lý khi mất kết nối mạng và đề nghị bổ sung.', '一点、確認させてください。通信が切れた場合の処理が記載されていないようです。再接続の方法とユーザーへの表示を追記していただけますか。', 'Cho tôi xác nhận một điểm. Có vẻ tài liệu chưa ghi xử lý khi mất kết nối. Anh bổ sung cách kết nối lại và thông báo hiển thị cho người dùng được không?']],
   check: [['検索結果は何件まで想定していますか。', 'Tối đa 10.000 件, hiển thị 100 件 mỗi trang: 最大一万件で、一ページ百件ずつ表示します。'], ['未決事項は何ですか。', 'Quyền xuất CSV cho người dùng thông thường: 一般ユーザーにCSV出力の権限を与えるかどうかです。'], ['資料の修正はいつまでですか。', 'Thứ Tư: 水曜日までに修正します。']],
   lines: `
 A|では、在庫管理画面の基本設計について説明をお願いします。|Vậy mời anh trình bày thiết kế cơ bản của màn hình quản lý tồn kho.
@@ -37,6 +38,7 @@ B|水曜日までに修正して、もう一度共有いたします。|Tôi s�
   note: 'デッドロック (khóa chết) và 競合 (tranh chấp dữ liệu) là hai lỗi đa luồng hay gặp. Khi đề xuất cách sửa, nói rõ “vì sao” (〜ため) và “rủi ro” (〜おそれがあります) để người nghe đánh giá được.',
   keys: [['スレッド', 'スレッド', 'Luồng (thread)'], ['固まる', 'かたまる', 'Bị treo, đứng'], ['デッドロック', 'デッドロック', 'Khóa chết'], ['競合', 'きょうごう', 'Tranh chấp (truy cập đồng thời)'], ['非同期', 'ひどうき', 'Bất đồng bộ'], ['待ち合わせ', 'まちあわせ', 'Chờ nhau (đồng bộ hóa)'], ['取得順', 'しゅとくじゅん', 'Thứ tự lấy (khóa)'], ['負荷', 'ふか', 'Tải'], ['再現率', 'さいげんりつ', 'Tỉ lệ tái hiện'], ['おそれ', 'おそれ', 'Nguy cơ']],
   pats: [['〜たまま', 'Vẫn ở trạng thái … (không thay đổi)'], ['〜おそれがあります', 'Có nguy cơ …'], ['〜ようにしてみます', 'Sẽ thử làm sao cho …'], ['〜ということは', 'Như vậy có nghĩa là …']],
+  vary: [['Lỗi chưa tái hiện được sau khi sửa, nhưng bạn chưa chắc chắn đã hết. Hãy báo cáo trung thực.', '修正後、一晩テストを流しましたが、再現しませんでした。ただ、発生頻度が低いため、完全に直ったとはまだ言えません。もう二日間、様子を見させてください。', 'Sau khi sửa tôi đã chạy test suốt đêm và lỗi không tái hiện. Tuy nhiên tần suất vốn thấp nên chưa thể nói là đã sửa hoàn toàn. Xin cho tôi theo dõi thêm hai ngày.']],
   check: [['アプリはどんなときに固まりますか。', 'Khi thu thập dữ liệu, khoảng một lần mỗi ngày: データ収集中に、一日に一回ぐらい固まります。'], ['原因として何が考えられますか。', 'Khóa chết do hai luồng lấy khóa theo thứ tự khác nhau: 二つのスレッドがロックを違う順番で取得しているためのデッドロックです。'], ['.Result を使うと何が起きるおそれがありますか。', 'Luồng giao diện bị chặn và có thể treo: UIスレッドが止まって固まるおそれがあります。']],
   lines: `
 B|すみません、今少しよろしいですか。データ収集アプリの件でご相談があります。|Xin lỗi, bây giờ anh có chút thời gian không? Em muốn hỏi ý kiến về ứng dụng thu thập dữ liệu.
@@ -65,6 +67,7 @@ B|承知しました。明日の朝、結果をご報告します。ありがと
   note: 'Không tự ý xóa thay đổi của người khác khi giải quyết xung đột: hãy hỏi người viết đoạn mã đó (〜さんに確認してから). Không force push lên nhánh dùng chung.',
   keys: [['ブランチ', 'ブランチ', 'Nhánh (branch)'], ['マージ', 'マージ', 'Gộp (merge)'], ['コンフリクト', 'コンフリクト', 'Xung đột'], ['取り込む', 'とりこむ', 'Đưa vào, lấy về'], ['差分', 'さぶん', 'Phần khác biệt (diff)'], ['プルリクエスト', 'プルリクエスト', 'Pull request'], ['強制プッシュ', 'きょうせいプッシュ', 'Force push'], ['共有ブランチ', 'きょうゆうブランチ', 'Nhánh dùng chung'], ['こまめに', 'こまめに', 'Thường xuyên, chăm chỉ'], ['ルール', 'ルール', 'Quy tắc']],
   pats: [['〜てしまいました', 'Lỡ … (kết quả không mong muốn)'], ['〜てから〜', 'Sau khi … thì …'], ['〜ないようにしてください', 'Hãy chú ý đừng …'], ['〜ほうが安全です', 'Làm … thì an toàn hơn']],
+  vary: [['Bạn lỡ push nhầm lên nhánh develop. Hãy báo ngay cho trưởng nhóm và hỏi cách xử lý.', 'すみません、間違えてdevelopに直接プッシュしてしまいました。まだ誰もプルしていないと思いますが、取り消し方を相談させていただけますか。', 'Xin lỗi, tôi lỡ push thẳng lên develop. Tôi nghĩ chưa ai pull về, nhưng xin cho tôi hỏi cách hủy thay đổi đó.']],
   check: [['どのファイルでコンフリクトが出ましたか。', 'File cấu hình (設定ファイル): 設定ファイルです。'], ['コンフリクトを解消する前に、何をしますか。', 'Hỏi người đã sửa đoạn đó: その部分を修正した人に確認します。'], ['共有ブランチで禁止されていることは何ですか。', 'Force push: 強制プッシュです。']],
   lines: `
 B|すみません、developブランチにマージしようとしたら、コンフリクトが出てしまいました。|Xin lỗi, khi em định merge vào nhánh develop thì bị xung đột.
@@ -92,6 +95,7 @@ A|了解です。チームのルールは wiki にまとめてあるので、一
   note: 'Khi xác nhận đặc tả với công ty khác, dùng kính ngữ (ご確認いただけますか, 〜でしょうか) và tóm tắt lại bằng văn bản sau cuộc họp (議事録). Các con số (giới hạn, thời gian chờ) nên nhắc lại để tránh hiểu nhầm.',
   keys: [['連携', 'れんけい', 'Liên kết, kết nối (hệ thống)'], ['仕様書', 'しようしょ', 'Tài liệu đặc tả'], ['認証', 'にんしょう', 'Xác thực'], ['発行', 'はっこう', 'Phát hành, cấp'], ['有効期限', 'ゆうこうきげん', 'Thời hạn hiệu lực'], ['上限', 'じょうげん', 'Giới hạn trên'], ['エラーコード', 'エラーコード', 'Mã lỗi'], ['再送', 'さいそう', 'Gửi lại'], ['疎通確認', 'そつうかくにん', 'Kiểm tra kết nối thông suốt'], ['議事録', 'ぎじろく', 'Biên bản họp']],
   pats: [['〜という理解でよろしいでしょうか', 'Tôi hiểu là … có đúng không ạ?'], ['〜を超えた場合', 'Trường hợp vượt quá …'], ['〜ていただけますか', 'Anh/chị có thể … giúp được không ạ?'], ['念のため、確認させてください', 'Để chắc chắn, cho tôi xác nhận lại']],
+  vary: [['Môi trường test của đối tác trả lỗi 401 liên tục. Hãy liên lạc và nhờ họ kiểm tra.', 'お世話になっております。テスト環境でトークンを発行しようとすると、401エラーが返ってきます。IDとパスワードは仕様書のとおりです。お手数ですが、設定をご確認いただけますか。', 'Cảm ơn anh đã hỗ trợ. Khi tôi cấp token trên môi trường test thì bị trả về lỗi 401. ID và mật khẩu đúng như tài liệu đặc tả. Phiền anh kiểm tra giúp phần cài đặt được không ạ?']],
   check: [['認証には何を使いますか。', 'Token, hiệu lực 1 giờ: トークンを使います。有効期限は一時間です。'], ['呼び出し回数の上限は？', '60 lần mỗi phút: 一分間に六十回です。'], ['疎通確認はいつですか。', 'Thứ Hai tuần sau: 来週の月曜日です。']],
   lines: `
 B|本日はお時間をいただき、ありがとうございます。APIの仕様について、いくつか確認させてください。|Cảm ơn anh đã dành thời gian hôm nay. Cho phép tôi xác nhận vài điểm về đặc tả API.
@@ -121,6 +125,7 @@ A|よろしくお願いします。仕様書も最新版に更新しておきま
   note: 'Báo cáo kiểm thử nên có số liệu: tổng số hạng mục, đã chạy, đạt (OK), không đạt (NG), chưa chạy. Nói rõ lý do của hạng mục chưa chạy và ảnh hưởng tới lịch.',
   keys: [['結合テスト', 'けつごうテスト', 'Kiểm thử kết hợp'], ['テスト項目', 'テストこうもく', 'Hạng mục kiểm thử'], ['消化', 'しょうか', 'Hoàn thành (chạy xong hạng mục)'], ['合格', 'ごうかく', 'Đạt'], ['不合格', 'ふごうかく', 'Không đạt'], ['重大度', 'じゅうだいど', 'Mức độ nghiêm trọng'], ['未実施', 'みじっし', 'Chưa thực hiện'], ['環境', 'かんきょう', 'Môi trường'], ['再テスト', 'さいテスト', 'Kiểm thử lại'], ['影響範囲', 'えいきょうはんい', 'Phạm vi ảnh hưởng']],
   pats: [['〜のうち〜', 'Trong số … thì …'], ['〜ため、〜できませんでした', 'Vì … nên đã không thể …'], ['〜次第', 'Ngay sau khi …'], ['〜に影響はありません', 'Không ảnh hưởng đến …']],
+  vary: [['Phát hiện lỗi nghiêm trọng một ngày trước phát hành. Hãy báo cáo ảnh hưởng và đề xuất bước tiếp theo.', '重大な不具合が一件見つかりました。注文の金額が正しく計算されない場合があります。明日のリリースまでに修正と再テストが終わるか分からないため、リリースの延期も含めてご判断をお願いします。', 'Đã phát hiện một lỗi nghiêm trọng: có trường hợp số tiền đơn hàng tính sai. Chưa chắc kịp sửa và test lại trước phát hành ngày mai, nên xin anh quyết định, kể cả việc hoãn phát hành.']],
   check: [['テスト項目は全部で何件ですか。', '200 hạng mục: 二百件です。'], ['重大な不具合は何件ありましたか。', 'Một: 一件です。'], ['未実施の項目がある理由は？', 'Thiết bị máy in chưa được chuẩn bị: プリンターの環境がまだ準備できていないためです。']],
   lines: `
 A|結合テストの状況を教えてください。|Cho tôi biết tình hình kiểm thử kết hợp.
@@ -150,6 +155,7 @@ B|承知しました。テスト結果の一覧も一緒にお送りします。
   note: 'Trong họp quyết định phát hành, người phụ trách cần nêu rõ điều kiện “đi / không đi” (判定基準), thời gian dừng dịch vụ và kế hoạch rollback. Dùng 〜と判断します để đưa ra kết luận.',
   keys: [['リリース', 'リリース', 'Phát hành'], ['判定', 'はんてい', 'Phán định, quyết định'], ['残課題', 'ざんかだい', 'Vấn đề còn tồn'], ['手順書', 'てじゅんしょ', 'Tài liệu quy trình'], ['停止時間', 'ていしじかん', 'Thời gian dừng'], ['切り戻し', 'きりもどし', 'Quay lại bản cũ (rollback)'], ['本番環境', 'ほんばんかんきょう', 'Môi trường thật (production)'], ['監視', 'かんし', 'Giám sát'], ['周知', 'しゅうち', 'Thông báo rộng rãi'], ['見送り', 'みおくり', 'Hoãn lại']],
   pats: [['〜と判断します', 'Tôi phán đoán/kết luận là …'], ['〜場合に備えて', 'Để phòng trường hợp …'], ['〜を条件に', 'Với điều kiện …'], ['〜ことになっています', 'Theo quy định/kế hoạch là …']],
+  vary: [['Sau khi phát hành, hệ thống chạy chậm bất thường. Bạn là người phụ trách, hãy báo cáo và đề xuất quay lại bản cũ.', 'リリース後、画面の表示に通常の三倍ぐらい時間がかかっています。原因はまだ分かっていません。業務への影響が大きいため、手順どおり元のバージョンに切り戻すことを提案します。', 'Sau khi phát hành, màn hình hiển thị chậm gấp khoảng ba lần bình thường. Chưa rõ nguyên nhân. Vì ảnh hưởng lớn tới nghiệp vụ, tôi đề xuất quay lại phiên bản cũ theo đúng quy trình.']],
   check: [['サービスの停止時間はどのぐらいですか。', 'Khoảng 30 phút, từ 2 giờ sáng: 午前二時から約三十分です。'], ['問題が起きたらどうしますか。', 'Quay lại bản cũ trong 15 phút: 十五分で切り戻します。'], ['リリースの結論は？', 'Phát hành với điều kiện sửa xong lỗi hiển thị: 表示の不具合の修正を条件にリリースします。']],
   lines: `
 A|それでは、明日のリリースについて判定会議を始めます。テストの結果はいかがですか。|Vậy chúng ta bắt đầu họp quyết định phát hành cho ngày mai. Kết quả kiểm thử thế nào?
@@ -179,6 +185,7 @@ B|承知しました。修正が終わらなければ、すぐにご連絡して
   note: 'Khi gọi hẹn giao lại, hãy chuẩn bị số theo dõi (お問い合わせ番号) trên giấy báo. Có thể nhờ để hàng trước cửa (置き配) hoặc nhận ở cửa hàng tiện lợi nếu công ty hỗ trợ.',
   keys: [['不在票', 'ふざいひょう', 'Giấy báo vắng nhà'], ['再配達', 'さいはいたつ', 'Giao lại'], ['お問い合わせ番号', 'おといあわせばんごう', 'Số tra cứu (mã vận đơn)'], ['荷物', 'にもつ', 'Hành lý, bưu kiện'], ['時間帯', 'じかんたい', 'Khung giờ'], ['届ける', 'とどける', 'Giao đến'], ['置き配', 'おきはい', 'Giao để trước cửa'], ['代引き', 'だいびき', 'Thanh toán khi nhận hàng'], ['印鑑', 'いんかん', 'Con dấu'], ['サイン', 'サイン', 'Chữ ký']],
   pats: [['〜てほしいんですが', 'Tôi muốn (anh/chị) … giúp'], ['〜でもいいですか', '… cũng được chứ ạ?'], ['〜の間に', 'Trong khoảng …'], ['〜ので、〜', 'Vì … nên …']],
+  vary: [['Bạn không có nhà vào ngày đã hẹn. Hãy gọi điện đổi sang ngày khác.', 'すみません、明日の夜に再配達をお願いしていたんですが、急に用事ができてしまって。あさっての午前中に変更してもらえますか。', 'Xin lỗi, tôi đã hẹn giao lại tối mai nhưng đột nhiên có việc. Có thể đổi sang buổi sáng ngày kia được không ạ?']],
   check: [['いつ届けてもらいますか。', 'Ngày mai, từ 7 đến 9 giờ tối: 明日の夜七時から九時の間です。'], ['置き配はできますか。', 'Không, vì là hàng thanh toán khi nhận: 代引きなので、できません。']],
   lines: `
 A|お電話ありがとうございます。さくら運輸です。|Cảm ơn quý khách đã gọi. Công ty vận chuyển Sakura xin nghe.
@@ -207,6 +214,7 @@ A|かしこまりました。お電話ありがとうございました。|Vâng
   note: 'Bệnh viện lớn ở Nhật thường thu thêm phí nếu không có giấy giới thiệu (選定療養費). Mang theo thẻ bảo hiểm, giấy giới thiệu và sổ thuốc (お薬手帳). Nội dung hội thoại chỉ để luyện tiếng, không phải lời khuyên y tế.',
   keys: [['紹介状', 'しょうかいじょう', 'Giấy giới thiệu (chuyển viện)'], ['初診', 'しょしん', 'Khám lần đầu'], ['受付', 'うけつけ', 'Quầy tiếp nhận'], ['保険証', 'ほけんしょう', 'Thẻ bảo hiểm'], ['問診票', 'もんしんひょう', 'Phiếu khai thông tin bệnh'], ['お薬手帳', 'おくすりてちょう', 'Sổ ghi thuốc'], ['診察券', 'しんさつけん', 'Thẻ khám bệnh'], ['内科', 'ないか', 'Khoa nội'], ['検査', 'けんさ', 'Xét nghiệm, kiểm tra'], ['会計', 'かいけい', 'Quầy thanh toán']],
   pats: [['〜ように言われました', 'Tôi được dặn là hãy …'], ['〜にご記入ください', 'Xin hãy điền vào …'], ['〜てもかまいませんか', '… có được không ạ?'], ['〜までお待ちください', 'Xin chờ đến khi …']],
+  vary: [['Bạn chờ đã lâu mà chưa được gọi. Hãy hỏi nhân viên một cách lịch sự.', 'すみません、九時半に受付をしたんですが、まだ呼ばれていなくて……。あとどのぐらいかかりますか。', 'Xin lỗi, tôi đã đăng ký lúc 9 giờ rưỡi nhưng vẫn chưa được gọi… Còn khoảng bao lâu nữa ạ?']],
   check: [['受付で何を出しますか。', 'Giấy giới thiệu và thẻ bảo hiểm: 紹介状と保険証です。'], ['問診票を書いたあと、どこへ行きますか。', 'Khoa nội, tầng 2: 二階の内科です。'], ['次回から何を持って来ますか。', 'Thẻ khám bệnh: 診察券です。']],
   lines: `
 A|おはようございます。本日はどうされましたか。|Chào buổi sáng. Hôm nay anh/chị đến vì việc gì ạ?

@@ -108,7 +108,8 @@ Views.kaiwa = {
       <div id="turn"></div>
       <a class="card link-card" href="#/shadow/${encodeURIComponent(d.id)}">${icon('mic')}<span><b>Luyện shadowing từng câu</b><small>Lặp câu, nói chậm, ghi âm giọng bạn để so với giọng mẫu, đo độ khớp</small></span>${icon('next')}</a>
       <section class="card dlg-check"><h3>Kiểm tra hiểu bài</h3><div id="chk"></div>
-        ${d.check ? `<details class="dlg-keys"><summary class="small"><b>Tự kiểm tra (${d.check.length} câu hỏi)</b></summary>${d.check.map(([q, a]) => `<p class="small"><b lang="ja">Q. ${esc(q)}</b><br><details class="ans"><summary>Xem đáp án</summary>${esc(a)}</details></p>`).join('')}</details>` : ''}</section>
+        ${d.check ? `<details class="dlg-keys"><summary class="small"><b>Tự kiểm tra (${d.check.length} câu hỏi)</b></summary>${d.check.map(([q, a]) => `<p class="small"><b lang="ja">Q. ${esc(q)}</b><br><details class="ans"><summary>Xem đáp án</summary>${esc(a)}</details></p>`).join('')}</details>` : ''}
+        ${d.vary ? `<details class="dlg-keys vary"><summary class="small"><b>Thử tình huống khác (nhập vai)</b></summary>${d.vary.map(([sit, jp, vi]) => `<div class="vary-item"><p class="small">🎭 ${esc(sit)}</p><p class="small muted">Tự nói trước bằng tiếng Nhật, rồi mới xem câu mẫu.</p><details class="ans"><summary>Xem câu trả lời mẫu</summary><p lang="ja">${esc(jp)} ${UI.sayBtn(jp, '', 'icon-btn sm')}</p><p class="small muted">${esc(vi)}</p></details></div>`).join('')}</details>` : ''}</section>
       <button class="btn wide ${Store.s.done[d.id] ? 'ghost' : ''}" id="finish">${Store.s.done[d.id] ? '✓ Đã học bài này' : 'Hoàn thành bài học (+10 XP)'}</button>`;
 
     const chat = main.querySelector('#chat'), bubbles = [...chat.children], turn = main.querySelector('#turn');

@@ -14,14 +14,15 @@ const DLG_ART = {
   'k61-izakaya': ['🍢', '🍶'], 'k61-neighbor': ['👋', '♻️'], 'k61-bank': ['🏦', '💴'], 'k61-salon': ['💇', '✂️'], 'k61-phone-contract': ['📱', '✍️'],
 };
 const CAT_PHOTO = { 'IT & tự động hóa': 'dlg-it', 'Điện & PLC': 'dlg-electric', 'Công trường & xây dựng': 'dlg-electric', 'Cơ khí & nhà máy': 'dlg-mech', 'Văn phòng & khách hàng': 'dlg-office', 'Đời sống': 'dlg-daily' };
-/** Ảnh minh họa theo chủ đề (từ bộ thiết kế của app) + biểu tượng nhỏ riêng cho từng bài. */
+/** Ảnh minh họa lớn: ảnh riêng của bài (images/dlg/<id>.jpg) nếu có, không thì ảnh theo chủ đề. */
+const DLG_PHOTO = new Set([]);
 function dialogArt(d, big) {
-  const badge = (DLG_ART[d.id] || [])[0] || DB.cat(d.cat).icon || '💬';
-  return `<span class="dlg-art ${big ? 'big' : ''}" aria-hidden="true"><img src="images/${CAT_PHOTO[d.cat] || 'dlg-daily'}.jpg" alt="" loading="lazy"><em>${badge}</em></span>`;
+  const src = DLG_PHOTO.has(d.id) ? `images/dlg/${d.id}.jpg` : `images/${CAT_PHOTO[d.cat] || 'dlg-daily'}.jpg`;
+  return `<span class="dlg-art ${big ? 'big' : ''}" aria-hidden="true"><img src="${src}" alt="" loading="lazy"></span>`;
 }
 
 Views.kaiwa = {
-  title: args => args[0] ? (DB.dialogs.find(d => d.id === args[0])?.title || 'Hội thoại') : 'Hội thoại kaiwa',
+  title: args => args[0] ? (DB.dialogs.find(d => d.id === args[0])?.title || 'Hội thoại') : 'Hội thoại',
   back: args => args[0] ? 'kaiwa' : null,
   filter: '',
   render(main, args) { args[0] ? this.detail(main, args[0]) : this.list(main); },

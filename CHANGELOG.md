@@ -2,6 +2,9 @@
 
 Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
 
+## 1.0.0 - ban dung 8 (2026-12-12)
+- Cai thien va sua loi
+
 ## 1.0.0 - ban dung 7 (2026-12-12)
 - Cai thien va sua loi
 

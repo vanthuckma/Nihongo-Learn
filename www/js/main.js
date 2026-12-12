@@ -2,13 +2,13 @@
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
   const VERSION = '1.0.0'; // số phiên bản hiển thị (chỉ đổi khi phát hành chính thức)
-  const BUILD = 7; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
+  const BUILD = 8; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Home', ic: 'home' },
     { id: 'cards', label: 'Flashcard', ic: 'cards' },
     { id: 'kaiwa', label: 'Hội thoại', ic: 'chat', sub: ['shadow'] },
-    { id: 'learn', label: 'Học', ic: 'book', sub: ['words', 'kanji', 'exam', 'grammar', 'phrases', 'pron', 'quiz', 'data', 'music', 'update'] },
+    { id: 'learn', label: 'Học tập', ic: 'book', sub: ['words', 'kanji', 'exam', 'grammar', 'phrases', 'pron', 'quiz', 'data', 'music', 'update'] },
     { id: 'settings', label: 'Cài đặt', ic: 'gear' },
   ];
   const SIDE = [

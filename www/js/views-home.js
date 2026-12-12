@@ -97,9 +97,9 @@ Views.home = {
   },
 };
 
-/* Trang "Học": lối vào các phần học trên điện thoại. */
+/* Trang "Học tập": lối vào các phần học trên điện thoại. */
 Views.learn = {
-  title: 'Học',
+  title: 'Học tập',
   render(main) {
     const { icon } = UI;
     const kj = DB.words.filter(w => w.kanji).length;

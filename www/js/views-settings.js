@@ -111,6 +111,13 @@ Views.settings = {
         <label class="field">Cỡ chữ ${sel('fs', [0.9, 1, 1.12, 1.25, 1.4], st.fontScale || 1, v => ({ 0.9: 'Nhỏ', 1: 'Vừa (mặc định)', 1.12: 'Lớn', 1.25: 'Rất lớn', 1.4: 'Cực lớn' })[v])}</label>
         <p><a href="#/welcome">🧭 Chọn lại trình độ & lĩnh vực học</a></p>
       </section>
+      <section class="card" id="progress-io"><h3>${icon('data')} Xuất / Nhập tiến độ</h3>
+        <p class="small">Lưu tiến độ học ra một tệp để giữ an toàn hoặc chuyển sang máy khác. Trên iPhone, Safari có thể xóa dữ liệu nếu lâu không mở app, nên hãy xuất tệp thường xuyên.</p>
+        <p class="muted small">Hiện có: ${DB.words.filter(w => Store.card(w.id)).length} thẻ đã học · ${Store.totalXP()} XP · ${Custom.list.length} từ của tôi.</p>
+        ${(() => { const lb = Store.s.lastBackup; const days = lb ? Math.floor((Date.now() - lb) / 864e5) : null; return lb ? `<p class="small ${days >= 14 ? 'warn-text' : 'muted'}">Lần xuất gần nhất: ${new Date(lb).toLocaleDateString('vi-VN')}${days >= 14 ? ` (${days} ngày trước, nên xuất lại)` : ''}</p>` : '<p class="small warn-text">Bạn chưa xuất tiến độ lần nào.</p>'; })()}
+        <div class="row"><button class="btn" id="exp">Xuất tiến độ</button><label class="btn ghost file">Nhập tiến độ<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+        <p class="muted small">Nhập sẽ thay tiến độ hiện tại bằng nội dung trong tệp. Tệp lỗi hoặc bị sửa sẽ bị từ chối, dữ liệu hiện tại vẫn giữ nguyên.</p>
+      </section>
       <div id="voice"></div>
       ${st.admin ? `      <section class="card admin-box"><h3>📲 Cài app lên thiết bị <span class="admin-tag">Quản trị</span></h3>
         ${standalone ? '<p>✅ Bạn đang dùng bản đã cài như app.</p>' : ''}
@@ -120,8 +127,6 @@ Views.settings = {
         <p class="muted small">Tiến độ học được lưu riêng trên từng thiết bị.</p>
       </section>` : ''}
 ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu & khôi phục <span class="admin-tag">Quản trị</span></h3>
-        <p class="muted small">Đã học ${DB.words.filter(w => Store.card(w.id)).length} thẻ · ${Store.totalXP()} XP · ${Custom.list.length} từ cá nhân.</p>
-        <div class="row"><button class="btn" id="exp">Xuất tệp sao lưu</button><label class="btn ghost file">Khôi phục từ tệp<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
         ${autobak ? `<p class="small">🛟 Bản tự lưu trước lần cập nhật gần nhất: ${new Date(autobak.at).toLocaleString('vi-VN')} <button class="btn ghost sm" id="autores">Khôi phục bản tự lưu</button></p>` : ''}
         ${preimp ? `<p class="small">↩️ Dữ liệu trước lần khôi phục gần nhất: ${new Date(preimp.at).toLocaleString('vi-VN')} <button class="btn ghost sm" id="undores">Hoàn tác khôi phục</button></p>` : ''}
         <p><a href="#/data">${icon('data')} Quản lý “Từ của tôi” (thêm từ, nhập CSV)</a></p>
@@ -159,17 +164,17 @@ ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu
       if (taps >= 7) { st.admin = true; Store.save(); UI.toast('🔓 Đã bật chế độ quản trị'); App.render(); }
       else if (taps >= 4) UI.toast(`Chạm thêm ${7 - taps} lần nữa…`, 900);
     });
+    on('exp', 'click', () => { download(`nihongo-pro-tien-do-${Store.dayKey()}.json`, Store.exportAll(), 'application/json'); Store.s.lastBackup = Date.now(); Store.save(); UI.toast('Đã xuất tệp tiến độ'); App.render(); });
+    on('imp', 'change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const t = await f.text(); if (!confirm('Nhập sẽ thay thế tiến độ hiện tại trên thiết bị này bằng tiến độ trong tệp. Tiếp tục?')) return; Store.importAll(t); UI.toast('Đã nhập tiến độ'); location.reload(); }
+      catch (err) { UI.toast('Không nhập được: ' + err.message, 4000); } finally { e.target.value = ''; }
+    });
     if (!st.admin) return VoiceSettings.mount(main.querySelector('#voice'));
     on('adminOff', 'click', () => { st.admin = false; Store.save(); UI.toast('🔒 Đã ẩn mục quản trị'); App.render(); });
     let ab = null; try { ab = JSON.parse(localStorage.getItem('nihongo-autobak')); } catch { /* */ }
     main.querySelector('#undores')?.addEventListener('click', () => { let p = null; try { p = JSON.parse(localStorage.getItem('nihongo-preimport')); } catch { /* */ } if (!p?.data || !confirm('Quay lại dữ liệu trước lần khôi phục gần nhất?')) return; try { Store.importAll(p.data); UI.toast('Đã hoàn tác'); location.reload(); } catch { UI.toast('Chưa lưu được. Vui lòng thử lại.'); } });
     main.querySelector('#autores')?.addEventListener('click', () => { if (!ab || !confirm('Khôi phục tiến độ từ bản tự lưu trước lần cập nhật?')) return; try { Store.importAll(ab.data); UI.toast('Đã khôi phục tiến độ'); location.reload(); } catch { UI.toast('Chưa lưu được. Vui lòng thử lại.'); } });
-    on('exp', 'click', () => { download(`nihongo-pro-backup-${Store.dayKey()}.json`, Store.exportAll(), 'application/json'); Store.s.lastBackup = Date.now(); Store.save(); });
-    on('imp', 'change', async e => {
-      const f = e.target.files[0]; if (!f) return;
-      try { const t = await f.text(); if (!confirm('Khôi phục sẽ thay thế tiến độ hiện tại trên thiết bị này. Tiếp tục?')) return; Store.importAll(t); UI.toast('Đã khôi phục tiến độ'); location.reload(); }
-      catch (err) { UI.toast('Không khôi phục được: ' + err.message, 4000); } finally { e.target.value = ''; }
-    });
     on('reset', 'click', () => { if (confirm('Xóa toàn bộ tiến độ học trên thiết bị này? (Từ cá nhân vẫn giữ lại.) Nên xuất sao lưu trước.')) { Store.reset(); UI.toast('Đã xóa tiến độ'); App.render(); } });
     VoiceSettings.mount(main.querySelector('#voice'));
   },

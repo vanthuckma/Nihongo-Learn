@@ -60,13 +60,18 @@ Views.kaiwa = {
     const doneN = DB.dialogs.filter(d => Store.s.done[d.id]).length;
     main.innerHTML = `<p class="muted">${doneN}/${DB.dialogs.length} bài đã học · Nghe cả bài, nhập vai một nhân vật, hoặc shadowing từng câu.</p>
       <a class="card link-card" href="#/shadow">${icon('mic')}<span><b>Shadowing — luyện nói như người bản xứ</b><small>Nghe → nói đuổi theo → ghi âm so sánh → đo độ khớp, có mẹo phát âm từng câu</small></span>${icon('next')}</a>
-      <div class="chips scroll"><button class="chip-btn ${!f ? 'on' : ''}" data-f="">Tất cả</button>${cats.map(c => `<button class="chip-btn ${f === c ? 'on' : ''}" data-f="${esc(c)}">${esc(DB.cat(c).icon)} ${esc(DB.cat(c).short)}</button>`).join('')}</div>
-      <div class="chips scroll lv-chips"><button class="chip-btn ${!lf ? 'on' : ''}" data-lv="">Mọi cấp độ</button>${['N5', 'N4', 'N3', 'N2', 'N1'].map(L => `<button class="chip-btn ${lf === L ? 'on' : ''}" data-lv="${L}">${L}</button>`).join('')}</div>
+      <div class="chip-scroll-wrap"><div class="chips scroll"><button class="chip-btn ${!f ? 'on' : ''}" data-f="">Tất cả</button>${cats.map(c => `<button class="chip-btn ${f === c ? 'on' : ''}" data-f="${esc(c)}">${esc(DB.cat(c).icon)} ${esc(DB.cat(c).short)}</button>`).join('')}</div><button class="chip-more" type="button" aria-label="Xem thêm chủ đề">›</button></div>
+      <div class="chips wrap lv-chips"><button class="chip-btn ${!lf ? 'on' : ''}" data-lv="">Mọi cấp</button>${['N5', 'N4', 'N3', 'N2', 'N1'].map(L => `<button class="chip-btn ${lf === L ? 'on' : ''}" data-lv="${L}">${L}</button>`).join('')}</div>
       <div class="dlg-grid">${DB.dialogs.filter(d => (!f || d.cat === f) && (!lf || (d.level || '').includes(lf))).map(d => `<a class="dlg-card ${Store.s.done[d.id] ? 'done' : ''}" href="#/kaiwa/${d.id}" style="--c:${DB.cat(d.cat).color}">
         ${dialogArt(d)}
         <div class="dlg-txt"><span class="dlg-meta">${esc(DB.cat(d.cat).short)} · ${esc(d.level)} · ${d.lines.length} câu</span><b>${esc(d.title)}</b>${d.jp ? `<small lang="ja">${esc(d.jp)}</small>` : ''}</div>
         ${Store.s.done[d.id] ? `<span class="done-badge">${icon('check')}</span>` : ''}</a>`).join('')}</div>
       <a class="card link-card" href="#/phrases">${icon('phrase')}<span><b>Kho mẫu câu theo tình huống</b><small>Chào hỏi, 報連相, điện thoại, họp, an toàn 現場, bệnh viện…</small></span>${icon('next')}</a>`;
+    main.querySelectorAll('.chips.scroll').forEach(el => { // mờ dần + mũi tên khi còn nút bị khuất bên phải
+      const u = () => { const r = el.scrollLeft + el.clientWidth < el.scrollWidth - 4; el.classList.toggle('more-r', r); el.classList.toggle('more-l', el.scrollLeft > 4); el.parentElement.classList.toggle('more-r', r); };
+      const mb = el.parentElement.querySelector('.chip-more'); if (mb) mb.onclick = () => el.scrollBy({ left: el.clientWidth * 0.7, behavior: 'smooth' });
+      el.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }); u(); el.addEventListener('scroll', u, { passive: true });
+    });
     main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { this.filter = b.dataset.f; this.list(main); });
     main.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { this.lvF = b.dataset.lv; this.list(main); });
   },

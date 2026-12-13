@@ -1,13 +1,13 @@
 {
   "version": "1.0.0",
-  "build": 24,
+  "build": 25,
   "date": "2026-12-13",
   "notes": [
-    "update backgroud"
+    "update data"
   ],
   "schema": 7,
   "content": {
-    "id": "604f3690",
+    "id": "6e4c328d",
     "counts": {
       "words": 11216,
       "grammar": 431,

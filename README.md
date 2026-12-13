@@ -3,7 +3,7 @@
 Ứng dụng web cài được (PWA) chạy trên **máy tính, iPhone, iPad, Android**, dùng được khi không có mạng. Không cần máy chủ hay tài khoản; tiến độ lưu trên từng thiết bị.
 
 <!-- stats:start -->
-> **Bản dựng 24** (1.0.0) · 11.216 thẻ (gồm 2.215 kanji) · 431 mẫu ngữ pháp · 70 bài hội thoại (56 có ảnh riêng) · 222 mẫu câu · 50 bài hát
+> **Bản dựng 25** (1.0.0) · 11.216 thẻ (gồm 2.215 kanji) · 431 mẫu ngữ pháp · 70 bài hội thoại (56 có ảnh riêng) · 222 mẫu câu · 50 bài hát
 <!-- stats:end -->
 
 ## Tính năng (v1.0.0)

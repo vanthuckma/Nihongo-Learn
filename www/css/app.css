@@ -669,3 +669,17 @@ input, select, textarea { font-size: max(16px, 1em); } /* < 16px làm Safari t�
 /* B19: readable navigation and accessible touch targets */
 #tabbar a { font-size: .78rem; min-height: 44px; }
 @media (max-width: 380px) { #tabbar a { font-size: .72rem; } }
+.warn-text { color: #9a5a12; } :root[data-theme="dark"] .warn-text { color: #f0b768; }
+/* Hàng lọc cuộn ngang: mờ dần ở mép còn nút bị khuất */
+.chips.scroll.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+.chips.scroll.more-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px); mask-image: linear-gradient(to right, transparent, #000 32px); }
+.chips.scroll.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 48px), transparent); }
+.chip-scroll-wrap { position: relative; }
+.chip-more { display: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink2); font: 700 1.2rem/1 var(--ui); box-shadow: var(--shadow); cursor: pointer; padding: 0; }
+.chip-scroll-wrap.more-r .chip-more { display: grid; place-items: center; }
+/* Trang Học tập: chia nhóm */
+.learn-group { margin: 6px 0 18px; } .learn-group .section-title { margin: 4px 2px 10px; }
+.learn-rows { padding: 4px 14px; } .learn-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: var(--ink); } .learn-row + .learn-row { border-top: 1px solid var(--line); }
+.learn-row > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; } .learn-row small { color: var(--muted); font-size: .8rem; }
+.learn-row .tile-ic { flex: none; } .learn-row-go { color: var(--muted); font-size: 1.3rem; }
+.lv-chips .chip-btn { padding: 7px 12px; }

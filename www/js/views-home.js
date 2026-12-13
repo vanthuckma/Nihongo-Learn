@@ -123,7 +123,7 @@ Views.progress = {
     <h3 class="section-title">${icon('trophy')} Luyện thi JLPT</h3>
     <div class="card">${Object.values(ex).some(r => r.n) ? Object.entries(ex).filter(([, r]) => r.n).map(([L, r]) => `<p class="row between"><b>${esc(L)}</b><span class="small">${r.n} lần · cao nhất ${r.best}% · gần nhất ${r.last}%</span></p>`).join('') : '<p class="muted small">Chưa có nội dung ở đây. Làm một đề thi thử để xem kết quả.</p>'}
       <a class="btn sm" href="#/exam">Luyện thi JLPT ${esc(st.examLv || 'N3')}</a></div>
-    <p class="small muted center">Phân cấp JLPT trong app là danh sách tham khảo, không phải danh sách chính thức của kỳ thi. Từ vựng N1 hiện còn chọn lọc và sẽ được bổ sung.</p>`;
+    <p class="small muted center">Phân cấp JLPT trong app là danh sách tham khảo, không phải danh sách chính thức của kỳ thi.</p>`;
   },
 };
 
@@ -133,22 +133,30 @@ Views.learn = {
   render(main) {
     const { icon } = UI;
     const kj = DB.words.filter(w => w.kanji).length;
-    const tiles = [
-      ['cards', 'cards', 'Flashcard', 'Ôn thẻ theo lặp lại ngắt quãng · trọng tâm của bạn', '#367c50'],
-      ['words', 'book', 'Từ vựng N5→N1', `${UI.fmt(DB.words.filter(w => /^N[1-5]$/.test(w.cat)).length)} từ chia theo cấp độ + chủ đề`, '#2f6fd6'],
-      ['kanji', 'kanji', 'Kanji N5→N1', `${UI.fmt(kj)} chữ · âm Hán Việt, cách đọc, ví dụ`, '#c2453b'],
-      ['grammar', 'grammar', 'Ngữ pháp N5→N1', `${DB.grammar.length} mẫu · giải thích + ví dụ có giọng đọc`, '#7a5cd6'],
-      ['exam', 'trophy', 'Luyện thi JLPT', 'Thi thử N5→N1 · trọng tâm N3–N2', '#d4552f'],
-      ['music', 'music', 'Học qua bài hát', `${DB.songs.length} bài dễ nghe, dễ hát · từ vựng theo bài`, '#e8833a'],
-      ['phrases', 'phrase', 'Mẫu câu kaiwa', `${DB.phrases.reduce((a, s) => a + s.items.length, 0)} câu theo tình huống`, '#e04f7a'],
-      ['kaiwa', 'chat', 'Hội thoại', `${DB.dialogs.length} bài · nghe, nhập vai, shadowing`, '#1f9d6b'],
-      ['shadow', 'mic', 'Shadowing', 'Nói đuổi theo giọng mẫu, ghi âm so sánh, đo độ khớp', '#2f8a5c'],
-      ['pron', 'ear', 'Phát âm chuẩn', 'Kana, trường âm, âm ngắt, trọng âm, luyện nói', '#e0a21b'],
-      ['quiz', 'quiz', 'Kiểm tra nhanh', 'Trắc nghiệm nghĩa, cách đọc, nghe hiểu, ngữ pháp', '#6b5cd6'],
-      ['data', 'data', 'Kho học liệu của tôi', 'Thêm từ riêng, nhập CSV/JSON', '#6b7080'],
-      ['update', 'refresh', 'Thêm nội dung học', 'Cài gói từ vựng, ngữ pháp, hội thoại mới', '#3c8d5a'],
+    const T = {
+      cards: ['cards', 'Flashcard', 'Ôn thẻ theo lặp lại ngắt quãng · trọng tâm của bạn', '#367c50'],
+      words: ['book', 'Từ vựng N5→N1', `${UI.fmt(DB.words.filter(w => /^N[1-5]$/.test(w.cat)).length)} từ chia theo cấp độ + chủ đề`, '#2f6fd6'],
+      kanji: ['kanji', 'Kanji N5→N1', `${UI.fmt(kj)} chữ · âm Hán Việt, cách đọc, ví dụ`, '#c2453b'],
+      grammar: ['grammar', 'Ngữ pháp N5→N1', `${DB.grammar.length} mẫu · giải thích + ví dụ có giọng đọc`, '#7a5cd6'],
+      kaiwa: ['chat', 'Hội thoại', `${DB.dialogs.length} bài · nghe, nhập vai, shadowing`, '#1f9d6b'],
+      phrases: ['phrase', 'Mẫu câu kaiwa', `${DB.phrases.reduce((a, s) => a + s.items.length, 0)} câu theo tình huống`, '#e04f7a'],
+      shadow: ['mic', 'Shadowing', 'Nói đuổi theo giọng mẫu, ghi âm so sánh', '#2f8a5c'],
+      pron: ['ear', 'Phát âm chuẩn', 'Kana, trường âm, âm ngắt, trọng âm', '#e0a21b'],
+      exam: ['trophy', 'Luyện thi JLPT', 'Thi thử N5→N1 · trọng tâm N3–N2', '#d4552f'],
+      quiz: ['quiz', 'Kiểm tra nhanh', 'Trắc nghiệm nghĩa, cách đọc, nghe hiểu', '#6b5cd6'],
+      music: ['music', 'Học qua bài hát', `${DB.songs.length} bài dễ nghe, dễ hát`, '#e8833a'],
+      data: ['data', 'Kho học liệu của tôi', 'Thêm từ riêng, nhập CSV/JSON', '#6b7080'],
+      update: ['refresh', 'Thêm nội dung học', 'Cài gói từ vựng, ngữ pháp, hội thoại mới', '#3c8d5a'],
+    };
+    const groups = [
+      ['📚', 'Kiến thức nền', ['cards', 'words', 'kanji', 'grammar']],
+      ['🗣️', 'Nghe & nói', ['kaiwa', 'phrases', 'shadow', 'pron']],
+      ['🎯', 'Luyện thi & giải trí', ['exam', 'quiz', 'music']],
     ];
-    main.innerHTML = `<div class="tiles">${tiles.map(([id, ic, t, s, c]) => `<a class="tile" href="#/${id}" style="--c:${c}"><span class="tile-ic">${ic === 'kanji' ? '<b lang="ja" style="font-size:1.35rem">漢</b>' : icon(ic)}</span><b>${t}</b><small>${s}</small></a>`).join('')}</div>`;
+    const tile = id => { const [ic, t, s, c] = T[id]; return `<a class="tile" href="#/${id}" style="--c:${c}"><span class="tile-ic">${ic === 'kanji' ? '<b lang="ja" style="font-size:1.35rem">漢</b>' : icon(ic)}</span><b>${t}</b><small>${s}</small></a>`; };
+    const row = id => { const [ic, t, s, c] = T[id]; return `<a class="learn-row" href="#/${id}" style="--c:${c}"><span class="tile-ic">${icon(ic)}</span><span><b>${t}</b><small>${s}</small></span><span class="learn-row-go" aria-hidden="true">›</span></a>`; };
+    main.innerHTML = groups.map(([e, h, ids]) => `<section class="learn-group"><h3 class="section-title"><span aria-hidden="true">${e}</span> ${h}</h3><div class="tiles">${ids.map(tile).join('')}</div></section>`).join('')
+      + `<section class="learn-group"><h3 class="section-title"><span aria-hidden="true">🧰</span> Học liệu của tôi</h3><div class="card learn-rows">${['data', 'update'].map(row).join('')}</div></section>`;
   },
 };
 

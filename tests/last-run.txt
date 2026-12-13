@@ -1,4 +1,4 @@
-build 24 | 2026-12-13 13:50 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 | ket qua: DAT
+build 25 | 2026-12-13 14:11 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 | ket qua: DAT
 
 
 > nihongo-pro@1.0.0 check
@@ -7,9 +7,9 @@ build 24 | 2026-12-13 13:50 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 
 { kanji: [ 79, 166, 367, 367, 1236 ] }
 { songs: 50, N5: 704, N4: 666, N3: 2028, N2: 1830 }
 { words: 11216, grammar: 431, dialogs: 70, phrases: 222 }
-version.json: schema 7, nội dung 604f3690
+version.json: schema 7, nội dung 6e4c328d
 {
-  build: 24,
+  build: 25,
   offlineFiles: 117,
   dialogsWithoutOwnImage: [
     'k8-design',         'k8-thread',

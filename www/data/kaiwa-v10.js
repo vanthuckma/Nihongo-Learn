@@ -297,3 +297,10 @@ B|承知いたしました。引き継ぎ手順も是正し、来週の部長会
 `,
   }
 );
+
+/* Chỉnh lại cấp độ một số bài cũ cho khớp độ khó thực tế (câu ngắn, kính ngữ cơ bản). */
+(function () {
+  const LV = { d2: 'N3', d8: 'N3', d12: 'N3', 'k6-apology': 'N2', 'k7-spec': 'N2' };
+  if (typeof dialogs !== 'undefined') for (const [id, lv] of Object.entries(LV)) { const i = /^d(\d+)$/.exec(id); if (i && dialogs[+i[1]]) dialogs[+i[1]][3] = { ...(dialogs[+i[1]][3] || {}), level: lv }; }
+  for (const d of window.V6_DIALOGS) if (LV[d.id]) d.level = LV[d.id];
+})();

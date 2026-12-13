@@ -1,5 +1,5 @@
 /* Service worker: lưu toàn bộ app để dùng offline. VERSION (số bản dựng) do update.bat tự tăng mỗi lần cập nhật. */
-const VERSION = 'nihongo-b21';
+const VERSION = 'nihongo-b22';
 const FILES = [
   './audio/practice-original.mp3', './', './index.html', './manifest.json', './version.json', './css/app.css', './css/fonts.css', './icons/logo-128.png', './icons/favicon-64.png', './icons/favicon-32.png', './images/logo-full.jpg', './images/hero-deco.png',
   './fonts/bvp-400-latin.woff2', './fonts/bvp-400-vietnamese.woff2', './fonts/bvp-500-latin.woff2', './fonts/bvp-500-vietnamese.woff2', './fonts/bvp-700-latin.woff2', './fonts/bvp-700-vietnamese.woff2', './fonts/bvp-800-latin.woff2', './fonts/bvp-800-vietnamese.woff2',

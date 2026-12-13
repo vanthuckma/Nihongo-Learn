@@ -1,9 +1,9 @@
 {
   "version": "1.0.0",
-  "build": 21,
+  "build": 22,
   "date": "2026-12-13",
   "notes": [
-    "Sửa lỗi GitHub Pages không đăng được bản mới (bản dựng 19, 20): bỏ thư mục Nihongo-Learn lồng bên trong"
+    "Cai thien va sua loi"
   ],
   "schema": 7,
   "content": {

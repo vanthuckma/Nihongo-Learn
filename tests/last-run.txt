@@ -1,4 +1,4 @@
-build 21 | 2026-12-13 11:22 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 | ket qua: DAT
+build 22 | 2026-12-13 11:24 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 | ket qua: DAT
 
 
 > nihongo-pro@1.0.0 check
@@ -9,7 +9,7 @@ build 21 | 2026-12-13 11:22 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 
 { words: 8618, grammar: 331, dialogs: 66, phrases: 222 }
 version.json: schema 7, nội dung 5f091458
 {
-  build: 21,
+  build: 22,
   offlineFiles: 114,
   dialogsWithoutOwnImage: [
     'k8-design',

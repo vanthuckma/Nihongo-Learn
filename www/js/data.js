@@ -108,6 +108,7 @@ const DB = (() => {
   const dialogList = [];
   if (typeof dialogs !== 'undefined') dialogs.forEach(([title, c, lines, meta], i) => dialogList.push({
     id: 'd' + i, title, cat: c, jp: meta?.jp || '', level: meta?.level || 'N4–N3', roles: meta?.roles || { A: 'A', B: 'B' },
+    ...(meta ? Object.fromEntries(['ctx', 'note', 'keys', 'pats', 'check', 'vary'].filter(k => meta[k]).map(k => [k, meta[k]])) : {}),
     lines: lines.map(([r, jp, vi]) => ({ r, jp, vi })), legacyIndex: i,
   }));
   for (const d of (window.V6_DIALOGS || [])) dialogList.push({

@@ -1,17 +1,17 @@
 {
   "version": "1.0.0",
-  "build": 22,
+  "build": 23,
   "date": "2026-12-13",
   "notes": [
-    "Cai thien va sua loi"
+    "update bachgroud"
   ],
   "schema": 7,
   "content": {
-    "id": "5f091458",
+    "id": "604f3690",
     "counts": {
-      "words": 8618,
-      "grammar": 331,
-      "dialogs": 66,
+      "words": 11216,
+      "grammar": 431,
+      "dialogs": 70,
       "phrases": 222,
       "songs": 50
     }

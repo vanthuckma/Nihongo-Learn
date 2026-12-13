@@ -2,7 +2,7 @@
 const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
 ctx.localStorage = { getItem: () => null };
-for (const f of ['content', 'vocab-v6', 'vocab-v6b', 'vocab-jlpt', 'grammar-v6', 'grammar-v62', 'kaiwa-v6', 'kaiwa-v61', 'kaiwa-v7', 'kaiwa-v8', 'kaiwa-v9', 'phrases-v6', 'songs', 'kanji-jlpt']) vm.runInContext(fs.readFileSync('www/data/' + f + '.js', 'utf8'), ctx, { filename: f });
+for (const f of ['content', 'vocab-v6', 'vocab-v6b', 'vocab-jlpt', 'vocab-n1', 'grammar-v6', 'grammar-v62', 'grammar-n1', 'kaiwa-v6', 'kaiwa-v61', 'kaiwa-v7', 'kaiwa-v8', 'kaiwa-v9', 'kaiwa-v10', 'phrases-v6', 'songs', 'kanji-jlpt']) vm.runInContext(fs.readFileSync('www/data/' + f + '.js', 'utf8'), ctx, { filename: f });
 vm.runInContext(fs.readFileSync('www/js/data.js', 'utf8') + ';globalThis.DB=DB', ctx);
 const DB = ctx.DB;
 assert.equal(new Set(DB.words.map(w => w.id)).size, DB.words.length, 'ID từ bị trùng');

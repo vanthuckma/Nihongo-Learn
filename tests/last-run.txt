@@ -1,4 +1,4 @@
-build 22 | 2026-12-13 11:24 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 | ket qua: DAT
+build 23 | 2026-12-13 13:46 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 | ket qua: DAT
 
 
 > nihongo-pro@1.0.0 check
@@ -6,22 +6,21 @@ build 22 | 2026-12-13 11:24 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 
 
 { kanji: [ 79, 166, 367, 367, 1236 ] }
 { songs: 50, N5: 704, N4: 666, N3: 2028, N2: 1830 }
-{ words: 8618, grammar: 331, dialogs: 66, phrases: 222 }
-version.json: schema 7, nội dung 5f091458
+{ words: 11216, grammar: 431, dialogs: 70, phrases: 222 }
+ids-snapshot: thêm 2702 ID
+version.json: schema 7, nội dung 604f3690
+README: đã cập nhật số liệu
 {
-  build: 22,
-  offlineFiles: 114,
+  build: 23,
+  offlineFiles: 117,
   dialogsWithoutOwnImage: [
-    'k8-design',
-    'k8-thread',
-    'k8-git',
-    'k8-api',
-    'k8-test',
-    'k8-release',
-    'k9-it-timeout',
-    'k9-it-handover',
-    'k9-daily-pharmacy',
-    'k9-daily-repair'
+    'k8-design',         'k8-thread',
+    'k8-git',            'k8-api',
+    'k8-test',           'k8-release',
+    'k9-it-timeout',     'k9-it-handover',
+    'k9-daily-pharmacy', 'k9-daily-repair',
+    'k10-claim',         'k10-negotiation',
+    'k10-interview',     'k10-board'
   ]
 }
 store: OK

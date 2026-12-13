@@ -1,10 +1,9 @@
 {
   "version": "1.0.0",
-  "build": 20,
+  "build": 21,
   "date": "2026-12-13",
   "notes": [
-    "Bảo mật: chặn mã lạ (CSP), gói dữ liệu lỗi bị từ chối, chỉ tải gói cùng nguồn, hoàn tác khôi phục nếu ghi lỗi",
-    "Giới hạn thư viện nhạc 250 MB, nút điều hướng lớn hơn"
+    "Sửa lỗi GitHub Pages không đăng được bản mới (bản dựng 19, 20): bỏ thư mục Nihongo-Learn lồng bên trong"
   ],
   "schema": 7,
   "content": {

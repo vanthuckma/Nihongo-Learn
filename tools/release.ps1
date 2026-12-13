@@ -97,6 +97,16 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
 # 4) Git: publish only after successful checks.
 git add -A
 if ($LASTEXITCODE -ne 0) { exit 1 }
+# Thu muc co .git rieng (vd. ban clone/giai nen nam ben trong) bi git ghi thanh 'submodule' khong co .gitmodules
+# -> GitHub Pages bao loi va khong dang ban moi. Bo chung khoi ban phat hanh (tep tren may van giu nguyen).
+$links = @(git ls-files -s | Where-Object { $_ -match '^160000 ' } | ForEach-Object { ($_ -split "`t", 2)[1] })
+foreach ($l in $links) {
+  git rm --cached -q -- $l
+  $gi = Join-Path $Root '.gitignore'
+  if (-not ((Get-Content $gi -ErrorAction SilentlyContinue) -contains ($l + '/'))) { [IO.File]::AppendAllText($gi, "`n" + $l + "/`n", (New-Object Text.UTF8Encoding $false)) }
+  git add .gitignore
+  Write-Host ("Bo thu muc git long nhau khoi ban phat hanh: {0} (GitHub Pages khong dang duoc neu co no)" -f $l) -ForegroundColor Yellow
+}
 git commit -q -m ("v{0} build {1}: {2}" -f $new, $newBuild, ($list -join '; '))
 if ($LASTEXITCODE -ne 0) { exit 1 }
 git tag -a ("b{0}" -f $newBuild) -m ("v{0} build {1}" -f $new, $newBuild) 2>$null

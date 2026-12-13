@@ -2,6 +2,9 @@
 
 Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
 
+## 1.0.0 - ban dung 21 (2026-12-13)
+- Sửa lỗi GitHub Pages không đăng được bản mới (bản dựng 19, 20): bỏ thư mục Nihongo-Learn lồng bên trong
+
 ## 1.0.0 - ban dung 20 (2026-12-13)
 - Bảo mật: chặn mã lạ (CSP), gói dữ liệu lỗi bị từ chối, chỉ tải gói cùng nguồn, hoàn tác khôi phục nếu ghi lỗi
 - Giới hạn thư viện nhạc 250 MB, nút điều hướng lớn hơn

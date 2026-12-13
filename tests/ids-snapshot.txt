@@ -5345,6 +5345,10 @@ k8-redelivery
 k8-release
 k8-test
 k8-thread
+k9-daily-pharmacy
+k9-daily-repair
+k9-it-handover
+k9-it-timeout
 kana-0
 kana-1
 kana-10

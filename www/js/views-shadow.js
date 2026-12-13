@@ -21,12 +21,20 @@ const Rec = {
   supported: !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder),
   async record(maxMs = 12000, onStop) {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const mr = new MediaRecorder(stream), chunks = [];
-    return new Promise(resolve => {
-      mr.ondataavailable = e => e.data.size && chunks.push(e.data);
-      mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); resolve(URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }))); };
-      mr.start(); const t = setTimeout(() => mr.state === 'recording' && mr.stop(), maxMs);
-      onStop?.(() => { clearTimeout(t); if (mr.state === 'recording') mr.stop(); });
+    return new Promise((resolve, reject) => {
+      let mr, timer, settled = false; const chunks = [];
+      const finish = (err) => {
+        if (settled) return; settled = true; clearTimeout(timer);
+        stream.getTracks().forEach(t => t.stop());
+        if (err) reject(err); else resolve(URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'audio/webm' })));
+      };
+      try {
+        mr = new MediaRecorder(stream);
+        mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        mr.onstop = () => finish(); mr.onerror = e => finish(e.error || Error('Recorder error'));
+        const stop = () => { if (mr.state !== 'inactive') mr.stop(); };
+        mr.start(); timer = setTimeout(stop, maxMs); onStop?.(stop);
+      } catch (e) { finish(e); }
     });
   },
 };
@@ -62,16 +70,19 @@ Views.shadow = {
       <div class="seg">${[['dlg', `💬 Hội thoại (${DB.dialogs.length})`], ['ph', `🗂 Mẫu câu (${DB.phrases.length})`]].map(([v, l]) => `<button data-f="${v}" class="${f === v ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="sh-list">${items.map(it => { const r = this.rec(it.key); return `<a class="sh-item" href="#/shadow/${encodeURIComponent(it.key)}" style="--c:${it.color}">
         <span class="sh-txt"><b>${esc(it.title)}</b><small>${esc(it.sub)}</small></span>
-        ${r ? `<span class="sh-score ${r.best >= 85 ? 'great' : r.best >= 60 ? 'ok' : ''}">${r.best != null ? r.best + 'đ' : '✓'}</span>` : `<span class="sh-go">${icon('next')}</span>`}</a>`; }).join('')}</div>`;
+        ${r ? `<span class="sh-score ${r.best >= 85 ? 'great' : r.best >= 60 ? 'ok' : ''}">${r.best != null ? r.best + '% khớp' : '✓'}</span>` : `<span class="sh-go">${icon('next')}</span>`}</a>`; }).join('')}</div>`;
     main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { this.filter = b.dataset.f; this.hub(main); });
   },
 
   player(main, key) {
     const { esc, icon, sayBtn } = UI;
-    key = decodeURIComponent(key);
+
     const src = this.source(key);
     if (!src) { main.innerHTML = '<p>Không tìm thấy bài.</p>'; return; }
-    const st = { i: 0, rate: Math.min(Store.settings.rate, 0.9), view: 'text', scores: {}, recUrl: null, stopRec: null, busy: false };
+    const st = { i: 0, rate: 0.9, view: 'text', scores: {}, recUrl: null, stopRec: null, busy: false };
+    let generation = 0, recording = false, audio = null;
+    const cleanup = () => { generation++; st.busy = false; st.stopRec?.(); st.stopRec = null; recording = false; if (audio) { audio.pause(); audio = null; } if (st.recUrl) { URL.revokeObjectURL(st.recUrl); st.recUrl = null; } Speech.stop(); };
+    this.cleanup = cleanup;
     const L = src.lines;
     const role = l => l.r === 'B' ? 'b' : 'a';
 
@@ -79,7 +90,7 @@ Views.shadow = {
       const l = L[st.i], tips = Tips.of(l.jp), sc = st.scores[st.i];
       main.innerHTML = `<div class="study-top"><div class="progress"><i style="width:${(st.i) / L.length * 100}%"></i></div><span class="muted small">${st.i + 1}/${L.length}</span></div>
         <div class="sh-tools"><div class="seg" id="view">${[['text', '👀 Hiện chữ'], ['vi', '🇻🇳 Chỉ nghĩa'], ['blind', '🙈 Ẩn hết']].map(([v, t]) => `<button data-v="${v}" class="${st.view === v ? 'on' : ''}">${t}</button>`).join('')}</div>
-        <select id="rate" aria-label="Tốc độ">${[0.6, 0.75, 0.9, 1.05].map(r => `<option value="${r}" ${Math.abs(r - st.rate) < .01 ? 'selected' : ''}>${r === 0.6 ? '🐢 ' : ''}${r}×</option>`).join('')}</select></div>
+        <select id="rate" aria-label="Tốc độ">${[0.6, 0.75, 0.9, 1, 1.05, 1.25].map(r => `<option value="${r}" ${Math.abs(r - st.rate) < .01 ? 'selected' : ''}>${r === 0.6 ? '🐢 ' : ''}${r}×</option>`).join('')}</select></div>
         <section class="card sh-card ${st.view}">
           ${src.roles && l.r ? `<p class="eyebrow">${esc(src.roles[l.r] || l.r)}</p>` : ''}
           <p class="sh-jp" lang="ja">${esc(l.jp)}</p>
@@ -109,65 +120,68 @@ Views.shadow = {
     const sayLine = (rate = st.rate) => Speech.say(L[st.i].jp, { role: role(L[st.i]), rate, el: main.querySelector('.sh-jp') });
     const showScore = (score, heard) => {
       st.scores[st.i] = Math.max(score, st.scores[st.i] || 0);
-      const msg = score >= 85 ? 'Rất tốt! Phát âm tự nhiên 👏' : score >= 60 ? 'Khá rồi — nghe lại và chú ý nhịp, trường âm.' : 'Chưa rõ — thử chậm lại (🐢) và nói to, rõ từng nhịp.';
+      const msg = score >= 85 ? 'Văn bản nhận diện khớp cao. Hãy tự nghe lại ngữ điệu và nhịp.' : score >= 60 ? 'Văn bản nhận diện khớp một phần — nghe lại câu mẫu.' : 'Độ khớp văn bản thấp; có thể do nhận diện hoặc cách nói. Thử lại nếu muốn.';
       main.querySelector('#res').innerHTML = `<p class="score-inline ${score >= 85 ? 'great' : score >= 60 ? 'ok' : 'bad'}">${score}% khớp</p><p class="small">${msg}</p>${heard ? `<p class="small muted">Máy nghe được: <span lang="ja">${esc(heard)}</span></p>` : ''}`;
-      if (score >= 60) Store.addXP(1); App.refreshStats();
+      App.refreshStats();
     };
     const listenScore = async () => {
       const mic = main.querySelector('#mic'); if (!mic) return; mic.classList.add('listening'); mic.disabled = true;
-      try { const heard = await Speech.listen(); showScore(heard.length ? Speech.similarity(heard, [L[st.i].jp]) : 0, heard[0]); }
+      try { const heard = await Speech.listen(); if (!mic.isConnected) return; if (heard.length) showScore(Speech.similarity(heard, [L[st.i].jp]), heard[0]); else UI.toast("Không nhận được văn bản; chưa có kết quả đánh giá."); }
       catch (e) { UI.toast(Speech.errMsg(e), 5000); }
       finally { mic.classList.remove('listening'); mic.disabled = false; }
     };
     function bind() {
       const $ = s => main.querySelector(s);
-      main.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { st.view = b.dataset.v; draw(); });
+      main.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { cleanup(); st.view = b.dataset.v; draw(); });
       $('#rate').onchange = e => { st.rate = +e.target.value; };
       $('#play').onclick = () => sayLine();
       $('#slow').onclick = () => sayLine(0.6);
-      $('#loop').onclick = async () => { for (let k = 0; k < 3; k++) { const ok = await Speech.say(L[st.i].jp, { role: role(L[st.i]), rate: st.rate, el: $('.sh-jp'), keep: k > 0 }); if (!ok) return; await new Promise(r => setTimeout(r, 1200 + [...L[st.i].jp].length * 160 / st.rate)); } };
+      $('#loop').onclick = async () => { cleanup(); const token = generation; for (let k = 0; k < 3 && token === generation; k++) { const ok = await Speech.say(L[st.i].jp, { role: role(L[st.i]), rate: st.rate, el: $('.sh-jp'), keep: k > 0 }); if (!ok || token !== generation) return; await new Promise(r => setTimeout(r, 1200 + [...L[st.i].jp].length * 160 / st.rate)); } };
       $('#mic')?.addEventListener('click', listenScore);
       main.querySelectorAll('[data-self]').forEach(b => b.onclick = () => { st.self = st.self || {}; const first = st.self[st.i] == null; st.self[st.i] = +b.dataset.self; main.querySelectorAll('[data-self]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); if (first && +b.dataset.self) { Store.addXP(1); App.refreshStats(); } });
       $('#rec')?.addEventListener('click', async e => {
         const b = e.currentTarget;
         if (st.stopRec) { st.stopRec(); return; }
+        if (recording) return;
+        cleanup(); recording = true; const token = generation;
         try {
           b.textContent = '⏹ Dừng ghi'; b.classList.add('rec-on');
-          const url = await Rec.record(15000, stop => { st.stopRec = stop; });
-          st.stopRec = null; if (st.recUrl) URL.revokeObjectURL(st.recUrl); st.recUrl = url;
+          const url = await Rec.record(15000, stop => { if (token !== generation) stop(); else st.stopRec = stop; });
+          if (token !== generation || !b.isConnected) { URL.revokeObjectURL(url); return; }
+          recording = false; st.stopRec = null; if (st.recUrl) URL.revokeObjectURL(st.recUrl); st.recUrl = url;
           b.textContent = '⏺ Ghi âm lại'; b.classList.remove('rec-on');
           $('#cmp').innerHTML = `<div class="cmp"><p class="small"><b>So sánh:</b> nghe giọng mẫu rồi nghe giọng bạn — chú ý độ dài trường âm, っ và lên/xuống giọng.</p>
             <div class="row center"><button class="btn ghost sm" id="pa">${icon('vol')} Giọng mẫu</button><button class="btn ghost sm" id="pb">${icon('play')} Giọng tôi</button><button class="btn ghost sm" id="pab">⇄ Mẫu → Tôi</button></div></div>`;
-          const audio = new Audio(url);
-          const playMine = () => new Promise(r => { audio.currentTime = 0; audio.onended = r; audio.play().catch(r); });
+          audio = new Audio(url);
+          const playMine = () => new Promise(r => { if (token !== generation || !audio) return r(); audio.currentTime = 0; audio.onended = r; audio.play().catch(r); });
           $('#pa').onclick = () => sayLine(); $('#pb').onclick = () => { Speech.stop(); playMine(); };
           $('#pab').onclick = async () => { if (await sayLine()) { await new Promise(r => setTimeout(r, 300)); playMine(); } };
-        } catch (err) { st.stopRec = null; b.textContent = '⏺ Ghi âm giọng tôi'; b.classList.remove('rec-on'); UI.toast('Không ghi âm được: ' + err.message); }
+        } catch (err) { if (token !== generation) return; recording = false; st.stopRec = null; b.textContent = '⏺ Ghi âm giọng tôi'; b.classList.remove('rec-on'); UI.toast('Không ghi âm được: ' + err.message); }
       });
-      $('#prev').onclick = () => { Speech.stop(); st.i--; draw(); };
-      $('#next').onclick = () => { Speech.stop(); if (st.i + 1 < L.length) { st.i++; draw(); setTimeout(() => sayLine(), 250); } else finish(); };
+      $('#prev').onclick = () => { cleanup(); st.i--; draw(); };
+      $('#next').onclick = () => { cleanup(); if (st.i + 1 < L.length) { st.i++; draw();  } else finish(); };
       $('#auto').onclick = auto;
       main.onkeydown = e => { if (e.key === ' ' && e.target.tagName !== 'SELECT') { e.preventDefault(); sayLine(); } else if (e.key === 'ArrowRight') $('#next').click(); else if (e.key === 'ArrowLeft' && st.i) $('#prev').click(); };
     }
     async function auto() {
       const b = main.querySelector('#auto');
-      if (st.busy) { st.busy = false; Speech.stop(); return; }
-      st.busy = true;
+      if (st.busy) { cleanup(); draw(); return; }
+      cleanup(); st.busy = true; const token = generation;
       for (; st.i < L.length && st.busy; st.i++) {
         draw(); main.querySelector('#auto').textContent = '⏸ Dừng tự chạy';
-        main.querySelector('#auto').onclick = () => { st.busy = false; Speech.stop(); };
-        const ok = await sayLine(); if (!ok || !st.busy) break;
+        main.querySelector('#auto').onclick = () => { cleanup(); draw(); };
+        const ok = await sayLine(); if (token !== generation) return; if (!ok || !st.busy) break;
         main.querySelector('#res').innerHTML = '<p class="turn-tip">🔁 Đến lượt bạn — nói lặp lại…</p>';
         if (Speech.canListen) { await listenScore(); await new Promise(r => setTimeout(r, 900)); }
         else await new Promise(r => setTimeout(r, 1300 + [...L[st.i].jp].length * 180 / st.rate));
-        if (!st.busy) break;
+        if (!st.busy || token !== generation) return;
         if (st.i + 1 >= L.length) { st.busy = false; finish(); return; }
       }
-      st.busy = false; if (main.querySelector('#auto')) { draw(); }
+      if (token !== generation) return; st.busy = false; if (main.querySelector('#auto')) { draw(); }
       void b;
     }
     function finish() {
-      main.onkeydown = null;
+      cleanup(); main.onkeydown = null;
       const vals = Object.values(st.scores), avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
       const S = Store.s.shadow || (Store.s.shadow = {}), old = S[key];
       S[key] = { best: avg != null ? Math.max(avg, old?.best ?? 0) : old?.best ?? null, n: (old?.n || 0) + 1, last: Date.now() };

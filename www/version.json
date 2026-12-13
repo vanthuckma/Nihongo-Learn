@@ -1,8 +1,20 @@
 {
-    "version":  "1.0.0",
-    "build":  15,
-    "date":  "2026-12-12",
-    "notes":  [
-                  "Cai thien va sua loi"
-              ]
+  "version": "1.0.0",
+  "build": 19,
+  "date": "2026-12-13",
+  "notes": [
+    "Đưa bản dựng 18 (Music: tìm kiếm, LRC, lặp A–B; 4 bài hội thoại mới; sửa ghi âm, nhận diện, cập nhật an toàn) vào app",
+    "Sửa .gitignore: MP3 luyện tập có trong cache offline phải được đưa lên GitHub, nếu thiếu thì bản mới không cài được"
+  ],
+  "schema": 7,
+  "content": {
+    "id": "5f091458",
+    "counts": {
+      "words": 8618,
+      "grammar": 331,
+      "dialogs": 66,
+      "phrases": 222,
+      "songs": 50
+    }
+  }
 }

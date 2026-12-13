@@ -2,7 +2,7 @@
 const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict');
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
 ctx.localStorage = { getItem: () => null };
-for (const f of ['content', 'vocab-v6', 'vocab-v6b', 'vocab-jlpt', 'grammar-v6', 'grammar-v62', 'kaiwa-v6', 'kaiwa-v61', 'kaiwa-v7', 'kaiwa-v8', 'phrases-v6', 'songs', 'kanji-jlpt']) vm.runInContext(fs.readFileSync('www/data/' + f + '.js', 'utf8'), ctx, { filename: f });
+for (const f of ['content', 'vocab-v6', 'vocab-v6b', 'vocab-jlpt', 'grammar-v6', 'grammar-v62', 'kaiwa-v6', 'kaiwa-v61', 'kaiwa-v7', 'kaiwa-v8', 'kaiwa-v9', 'phrases-v6', 'songs', 'kanji-jlpt']) vm.runInContext(fs.readFileSync('www/data/' + f + '.js', 'utf8'), ctx, { filename: f });
 vm.runInContext(fs.readFileSync('www/js/data.js', 'utf8') + ';globalThis.DB=DB', ctx);
 const DB = ctx.DB;
 assert.equal(new Set(DB.words.map(w => w.id)).size, DB.words.length, 'ID từ bị trùng');
@@ -28,6 +28,8 @@ const log = fs.readFileSync('CHANGELOG.md', 'utf8'), top = log.match(/^## ([0-9.
 assert.ok(top && +top[2] === vj.build, 'CHANGELOG chưa có mục cho bản dựng ' + vj.build);
 const sw = fs.readFileSync('www/sw.js', 'utf8'), files = [...sw.match(/const FILES = \[([\s\S]*?)\];/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1]);
 for (const f of files) if (f) assert.ok(fs.existsSync('www/' + f), 'sw.js liệt kê tệp không tồn tại: ' + f);
+// Tệp trong cache offline mà bị .gitignore chặn thì GitHub Pages thiếu tệp → bản mới không cài được trên máy người dùng.
+try { const ign = require('node:child_process').execFileSync('git', ['check-ignore', '--no-index', ...files.filter(Boolean).map(f => 'www/' + f)], { encoding: 'utf8' }).trim(); assert.equal(ign, '', 'Tệp cache offline bị .gitignore bỏ qua (sẽ thiếu trên GitHub): ' + ign.replace(/\n/g, ', ')); } catch (e) { if (e instanceof assert.AssertionError) throw e; if (e.status !== 1 && e.code !== 'ENOENT') throw e; }
 for (const f of fs.readdirSync('www/data')) assert.ok(files.includes('data/' + f), 'sw.js thiếu dữ liệu offline: data/' + f);
 for (const f of fs.readdirSync('www/js')) assert.ok(files.includes('js/' + f), 'sw.js thiếu: js/' + f);
 const html = fs.readFileSync('www/index.html', 'utf8'); for (const f of fs.readdirSync('www/data')) assert.ok(html.includes('data/' + f), 'index.html chưa nạp data/' + f);
@@ -46,7 +48,7 @@ for (const [a, b] of Object.entries(ALIAS)) assert.ok(cur.has(b), 'id-alias tr�
 const snapNew = [...new Set([...snap, ...cur])].sort(); if (snapNew.length !== snap.length) { fs.writeFileSync(snapPath, snapNew.join('\n') + '\n'); console.log('ids-snapshot: thêm ' + (snapNew.length - snap.length) + ' ID'); }
 // ---- version.json: schemaVersion + contentVersion (mã nội dung) — App hiển thị cùng mã ở Cài đặt (chế độ quản trị) để đối chiếu ----
 const fnv = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
-const contentId = fnv([...cur].sort().join('\n'));
+const contentId = DB.contentId();
 const schemaV = +fs.readFileSync('www/js/store.js', 'utf8').match(/const SCHEMA = (\d+);/)[1];
 const counts = { words: DB.words.length, grammar: DB.grammar.length, dialogs: DB.dialogs.length, phrases: DB.phrases.reduce((a, s) => a + s.items.length, 0), songs: DB.songs.length };
 if (vj.schema !== schemaV || vj.content?.id !== contentId || JSON.stringify(vj.content?.counts) !== JSON.stringify(counts)) {

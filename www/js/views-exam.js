@@ -8,7 +8,7 @@ Views.kanji = {
   q: '', limit: 240,
   render(main, args = []) {
     const lv = JLPT_LV.includes(args[0]) ? args[0] : (this.lv || 'N5'); this.lv = lv;
-    if (args[1]) return this.detail(main, lv, decodeURIComponent(args[1]));
+    if (args[1]) return this.detail(main, lv, args[1]);
     const { esc, icon } = UI;
     const list = l => DB.words.filter(w => w.cat === 'Kanji ' + l);
     const learned = ks => ks.filter(k => Store.card(k.id)).length;

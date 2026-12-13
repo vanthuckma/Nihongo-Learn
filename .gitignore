@@ -7,8 +7,12 @@ ios/App/Pods/
 _backup_v5.2/
 資料/
 Nihongo-Learn-upload/
+Nihongo-Learn-main/
+*.zip
 local-only/
 *.mp3
+# Ngoại lệ: giai điệu luyện tập tự tạo (10 giây) có trong cache offline — bắt buộc phải có trên GitHub
+!www/audio/practice-original.mp3
 *.m4a
 *.wav
 # Tệp của bản cũ (5.x) không còn dùng

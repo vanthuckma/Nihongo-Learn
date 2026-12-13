@@ -2,6 +2,21 @@
 
 Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
 
+## 1.0.0 - ban dung 19 (2026-12-13)
+- Đưa bản dựng 18 (Music: tìm kiếm, LRC, lặp A–B; 4 bài hội thoại mới; sửa ghi âm, nhận diện, cập nhật an toàn) vào app
+- Sửa .gitignore: MP3 luyện tập có trong cache offline phải được đưa lên GitHub, nếu thiếu thì bản mới không cài được
+
+## 1.0.0 - bản dựng 18 (2026-12-13)
+- Tìm bài hát, lọc nhạc/lời local, import LRC, lặp A–B và giải phóng audio khi chuyển trang.
+
+## 1.0.0 - bản dựng 17 (2026-12-13)
+- Sửa vòng đời ghi âm, nhận diện, định tuyến và cập nhật không xóa cache đang chạy.
+- Mã nội dung phản ánh cả bản dịch; giữ nguyên ID học tập.
+
+## 1.0.0 - ban dung 16 (2026-12-13)
+- 4 bài hội thoại mới, 56 lượt nói, từ vựng, mẫu câu, nhập vai; chờ duyệt bản ngữ.
+- Service Worker dùng cache riêng của bản đang chạy; phản hồi shadowing chỉ đánh giá độ khớp văn bản.
+
 ## 1.0.0 - ban dung 15 (2026-12-12)
 - Cai thien va sua loi
 

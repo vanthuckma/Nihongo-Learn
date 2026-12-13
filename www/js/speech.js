@@ -3,7 +3,7 @@
 const Speech = (() => {
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  let voices = [], run = 0;
+  let voices = [], run = 0, cancelListen = null; const pending = new Set();
   const PREFER = [/premium|enhanced|拡張|高品質/i, /Kyoko|Otoya|O-ren|Hattori/i, /Nanami|Keita|Aoi|Daichi|Mayu|Naoki|Shiori/i, /Google/i, /Haruka|Ayumi|Ichiro|Sayaka/i];
   const score = v => { let sc = 0; PREFER.forEach((re, i) => { if (re.test(v.name)) sc += 50 - i * 8; }); if (/Online|Natural|Neural/i.test(v.name)) sc += 30; return sc; };
 
@@ -18,7 +18,7 @@ const Speech = (() => {
     const st = Store.settings, want = role === 'b' ? st.voiceB : st.voiceA;
     return voices.find(v => v.voiceURI === want) || (role === 'b' && voices.length > 1 ? voices[1] : voices[0]) || null;
   }
-  function stop() { run++; if (synth) synth.cancel(); document.querySelectorAll('.speaking').forEach(e => e.classList.remove('speaking')); }
+  function stop() { run++; cancelListen?.(); for (const end of [...pending]) end(false); if (synth) synth.cancel(); document.querySelectorAll('.speaking').forEach(e => e.classList.remove('speaking')); }
 
   /* Đọc một câu. Trả về Promise khi đọc xong (hoặc bị dừng). */
   function say(text, { role = 'a', rate, el, keep } = {}) {
@@ -31,9 +31,10 @@ const Speech = (() => {
       const v = pick(role); if (v) u.voice = v; u.lang = 'ja-JP';
       u.rate = Number(rate || Store.settings.rate || 1); u.pitch = role === 'b' && voices.length < 2 ? 0.85 : 1;
       if (el) el.classList.add('speaking');
-      const end = ok => { if (el) el.classList.remove('speaking'); resolve(ok && token === run); };
+      const end = ok => { pending.delete(end); if (el) el.classList.remove('speaking'); resolve(ok && token === run); };
       u.onend = () => end(true); u.onerror = () => end(false);
-      synth.speak(u);
+      pending.add(end);
+      try { synth.speak(u); } catch { end(false); }
       if (!voices.length && !say.warned) { say.warned = true; setTimeout(() => { if (!voices.length) UI.toast('Chưa có giọng Nhật trên máy. Xem Cài đặt → Giọng đọc để cài thêm.', 5000); }, 800); }
     });
   }
@@ -57,8 +58,9 @@ const Speech = (() => {
       if (!Rec) return reject(Error('unsupported'));
       stop();
       const r = new Rec(); r.lang = 'ja-JP'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
-      let done = false; const finish = (fn, v) => { if (done) return; done = true; clearTimeout(t); try { r.stop(); } catch { /* */ } fn(v); };
+      let done = false; const finish = (fn, v) => { if (done) return; done = true; cancelListen = null; clearTimeout(t); try { r.stop(); } catch { /* */ } fn(v); };
       const t = setTimeout(() => finish(resolve, []), timeout);
+      cancelListen = () => { finish(resolve, []); try { r.abort(); } catch {} };
       r.onresult = e => { const alts = []; for (const res of e.results) for (const a of res) alts.push(a.transcript); finish(resolve, alts); };
       r.onerror = e => finish(reject, Error(e.error || 'error'));
       r.onend = () => finish(resolve, []);

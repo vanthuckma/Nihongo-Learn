@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "check": "node -e \"for(const f of require('fs').readdirSync('www/js'))require('child_process').execSync('node --check www/js/'+f)\" && node --check www/sw.js && node tests/content.cjs",
+    "check": "node -e \"for(const f of require('fs').readdirSync('www/js'))require('child_process').execSync('node --check www/js/'+f)\" && node --check www/sw.js && node tests/content.cjs && node tests/speech.cjs && node tests/music.cjs",
     "sync": "cap sync",
     "ios": "cap open ios",
     "android": "cap open android",

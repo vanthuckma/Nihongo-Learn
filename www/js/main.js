@@ -2,7 +2,7 @@
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
   const VERSION = '1.0.0'; // số phiên bản hiển thị (chỉ đổi khi phát hành chính thức)
-  const BUILD = 15; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
+  const BUILD = 19; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Home', ic: 'home' },
@@ -19,9 +19,9 @@ const App = (() => {
   let route = { name: 'home', args: [] };
 
   function parse() {
-    const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    let h; try { h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch { h = 'home'; }
     const [name, ...args] = h.split('/').filter(Boolean);
-    return { name: Views[name] ? name : 'home', args };
+    return { name: Object.prototype.hasOwnProperty.call(Views, name) ? name : 'home', args };
   }
   const go = (path) => { location.hash = '#/' + path; };
 
@@ -44,7 +44,11 @@ const App = (() => {
   function refreshStats() { document.querySelectorAll('.top-stats, .side-stats').forEach(e => { e.innerHTML = stats(); }); }
 
   function render() {
+    Views.music?.cleanup?.();
+    Views.shadow?.cleanup?.();
+    Views.shadow.cleanup = null;
     Speech.stop();
+    $('#main').onkeydown = null;
     const prev = route; route = parse();
     const v = Views[route.name];
     document.body.dataset.view = route.name;
@@ -84,11 +88,17 @@ const App = (() => {
     } catch { /* offline */ }
     return false;
   }
-  /* Làm mới cứng: gỡ service worker + xóa bộ nhớ đệm của app rồi tải lại. Tiến độ học (localStorage, nhạc của bạn) KHÔNG bị xóa. */
+  /* Chỉ chuyển sang worker đã cài đầy đủ; không xóa cache đang chạy. */
   async function hardRefresh() {
-    try { for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister(); } catch { }
-    try { for (const k of await caches.keys()) if (k.startsWith('nihongo-')) await caches.delete(k); } catch { }
-    location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+    try {
+      const r = reg || await navigator.serviceWorker?.getRegistration('./');
+      if (!r) { UI.toast('Không có Service Worker. Hãy mở lại ứng dụng khi có mạng.'); return false; }
+      await r.update();
+      const w = r.waiting;
+      if (!w) { UI.toast('Bản mới chưa sẵn sàng. Hãy thử lại sau khi tải xong.'); return false; }
+      wantReload = true; w.postMessage({ type: 'SKIP_WAITING' });
+      return true;
+    } catch { UI.toast('Không thể cập nhật. Bản hiện tại vẫn được giữ.'); return false; }
   }
   function banner() {
     if (document.querySelector('#upd')) return;
@@ -99,8 +109,7 @@ const App = (() => {
     el.querySelector('#updX').onclick = () => el.remove();
     el.querySelector('#updGo').onclick = () => {
       el.querySelector('#updGo').disabled = true; el.querySelector('#updGo').textContent = 'Đang cập nhật…';
-      if (waiting) { wantReload = true; waiting.postMessage({ type: 'SKIP_WAITING' }); setTimeout(() => location.reload(), 4000); }
-      else hardRefresh();
+      hardRefresh().then(ok => { if (!ok && el.isConnected) { el.querySelector('#updGo').disabled = false; el.querySelector('#updGo').textContent = 'Thử lại'; } });
     };
   }
   function whatsNew() {
@@ -123,13 +132,13 @@ const App = (() => {
     document.addEventListener('focusin', e => { if (typing(e.target)) document.body.classList.add('kb'); });
     document.addEventListener('focusout', e => { if (typing(e.target)) document.body.classList.remove('kb'); });
     try { navigator.storage?.persist?.(); } catch { /* xin trình duyệt giữ dữ liệu lâu dài (không bảo đảm trên iOS) */ }
-    document.addEventListener('visibilitychange', () => { if (document.hidden) Speech.stop(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { Views.shadow?.cleanup?.(); Speech.stop(); } });
     if (!Store.s.onboarded && Object.keys(Store.s.srs).length) Store.s.onboarded = true;
     if (!Store.s.onboarded && Views.welcome && !location.hash.replace(/^#\/?/, '')) location.replace('#/welcome');
     render();
     whatsNew();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').then(r => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(r => {
         reg = r;
         const onWaiting = w => { waiting = w; if (navigator.serviceWorker.controller) banner(); };
         if (r.waiting) onWaiting(r.waiting);

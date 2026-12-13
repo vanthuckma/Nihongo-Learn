@@ -15,8 +15,9 @@ const Packs = (() => {
     const ver = v => String(v || '0').split('.').map(x => parseInt(x, 10) || 0), newer = (a, b) => { const x = ver(a), y = ver(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
     if (raw.minAppVersion && newer(raw.minAppVersion, App.VERSION)) throw Error(`Gói cần app bản ${str(raw.minAppVersion, 20)} trở lên (đang dùng ${App.VERSION})`);
     if (raw.minBuild && +raw.minBuild > App.BUILD) throw Error(`Gói cần bản dựng ${+raw.minBuild} trở lên (đang dùng ${App.BUILD})`);
-    if (raw.dependencies != null) { if (!Array.isArray(raw.dependencies)) throw Error('"dependencies" phải là mảng'); const have = new Set(read().map(p => p.id)); const miss = raw.dependencies.map(d => str(d, 80)).filter(d => !have.has(d)); if (miss.length) throw Error('Cần cài gói trước: ' + miss.join(', ')); }
+    if (raw.dependencies != null) { if (!Array.isArray(raw.dependencies)) throw Error('"dependencies" phải là mảng'); const have = new Set(read().filter(p => p.enabled !== false).map(p => p.id)); const miss = raw.dependencies.map(d => str(d, 80)).filter(d => !have.has(d)); if (miss.length) throw Error('Cần cài gói trước: ' + miss.join(', ')); }
     if (raw.checksum != null && String(raw.checksum) !== checksum(raw)) throw Error('Sai mã kiểm tra (checksum): tệp có thể bị hỏng hoặc đã bị sửa');
+    if (['__proto__', 'constructor', 'prototype'].includes(raw.id)) throw Error('ID không hợp lệ');
     const errors = [];
     const pack = { id: str(raw.id, 80) || 'pack-' + DB.hash(str(raw.name, 80) + Date.now()), name: str(raw.name, 80) || fallbackName, version: str(raw.version, 20), author: str(raw.author, 80), note: str(raw.note, 300), installed: Date.now(), enabled: true, words: [], grammar: [], dialogs: [], phrases: [] };
     const take = (k, fn) => { const arr = raw[k]; if (arr == null) return; if (!Array.isArray(arr)) { errors.push(`"${k}" phải là mảng`); return; } if (arr.length > LIMIT[k]) throw Error(`"${k}" tối đa ${LIMIT[k]} mục`); arr.forEach((x, i) => { try { const r = fn(x); if (r) pack[k].push(r); } catch (e) { errors.push(`${k}[${i}]: ${e.message}`); } }); };
@@ -148,7 +149,7 @@ Views.update = {
       try {
         const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); const v = await r.json();
         if ((v.build ?? 0) <= App.BUILD && v.version === App.VERSION) { msg.textContent = 'Bạn đang dùng bản mới nhất.'; return; }
-        msg.textContent = 'Có bản mới — đang tải…'; App.hardRefresh();
+        msg.textContent = 'Có bản mới — đang kiểm tra…'; if (!await App.hardRefresh()) msg.textContent = 'Bản mới chưa sẵn sàng; thử lại sau.';
       }
       catch { msg.textContent = 'Không kết nối được máy chủ — thử lại khi có mạng.'; }
     };

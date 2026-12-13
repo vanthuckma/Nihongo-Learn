@@ -15,13 +15,21 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
   Write-Host 'Chua cai Git. Tai tai https://git-scm.com/download/win roi chay lai.' -ForegroundColor Red; exit 1
 }
 
-# 0) Kiem tra du lieu can Node.js; hoi truoc khi doi bat ky tep nao.
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  Write-Host 'CANH BAO: may chua cai Node.js nen BO QUA kiem tra du lieu (ID, cache offline, anh, phien ban).' -ForegroundColor Yellow
-  Write-Host 'Nen cai Node.js LTS tai https://nodejs.org roi chay lai update.bat de kiem tra truoc khi dua len.' -ForegroundColor Yellow
-  $ans = Read-Host 'Van tiep tuc dua len GitHub? (y/N)'
-  if ($ans -ne 'y' -and $ans -ne 'Y') { Write-Host 'Da dung. Chua dua len GitHub.' -ForegroundColor Red; exit 1 }
+# Require a real clone and Node before changing release files.
+if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Get-Command npm -ErrorAction SilentlyContinue)) { Write-Host 'Install Node.js LTS first.'; exit 1 }
+if (-not (Test-Path (Join-Path $Root '.git'))) {
+  Write-Host ('Thu muc nay khong phai ban git: ' + $Root) -ForegroundColor Red
+  $parent = Split-Path -Parent $Root
+  if (Test-Path (Join-Path $parent '.git')) { Write-Host ('Hay chay update.bat trong thu muc: ' + $parent) -ForegroundColor Yellow }
+  else { Write-Host 'Hay chay update.bat trong thu muc app da ket noi GitHub (co thu muc .git), khong chay trong ban giai nen ZIP.' -ForegroundColor Yellow }
+  exit 1
 }
+$branch = git branch --show-current
+if ($branch -ne 'main') { Write-Host 'Switch to main before release.'; exit 1 }
+git fetch origin main
+if ($LASTEXITCODE -ne 0) { exit 1 }
+git merge-base --is-ancestor origin/main HEAD
+if ($LASTEXITCODE -ne 0) { Write-Host 'Remote main has changes. Merge them before release.'; exit 1 }
 
 # 1) Phien ban hien thi (version) giu nguyen khi chay binh thuong; chi tang so ban dung (build).
 #    build: moi lan cap nhat +1 -> nguoi dung duoc bao "Co ban cap nhat moi".
@@ -71,7 +79,7 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
   # Luu ket qua kiem tra cung ban dung (tests/last-run.txt); commit SHA = tag b<build> tren GitHub.
   $os = [System.Environment]::OSVersion.VersionString
   $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-  $out = & node tests/content.cjs 2>&1; $code = $LASTEXITCODE
+  $out = & npm run check 2>&1; $code = $LASTEXITCODE
   $ErrorActionPreference = $eap
   $out | ForEach-Object { Write-Host $_ }
   $hdr = "build $newBuild | $date $(Get-Date -Format 'HH:mm') | node $(node --version) | $os | ket qua: " + $(if ($code -eq 0) { 'DAT' } else { 'LOI' })
@@ -80,21 +88,13 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
   if ($LASTEXITCODE -ne 0) { Write-Host 'Du lieu co loi - da dung lai, chua dua len GitHub.' -ForegroundColor Red; exit 1 }
 }
 
-# 4) Git: lan dau thi noi voi repo tren GitHub
-$ErrorActionPreference = 'Continue'
-if (-not (Test-Path (Join-Path $Root '.git'))) {
-  Write-Host 'Lan dau: ket noi voi GitHub...' -ForegroundColor Cyan
-  git init -q
-  git branch -M main
-  git remote add origin $Repo
-  git fetch -q origin 2>$null
-  if ($LASTEXITCODE -eq 0) { git rev-parse -q --verify origin/main *> $null; if ($LASTEXITCODE -eq 0) { git reset -q --soft origin/main } }
-}
-if (-not (git config user.name)) { git config user.name 'vanthuckma' }
-if (-not (git config user.email)) { git config user.email 'vanthuckma@users.noreply.github.com' }
+# 4) Git: publish only after successful checks.
 git add -A
+if ($LASTEXITCODE -ne 0) { exit 1 }
 git commit -q -m ("v{0} build {1}: {2}" -f $new, $newBuild, ($list -join '; '))
+if ($LASTEXITCODE -ne 0) { exit 1 }
 git tag -a ("b{0}" -f $newBuild) -m ("v{0} build {1}" -f $new, $newBuild) 2>$null
+if ($LASTEXITCODE -ne 0) { exit 1 }
 git push -u origin main --follow-tags
 if ($LASTEXITCODE -ne 0) {
   Write-Host 'Push that bai. Neu GitHub hoi dang nhap, hay dang nhap tai khoan vanthuckma roi chay lai.' -ForegroundColor Red

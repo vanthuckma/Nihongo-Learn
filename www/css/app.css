@@ -665,3 +665,7 @@ input, select, textarea { font-size: max(16px, 1em); } /* < 16px lÃ m Safari tá»
 .timed-line { text-align:left; color:var(--ink); font:inherit; min-height:44px; cursor:pointer; }
 #songSearch { min-width:0; flex:1; }
 .my-media audio { width:100%; }
+
+/* B19: readable navigation and accessible touch targets */
+#tabbar a { font-size: .78rem; min-height: 44px; }
+@media (max-width: 380px) { #tabbar a { font-size: .72rem; } }

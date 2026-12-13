@@ -2,6 +2,10 @@
 
 Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
 
+## 1.0.0 - ban dung 20 (2026-12-13)
+- Bảo mật: chặn mã lạ (CSP), gói dữ liệu lỗi bị từ chối, chỉ tải gói cùng nguồn, hoàn tác khôi phục nếu ghi lỗi
+- Giới hạn thư viện nhạc 250 MB, nút điều hướng lớn hơn
+
 ## 1.0.0 - ban dung 19 (2026-12-13)
 - Đưa bản dựng 18 (Music: tìm kiếm, LRC, lặp A–B; 4 bài hội thoại mới; sửa ghi âm, nhận diện, cập nhật an toàn) vào app
 - Sửa .gitignore: MP3 luyện tập có trong cache offline phải được đưa lên GitHub, nếu thiếu thì bản mới không cài được

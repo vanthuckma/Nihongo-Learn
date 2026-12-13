@@ -1,4 +1,4 @@
-build 19 | 2026-12-13 10:42 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 | ket qua: DAT
+build 20 | 2026-12-13 11:16 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 | ket qua: DAT
 
 
 > nihongo-pro@1.0.0 check
@@ -9,7 +9,7 @@ build 19 | 2026-12-13 10:42 | node v26.15.0 | Microsoft Windows NT 10.0.26300.0 
 { words: 8618, grammar: 331, dialogs: 66, phrases: 222 }
 version.json: schema 7, nội dung 5f091458
 {
-  build: 19,
+  build: 20,
   offlineFiles: 114,
   dialogsWithoutOwnImage: [
     'k8-design',
@@ -25,10 +25,6 @@ version.json: schema 7, nội dung 5f091458
   ]
 }
 store: OK
+restore rollback: OK
 speech cancellation: OK
 LRC parser: OK
-npm notice
-npm notice New major version of npm available! 11.21.3 -> 12.2.3
-npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
-npm notice To update run: npm install -g npm@12.2.3
-npm notice

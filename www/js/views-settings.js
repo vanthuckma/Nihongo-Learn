@@ -162,12 +162,12 @@ ${st.admin ? `      <section class="card admin-box"><h3>${icon('data')} Sao lưu
     if (!st.admin) return VoiceSettings.mount(main.querySelector('#voice'));
     on('adminOff', 'click', () => { st.admin = false; Store.save(); UI.toast('🔒 Đã ẩn mục quản trị'); App.render(); });
     let ab = null; try { ab = JSON.parse(localStorage.getItem('nihongo-autobak')); } catch { /* */ }
-    main.querySelector('#undores')?.addEventListener('click', () => { let p = null; try { p = JSON.parse(localStorage.getItem('nihongo-preimport')); } catch { /* */ } if (!p?.data || !confirm('Quay lại dữ liệu trước lần khôi phục gần nhất?')) return; try { Store.importAll(p.data); Custom.load(); UI.toast('Đã hoàn tác'); App.render(); } catch { UI.toast('Chưa lưu được. Vui lòng thử lại.'); } });
-    main.querySelector('#autores')?.addEventListener('click', () => { if (!ab || !confirm('Khôi phục tiến độ từ bản tự lưu trước lần cập nhật?')) return; try { Store.importAll(ab.data); Custom.load(); UI.toast('Đã khôi phục tiến độ'); App.render(); } catch { UI.toast('Chưa lưu được. Vui lòng thử lại.'); } });
+    main.querySelector('#undores')?.addEventListener('click', () => { let p = null; try { p = JSON.parse(localStorage.getItem('nihongo-preimport')); } catch { /* */ } if (!p?.data || !confirm('Quay lại dữ liệu trước lần khôi phục gần nhất?')) return; try { Store.importAll(p.data); UI.toast('Đã hoàn tác'); location.reload(); } catch { UI.toast('Chưa lưu được. Vui lòng thử lại.'); } });
+    main.querySelector('#autores')?.addEventListener('click', () => { if (!ab || !confirm('Khôi phục tiến độ từ bản tự lưu trước lần cập nhật?')) return; try { Store.importAll(ab.data); UI.toast('Đã khôi phục tiến độ'); location.reload(); } catch { UI.toast('Chưa lưu được. Vui lòng thử lại.'); } });
     on('exp', 'click', () => { download(`nihongo-pro-backup-${Store.dayKey()}.json`, Store.exportAll(), 'application/json'); Store.s.lastBackup = Date.now(); Store.save(); });
     on('imp', 'change', async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { const t = await f.text(); if (!confirm('Khôi phục sẽ thay thế tiến độ hiện tại trên thiết bị này. Tiếp tục?')) return; Store.importAll(t); Custom.load(); UI.toast('Đã khôi phục tiến độ'); App.applyTheme(); App.render(); }
+      try { const t = await f.text(); if (!confirm('Khôi phục sẽ thay thế tiến độ hiện tại trên thiết bị này. Tiếp tục?')) return; Store.importAll(t); UI.toast('Đã khôi phục tiến độ'); location.reload(); }
       catch (err) { UI.toast('Không khôi phục được: ' + err.message, 4000); } finally { e.target.value = ''; }
     });
     on('reset', 'click', () => { if (confirm('Xóa toàn bộ tiến độ học trên thiết bị này? (Từ cá nhân vẫn giữ lại.) Nên xuất sao lưu trước.')) { Store.reset(); UI.toast('Đã xóa tiến độ'); App.render(); } });

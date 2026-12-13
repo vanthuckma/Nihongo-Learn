@@ -25,6 +25,7 @@ const Packs = (() => {
     take('grammar', g => { const r = { lv: str(g.lv, 20) || 'Chủ đề', p: str(g.p, 120), m: str(g.m, 500), f: str(g.f, 300), n: str(g.n, 800), ex: (Array.isArray(g.ex) ? g.ex : []).slice(0, 10).map(e => Array.isArray(e) ? [str(e[0], 300), str(e[1], 300)] : [str(e.jp, 300), str(e.vi, 300)]).filter(e => e[0]) }; if (!r.p || !r.m) throw Error('thiếu p (mẫu) hoặc m (nghĩa)'); return r; });
     take('dialogs', d => { if (!Array.isArray(d.lines)) throw Error('thiếu lines'); const lines = d.lines.slice(0, 80).map(l => { if (typeof l === 'string') l = l.split('|'); const [r, jp, vi] = Array.isArray(l) ? l : [l.r, l.jp, l.vi]; return { r: str(r, 1).toUpperCase(), jp: str(jp, 300), vi: str(vi, 300) }; }).filter(l => l.jp); if (!str(d.title, 100) || !lines.length) throw Error('thiếu title hoặc lines'); if (lines.some(l => !['A', 'B'].includes(l.r))) throw Error('vai chỉ được là A hoặc B'); return { title: str(d.title, 100), jp: str(d.jp, 100), cat: str(d.cat, 40) || 'Đời sống', level: str(d.level, 20), note: str(d.note, 300), roles: { A: str(d.roles?.A, 30) || 'A', B: str(d.roles?.B, 30) || 'B' }, lines }; });
     take('phrases', s => { const items = (Array.isArray(s.items) ? s.items : []).slice(0, 200).map(it => { if (typeof it === 'string') it = it.split('|'); const [jp, vi, note] = Array.isArray(it) ? it : [it.jp, it.vi, it.note]; return { jp: str(jp, 300), vi: str(vi, 300), note: str(note, 300) }; }).filter(it => it.jp && it.vi); if (!str(s.name, 60) || !items.length) throw Error('thiếu name hoặc items'); return { name: str(s.name, 60), jp: str(s.jp, 60), icon: str(s.icon, 4) || '💬', desc: str(s.desc, 200), items }; });
+    if (errors.length) throw Error('Gói có mục lỗi: ' + errors.slice(0,3).join('; '));
     const total = pack.words.length + pack.grammar.length + pack.dialogs.length + pack.phrases.length;
     if (!total) throw Error('Gói không có mục hợp lệ nào' + (errors.length ? ': ' + errors.slice(0, 3).join('; ') : ''));
     return { pack, errors };
@@ -88,7 +89,7 @@ Views.update = {
         <p class="small">Thêm nội dung mới mà không cần sửa code: chọn tệp <b>.json</b> hoặc dán đường link (ví dụ link “raw” trên GitHub). Gói được lưu trên thiết bị này, tiến độ học không bị mất khi bật/tắt.</p>
         <div class="row"><label class="btn">${icon('data')} Chọn tệp gói (.json)<input type="file" id="file" accept=".json,application/json" hidden></label>
         <button class="btn ghost" id="tpl">Tải tệp mẫu</button></div>
-        <form class="row" id="urlForm"><input type="url" id="url" placeholder="https://…/goi-tu-vung.json" aria-label="Link gói dữ liệu" style="flex:1 1 220px"><button class="btn ghost">Tải từ link</button></form>
+        <form class="row" id="urlForm"><input type="url" id="url" placeholder="https://…/goi-tu-vung.json" aria-label="Link gói dữ liệu cùng nguồn" style="flex:1 1 220px"><button class="btn ghost">Tải từ link</button></form>
         <div id="preview"></div>
         <h3 class="section-title">Đã cài (${packs.length})</h3>
         <div class="pack-list">${packs.map(p => { const c = Packs.count(p); return `<div class="pack ${p.enabled === false ? 'off' : ''}">
@@ -129,8 +130,8 @@ Views.update = {
     main.querySelector('#urlForm').onsubmit = async e => {
       e.preventDefault(); const url = main.querySelector('#url').value.trim(); if (!/^https:\/\//i.test(url)) { UI.toast('Link phải bắt đầu bằng https://'); return; }
       prev.innerHTML = '<p class="small muted">Đang tải…</p>';
-      try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw Error('HTTP ' + r.status); show(await r.json(), url.split('/').pop().replace(/\.json$/i, '')); }
-      catch (err) { prev.innerHTML = `<p class="small" style="color:var(--bad)">Không tải được: ${esc(err.message)}. Link cần cho phép truy cập (CORS), ví dụ link “Raw” của GitHub.</p>`; }
+      try { const u = new URL(url); if (u.origin !== location.origin) throw Error('Chỉ tải gói cùng nguồn với ứng dụng; gói bên ngoài hãy tải file JSON rồi nhập thủ công.'); const r = await fetch(u, { cache: 'no-store', redirect: 'error', credentials: 'same-origin' }); if (!r.ok) throw Error('HTTP ' + r.status); const reader = r.body.getReader(); let size = 0; const decoder = new TextDecoder(); let text = ''; try { while (true) { const {done,value} = await reader.read(); if (done) break; size += value.byteLength; if (size > 10e6) throw Error('Tệp tối đa 10 MB'); text += decoder.decode(value,{stream:true}); } text += decoder.decode(); } finally { await reader.cancel().catch(()=>{}); } if (prev.isConnected) show(JSON.parse(text), u.pathname.split('/').pop().replace(/\.json$/i, '')); }
+      catch (err) { prev.innerHTML = `<p class="small" style="color:var(--bad)">Không tải được: ${esc(err.message)}. Gói ngoài ứng dụng: tải JSON rồi nhập thủ công.</p>`; }
     };
     main.querySelector('#tpl').onclick = () => download('goi-du-lieu-mau.json', JSON.stringify(TEMPLATE_PACK, null, 2), 'application/json');
     main.querySelector('#csv').onclick = () => {

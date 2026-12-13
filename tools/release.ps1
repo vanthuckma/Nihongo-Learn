@@ -49,8 +49,14 @@ if ($pre) { Write-Host ('Noi dung soan san: ' + $pre) -ForegroundColor DarkGray 
 $notes = Read-Host 'Noi dung cap nhat (cach nhau bang dau ;  - Enter de dung noi dung soan san)'
 if ([string]::IsNullOrWhiteSpace($notes)) { $notes = $pre }
 if ([string]::IsNullOrWhiteSpace($notes)) { $notes = 'Cai thien va sua loi' }
-if ($pre -and (Test-Path $nn)) { WriteText 'tools/next-notes.txt' '' }
 if ($pre -and $notes -eq $pre) { $list = $preList } else { $list = @($notes.Split(';') | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+# Xac nhan truoc khi doi tep va dua len GitHub (chua co tep nao bi thay doi o buoc nay).
+Write-Host ''
+Write-Host ("Se phat hanh ban dung {0} voi noi dung:" -f $newBuild) -ForegroundColor Cyan
+$list | ForEach-Object { Write-Host ('  - ' + $_) }
+$ok = Read-Host 'Dong y kiem tra va dua len GitHub? (y/N)'
+if ($ok -ne 'y' -and $ok -ne 'Y') { Write-Host 'Da huy. Khong co tep nao bi thay doi.' -ForegroundColor Yellow; exit 1 }
+if ($pre -and (Test-Path $nn)) { WriteText 'tools/next-notes.txt' '' }
 $date = Get-Date -Format 'yyyy-MM-dd'
 
 # 2) Ghi so phien ban + ban dung vao cac tep

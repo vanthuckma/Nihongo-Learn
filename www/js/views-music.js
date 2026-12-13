@@ -6,8 +6,11 @@ const Media = (() => {
   const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('nihongo-media', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
   const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('songs', mode), st = t.objectStore('songs'); const q = fn(st); t.oncomplete = () => res(q?.result); t.onerror = t.onabort = () => rej(t.error || new Error('Giao dịch bị hủy')); }); };
   const get = id => tx('readonly', st => st.get(id));
-  async function put(id, patch) { const cur = (await get(id)) || {}; const v = { ...cur, ...patch, updated: Date.now() }; await tx('readwrite', st => st.put(v, id)); keys.add(id); return v; }
-  async function del(id, field) { const cur = await get(id); if (!cur) return; delete cur[field]; if (field === 'audio') delete cur.audioName; if (!cur.audio && !cur.lyrics && !cur.lrc) { await tx('readwrite', st => st.delete(id)); keys.delete(id); } else await tx('readwrite', st => st.put(cur, id)); }
+  let queue = Promise.resolve();
+  function put(id, patch) { const job = queue.then(() => putInternal(id, patch)); queue = job.catch(()=>{}); return job; }
+  async function putInternal(id, patch) { if (patch.audio) { const all = await tx('readonly', st => st.getAll()); const old = await get(id); const bytes = all.reduce((n,x)=>n+(x.audio?.size||0),0) - (old?.audio?.size||0) + patch.audio.size; if (bytes > 250e6) throw Error('Thư viện nhạc tối đa 250 MB. Hãy xóa bớt nhạc đã lưu.'); } const cur = (await get(id)) || {}; const v = { ...cur, ...patch, updated: Date.now() }; await tx('readwrite', st => st.put(v, id)); keys.add(id); return v; }
+  function del(id, field) { const job = queue.then(() => delInternal(id, field)); queue = job.catch(()=>{}); return job; }
+  async function delInternal(id, field) { const cur = await get(id); if (!cur) return; delete cur[field]; if (field === 'audio') delete cur.audioName; if (!cur.audio && !cur.lyrics && !cur.lrc) { await tx('readwrite', st => st.delete(id)); keys.delete(id); } else await tx('readwrite', st => st.put(cur, id)); }
   async function load() { try { const k = await tx('readonly', st => st.getAllKeys()); keys = new Set(k || []); } catch { keys = new Set(); } return keys; }
   return { get, put, del, load, has: id => keys.has(id), supported: !!window.indexedDB };
 })();
@@ -114,8 +117,8 @@ Views.music = {
     </section>`;
     const au = box.querySelector('#au');
     this.cleanup = () => { if (au) { au.pause(); au.removeAttribute('src'); au.load(); } if (m.audio && url) URL.revokeObjectURL(url); this.cleanup = null; };
-    box.querySelector('#lrcFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 200000) throw Error('LRC tối đa 200 KB'); const lrc = await f.text(); if (!parseSongLrc(lrc).length) throw Error('Không có mốc thời gian hợp lệ'); await Media.put(s.id, { lrc }); if (document.body.contains(box)) this.mine(box,s); } catch(err) { UI.toast(err.message); } };
-    box.querySelector('#rmLrc')?.addEventListener('click', async () => { try { await Media.del(s.id,'lrc'); this.mine(box,s); } catch(err) { UI.toast(err.message); } });
+    box.querySelector('#lrcFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 200000) throw Error('LRC tối đa 200 KB'); const lrc = await f.text(); if (!parseSongLrc(lrc).length) throw Error('Không có mốc thời gian hợp lệ'); await Media.put(s.id, { lrc }); if (box.isConnected) this.mine(box,s); } catch(err) { UI.toast(err.message); } };
+    box.querySelector('#rmLrc')?.addEventListener('click', async () => { try { await Media.del(s.id,'lrc'); if (box.isConnected) this.mine(box,s); } catch(err) { UI.toast(err.message); } });
     if (au) {
       let a = null, b = null, active = -1;
       const status = () => { box.querySelector('#abStatus').textContent = a === null ? '' : `A ${a.toFixed(1)}s` + (b === null ? '' : ` – B ${b.toFixed(1)}s`); };
@@ -133,9 +136,9 @@ Views.music = {
       const f = e.target.files[0]; if (!f) return;
       if (!f.size || !(f.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name))) { UI.toast('Chọn tệp âm thanh hợp lệ'); return; }
       if (f.size > 40e6) { UI.toast('Tệp tối đa 40 MB'); return; }
-      try { await Media.put(s.id, { audio: f, audioName: f.name }); UI.toast('Đã lưu nhạc trên máy này 🎵'); this.mine(box, s); } catch (err) { UI.toast('Không lưu được: ' + err.message); }
+      try { await Media.put(s.id, { audio: f, audioName: f.name }); UI.toast('Đã lưu nhạc trên máy này 🎵'); if (box.isConnected) this.mine(box, s); } catch (err) { UI.toast('Không lưu được: ' + err.message); }
     };
-    box.querySelector('#rmA')?.addEventListener('click', async () => { if (confirm('Xóa tệp nhạc của bài này khỏi máy?')) { try { await Media.del(s.id, 'audio'); this.mine(box, s); } catch(err) { UI.toast(err.message); } } });
-    box.querySelector('#saveLy').onclick = async () => { const t = box.querySelector('#ly').value.slice(0, 20000); try { if (t.trim()) await Media.put(s.id, { lyrics: t }); else await Media.del(s.id, 'lyrics'); UI.toast('Đã lưu lời'); this.mine(box, s); } catch (err) { UI.toast('Không lưu được: ' + err.message); } };
+    box.querySelector('#rmA')?.addEventListener('click', async () => { if (confirm('Xóa tệp nhạc của bài này khỏi máy?')) { try { await Media.del(s.id, 'audio'); if (box.isConnected) this.mine(box, s); } catch(err) { UI.toast(err.message); } } });
+    box.querySelector('#saveLy').onclick = async () => { const t = box.querySelector('#ly').value.slice(0, 20000); try { if (t.trim()) await Media.put(s.id, { lyrics: t }); else await Media.del(s.id, 'lyrics'); UI.toast('Đã lưu lời'); if (box.isConnected) this.mine(box, s); } catch (err) { UI.toast('Không lưu được: ' + err.message); } };
   },
 };

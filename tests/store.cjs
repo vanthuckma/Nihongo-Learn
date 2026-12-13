@@ -31,3 +31,14 @@ for (const bad of [JSON.stringify(t), JSON.stringify(newer), JSON.stringify(badS
 assert.equal(S.s.srs.a.iv, 2); assert.ok(!ls['nihongo-preimport'], 'không được ghi gì khi tệp bị từ chối');
 S.s.srs.b = { iv: 1, due: 1 }; S.importAll(ex); assert.ok(!S.s.srs.b); assert.ok(ls['nihongo-preimport']);
 console.log('store: OK');
+// B19: simulate quota failure after state has been written.
+const originalSet = localStorage.setItem;
+const beforeRestore = JSON.stringify(ls), beforeState = JSON.stringify(S.s);
+const incoming = JSON.parse(S.exportAll()); delete incoming.checksum; incoming.state.settings.name = 'changed'; incoming.custom = [];
+localStorage.setItem = (k,v) => { if(k === S.CUSTOM) throw Error('quota'); originalSet(k,v); };
+assert.throws(()=>S.importAll(JSON.stringify(incoming)), /hoàn tác/);
+localStorage.setItem = originalSet;
+assert.deepEqual(JSON.parse(JSON.stringify(ls)), JSON.parse(beforeRestore));
+assert.equal(JSON.stringify(S.s), beforeState);
+assert.throws(()=>S.importAll('{"__proto__":{}}'));
+console.log('restore rollback: OK');

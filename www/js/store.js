@@ -153,13 +153,26 @@ const Store = (() => {
     if (o.packs != null && !Array.isArray(o.packs)) throw Error('Tệp sao lưu sai cấu trúc: packs');
   }
   function importAll(text) {
-    let o; try { o = JSON.parse(text); } catch { throw Error('Tệp không phải JSON hợp lệ'); }
+    if (typeof text !== 'string' || text.length > 10e6) throw Error('Tệp sao lưu tối đa 10 MB');
+    let o; try { o = JSON.parse(text, (k,v) => { if (['__proto__','constructor','prototype'].includes(k)) throw Error('Khóa không hợp lệ'); return v; }); } catch { throw Error('Tệp JSON không hợp lệ'); }
     checkBackup(o);
-    try { localStorage.setItem('nihongo-preimport', JSON.stringify({ at: Date.now(), data: exportAll() })); } catch { /* */ } // giữ tiến độ hiện tại phòng khi khôi phục nhầm tệp
-    s = o.state; upgrade(s); load2(); applyAliases(s);
-    if (Array.isArray(o.custom)) localStorage.setItem(CUSTOM, JSON.stringify(o.custom));
-    if (Array.isArray(o.packs)) localStorage.setItem(PACKS, JSON.stringify(o.packs));
-    save(true);
+    const old = s, keys = [KEY, CUSTOM, PACKS, 'nihongo-preimport'];
+    const before = new Map(keys.map(k => [k, localStorage.getItem(k)]));
+    const backup = JSON.stringify({ at: Date.now(), data: exportAll() });
+    clearTimeout(timer);
+    const written = [];
+    try {
+      s = o.state; upgrade(s); load2(); applyAliases(s);
+      const next = [[KEY, JSON.stringify(s)], ['nihongo-preimport', backup]];
+      if (Array.isArray(o.custom)) next.push([CUSTOM, JSON.stringify(o.custom)]);
+      if (Array.isArray(o.packs)) next.push([PACKS, JSON.stringify(o.packs)]);
+      for (const [k,v] of next) { localStorage.setItem(k,v); written.push(k); }
+    } catch (err) {
+      s = old;
+      let failed = false;
+      for (const k of written.reverse()) { try { const v = before.get(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k,v); } catch { failed = true; } }
+      throw Error(failed ? 'Khôi phục thất bại; không thể hoàn tác toàn bộ. Hãy dùng bản sao lưu đã xuất.' : 'Khôi phục thất bại; đã hoàn tác thay đổi.');
+    }
   }
   function load2() { const b = blank(); for (const k of Object.keys(b)) if (s[k] == null) s[k] = b[k]; s.settings = { ...DEFAULTS, ...s.settings }; }
   function reset() { s = blank(); save(true); }

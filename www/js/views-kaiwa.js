@@ -19,7 +19,7 @@ const DLG_PHOTO = new Set(['d0', 'd1', 'd10', 'd11', 'd12', 'd2', 'd3', 'd4', 'd
 const catImage = c => `images/${CAT_PHOTO[c] || 'dlg-daily'}.jpg`;
 const dialogImage = d => d.image || (DLG_PHOTO.has(d.id) ? `images/kaiwa/${d.id}.webp` : catImage(d.cat));
 function dialogArt(d, big) {
-  return `<span class="dlg-art ${big ? 'big' : ''}" aria-hidden="true"><img src="${dialogImage(d)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${catImage(d.cat)}'"></span>`;
+  return `<span class="dlg-art ${big ? 'big' : ''}" aria-hidden="true"><img src="${UI.esc(dialogImage(d))}" alt="" loading="lazy"></span>`;
 }
 /** Furigana cho hội thoại: gắn cách đọc cho các từ Hán tự có trong kho từ vựng của app. */
 const KaiwaFuri = (() => {

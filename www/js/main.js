@@ -2,7 +2,7 @@
 /* Bộ định tuyến (#/trang/tham-số), khung giao diện và khởi động app. */
 const App = (() => {
   const VERSION = '1.0.0'; // số phiên bản hiển thị (chỉ đổi khi phát hành chính thức)
-  const BUILD = 25; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
+  const BUILD = 26; // update.bat tự tăng mỗi lần cập nhật — dùng để báo có bản mới
   const { icon, esc, $ } = UI;
   const NAV = [
     { id: 'home', label: 'Home', ic: 'home' },

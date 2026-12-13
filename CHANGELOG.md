@@ -2,6 +2,9 @@
 
 Phiên bản hiển thị giữ 1.0.0 cho tới khi phát hành chính thức; mỗi lần chạy update.bat tăng "bản dựng".
 
+## 1.0.0 - ban dung 26 (2026-12-13)
+- review data
+
 ## 1.0.0 - ban dung 25 (2026-12-13)
 - update data
 
